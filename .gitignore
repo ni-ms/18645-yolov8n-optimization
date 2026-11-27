@@ -47,3 +47,10 @@
 !/code/reference/src/dispatch_generated.inc
 !/code/reference/src/perf_counter.cpp
 !/code/reference/src/guard_pages.cpp
+
+# Final-phase OpenMP source and native validation entry point.
+!/code/openmp/
+!/code/openmp/primary.h
+!/code/openmp/primary.cpp
+!/code/openmp/check.cpp
+!/code/openmp/README.md
