@@ -1,31 +1,69 @@
-# OpenMP primary 1×1 Conv+bias
+# OpenMP 1×1 Conv+bias (Project 4)
 
-The standalone C++ driver targets FP32 NCHW C256/S400/O256. Construct
-`pointwise::PrimaryOpenMP` once with the weights and optional bias, then call
-`run(x, y, requested_threads)` per inference. A positive result gives the actual
-team size. Weights are shared read-only. Each worker owns 64 KiB of aligned stack
-scratch and writes whole spatial panels across all output channels. Seven panels
-cover the shape (six of width 64, one of width 16). Each output retains the
-sequential reduction order. The kernel uses the retained 6×16 tile, four-channel
-cleanup, aligned streaming stores and cached-store fallback. Activation stays
-outside the call.
+Tested machine: **ECE006** (2 × Intel Xeon E5-2640 v4 @ 2.40 GHz, 10 cores per
+socket, 2 NUMA nodes: node0 = even CPUs, node1 = odd CPUs), GCC 8.5
+(`/usr/bin/g++`), Clang 20 for sanitizers. Run everything from the repository root.
 
-## Native correctness check
+## Files
 
-On the recorded Broadwell ECE target with GCC 8.5, use four available physical
-cores for this check. From the project root:
+| File | Purpose |
+|---|---|
+| `pointwise_omp.h/.cpp` | `pointwise::ParallelConv`: all five workloads (C256/S400/O256, C192/S1600/O64, C512/S400/O256, C80/S400/O80, C384/S100/O256). |
+| `check_all.cpp` | Bitwise comparison with sequential variant 1 for every workload, bias on/off, each thread count and output split, aligned and offset output. |
+| `bench.cpp` | Complete-call timing (packing, compute, stores, join) for sequential and OpenMP; writes CSV. |
+| `bench_opencv.py` | OpenCV 4.12 DNN baseline (same ONNX Conv as the milestone), `cv2.setNumThreads(n)`. |
+| `plot_parallel.py` | GFLOP/s vs threads, all workloads at max threads, parallel efficiency, summary CSV. |
+| `run_all_ece.sh` | One script: build, guard test, bitwise check, sanitizer check, timing, OpenCV. |
+| `primary.h/.cpp`, `check.cpp` | Earlier primary-only driver and its check (kept for provenance). |
+
+## Parallel scheme
+
+A work item is one 64-position spatial panel × a contiguous range of output-channel
+groups (6 or 5 channels, as in the sequential tile). Items are split statically over
+threads. Each thread owns its packing scratch, packs a panel once for consecutive
+items and writes disjoint output rows/columns; weights are shared read-only. Every
+output keeps the sequential bias-first, ascending-channel FMA order, so results are
+bitwise identical to sequential variant 1 at any thread count. `osplit` sets the
+number of output chunks per panel (`0` = enough items for every thread). Panels
+alone give only 7 items for S400 and 2 for S100, so output splitting is needed to
+use 10–20 cores. It costs repeated packing of the same panel by different threads.
+
+## Run everything on ECE006
 
 ```sh
-omp_build=$(mktemp -d /tmp/pointwise-openmp.XXXXXX)
-/usr/bin/g++ -std=c++17 -O3 -mavx2 -mfma -mtune=broadwell -fno-fast-math -ffp-contract=off -fopenmp code/openmp/primary.cpp code/openmp/check.cpp code/optimized/candidate.cpp -o "$omp_build/check"
-OMP_DYNAMIC=false OMP_PLACES=cores OMP_PROC_BIND=close "$omp_build/check"
+git clone -b dev/openmp-parallelism https://github.com/ni-ms/18645-yolov8n-optimization.git
+cd 18645-yolov8n-optimization
+P2_PYTHON=/path/to/python-with-opencv-4.12-and-onnx bash code/openmp/run_all_ece.sh
 ```
 
-The check compares every output bit with sequential variant 1 at 1, 2 and 4
-threads, with changed inputs, optional bias and both output alignments. For a
-scaling experiment, record placement and actual team size, time the complete
-call including packing and the join, and compare with the original sequential
-variant under matched conditions. Follow the recorded ECE protocol for warmups,
-calibration, repeated launches and correctness checks. A sequential launcher's
-single-CPU affinity mask must be expanded to the assigned physical cores for
-the multithreaded runs.
+Omit `P2_PYTHON` to skip the OpenCV baseline. `THREADS`, `REPEATS` and `MIN_MS`
+override the defaults (`1,2,4,7,10,20`, `7`, `50`). Results land in
+`results/p4-<timestamp>/`: `run.log`, `machine.txt`, `bench_ours.csv`,
+`bench_opencv.csv`.
+
+Thread placement uses `OMP_PLACES="{0}:10:2,{1}:10:2"`, which lists the socket 0 cores
+first and then socket 1. With `close`, up to 10 threads stay on one socket and 20
+threads use both. A second `spread` run splits threads across both sockets. OpenCV
+runs under `taskset` with the same CPU order.
+
+## Individual commands
+
+```sh
+FLAGS="-std=c++17 -O3 -mavx2 -mfma -mtune=broadwell -fno-fast-math -ffp-contract=off"
+SRC="code/openmp/pointwise_omp.cpp code/optimized/candidate.cpp"
+b=$(mktemp -d /tmp/p4.XXXXXX)
+export OMP_DYNAMIC=false OMP_PLACES="{0}:10:2,{1}:10:2" OMP_PROC_BIND=close
+/usr/bin/g++ $FLAGS -fopenmp $SRC code/openmp/check_all.cpp -o "$b/check_all" && "$b/check_all" --threads 1,2,4,7,10,20
+/usr/bin/g++ $FLAGS -fopenmp $SRC code/openmp/bench.cpp -o "$b/bench" && "$b/bench" --out bench_ours.csv --label close
+```
+
+## Plots (any machine with pandas + matplotlib)
+
+```sh
+python3 code/openmp/plot_parallel.py results/p4-*/bench_*.csv -o results/plots
+```
+
+Notes: GFLOP/s counts the useful convolution FLOP, 2·C·S·O. The percentage of peak uses
+the nominal 76.8 GFLOP/s per core (32 FLOP/cycle at 2.4 GHz). Turbo frequency is not
+measured. Inputs are random uniform values in [-1, 1]. The FP32 kernel's timing does not
+depend on the values, because no denormals occur.

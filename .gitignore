@@ -54,3 +54,10 @@
 !/code/openmp/primary.cpp
 !/code/openmp/check.cpp
 !/code/openmp/README.md
+!/code/openmp/pointwise_omp.h
+!/code/openmp/pointwise_omp.cpp
+!/code/openmp/check_all.cpp
+!/code/openmp/bench.cpp
+!/code/openmp/bench_opencv.py
+!/code/openmp/plot_parallel.py
+!/code/openmp/run_all_ece.sh
