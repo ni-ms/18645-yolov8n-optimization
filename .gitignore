@@ -9,6 +9,7 @@
 !/AGENTS.md
 !/status.md
 !/PROJECT4_PLAN.md
+!/PROJECT4_STATUS.md
 !/resources/
 !/resources/README.md
 
@@ -61,4 +62,5 @@
 !/code/openmp/bench.cpp
 !/code/openmp/bench_opencv.py
 !/code/openmp/plot_parallel.py
+!/code/openmp/analyze_phase1.py
 !/code/openmp/run_all_ece.sh

@@ -1558,6 +1558,94 @@ Both focused `p5_unroll_1` U4 loop instances have48FMAs,87instructions,16YMM,8in
 
 **29 November 2026, America/Los_Angeles — written (planning only; no execution).** [PROJECT4_PLAN.md](PROJECT4_PLAN.md) maps `project4.pdf` requirements to seven phases: clean non-overlapping ECE006 runs A/B and repeatability analysis (Phase 1), optional C192 planner tweak, 1×1 IEEE report sections answering the professor's comments, code zip/README, video segment, teammate coordination, individual Canvas submission. Plot script fix (same-stage sequential baseline) committed with this entry. Report requirement: Project 4 all parts. **Next action:** Phase 1 runs A and B on ECE006; analysis handed to a separate agent.
 
+### 144. Phase 1 clean-run analysis blocked: runs A and B not on the Mac
+
+**28 November 2026, America/Los_Angeles (environment date; Step143 is dated 29 November, so check ordering) — analysis attempted; blocked before any timing analysis.** Branch `dev/openmp-parallelism`, HEAD `38248f5`, working tree clean at the start. Looked for the clean runs A and B, each `p4-<UTC>/` with `run.log`, `machine.txt`, `bench_ours.csv` and `bench_opencv.csv`, in [ece_results](/Users/nikms/Documents/cmu/fastcode/project2_1x1/ece_results/). The folder contains only `p4-20261129T003411Z`, which is the overlapped run excluded by Step142's correction, so it was not analyzed for timing. A search of `~/Documents`, `~/Downloads` and `~/Desktop` for `bench_ours.csv` and `p4-2026*` found nothing else. **Not done:** guard/check/sanitizer verification of A and B, overlap-timestamp check, repeatability, comparisons, anomaly re-examination, new plots, combined-plot option and the Phase 2 decision. No target kernel, assembly, or ECE command was run from the Mac; nothing was committed or pushed. **Report requirement:** Project 4 §2 parallelization and §3 performance plots (still unmeasured in clean data). **Next action:** copy the two clean run folders from ECE006 into `ece_results/`, then repeat this analysis as Step 145. The Step 142 numbers stay unvalidated until then.
+
+### 145. Phase 1 clean runs A and B analyzed: not repeatable at the 5% rule; auto at 20 threads is the repeatable cell
+
+**28 November 2026, America/Los_Angeles (Pacific date of the 29 November UTC runs) — tested, measured and analyzed on ECE006 (user-run, commit `38248f5`); analysis from copied CSV/logs on the Mac.** Runs: **A = `p4-20261129T005459Z`** (start 19:54:59 EST, `uptime` check matched) and **B = `p4-20261129T010629Z`** (start 20:06:29 EST); copied to [ece_results](/Users/nikms/Documents/cmu/fastcode/project2_1x1/ece_results/). The overlapped runs `003411Z`/`003914Z` are excluded. The 19:54:59 uptime check and `pgrep` were clear before A.
+
+**Verified, both runs:** guard **PASS** (24,432 calls / 3,053 shapes); `check_all` **PASS, 1,440 bitwise comparisons**; ASan+UBSan **PASS, 600**; no FAIL. `load:` lines (runnable/total token): A 6/2945, 6/2945, 6/2945 with 1-min load 6.10 at the first timing stage; B 7/2943, 7/2941, 7/2942 with 8.52. No top snapshot was saved (the plan's `top_before` step was not run as written), so load is the only contention record. **Non-overlap:** not verifiable from files (no run end timestamps; copied mtimes are Mac copy times). Start times are 11.5 min apart and a run is about 30 min (Step142), so this rests on the ECE-side report that B started after A finished; the `ls --time-style=full-iso` record was not received.
+
+**Repeatability** (close label, per-run medians of 7 repeats; diff = B vs A): **70 of 155 cells differ by more than 5%**, so the runs are **not repeatable** under the plan's rule. Auto at 20 threads is the exception: all five workloads within **3.9%** (max \|diff\| 3.9%). Panel64@20 differs by −17.8% (C192) and +7.4% (C512); OpenCV@20 by +87.7% (C256) and −9.3% (C512). Within-run min–max spread: median 4.2% (A) and 5.3% (B), 33 and 34 of 155 cells above 10%, largest 189% (OpenCV@20, A C192). Auto@20 spread max 9.2% (A) and 10.0% (B).
+
+**Sequential baselines differ between runs:** C384 537.4 µs (A) vs 286.2 µs (B), 1.88×; C512 2,501.7 vs 1,461.1 µs, 1.71×; C192, C256, C80 agree within 2%. Each run is stable across its own 7 repeats. A's planner values are 1.5–1.8× B's at 1–2 threads for C80, C384 and C512, and at 2 threads for C256; C192 and C256 at 1 thread agree. The sequential rows do not record a CPU, so the cause is unidentified; the pattern is consistent with a slow period during A's early stages.
+
+**Results** (close, median µs (GFLOP/s); seq is the same run's stage-sequential baseline; combined = mean of the two run medians):
+
+A
+| Workload | Seq | Auto@7 | Auto@10 | Auto@20 | Panel64@20 | OpenCV best (threads) | OpenCV@20 | Auto@20 vs OpenCV@20 |
+|---|---|---|---|---|---|---|---|---|
+| C192/S1600/O64 | 583.0 (67) | 82.3 (478) | 59.3 (663) | 59.7 (658) | 63.4 (621) | 268.4 (146) @10 | 579.2 (68) | 9.70× |
+| C256/S400/O256 | 526.9 (99) | 97.9 (536) | 73.0 (718) | 70.7 (741) | 131.0 (400) | 223.9 (234) @7 | 307.7 (170) | 4.35× |
+| C384/S100/O256 | 537.4 (37) | 51.0 (386) | 43.5 (452) | 40.1 (490) | 143.7 (137) | 97.6 (202) @7 | 152.8 (129) | 3.81× |
+| C512/S400/O256 | 2501.7 (42) | 205.2 (511) | 154.0 (681) | 144.7 (725) | 278.1 (377) | 381.9 (275) @7 | 493.5 (212) | 3.41× |
+| C80/S400/O80 | 74.4 (69) | 12.6 (405) | 9.6 (534) | 13.8 (371) | 15.3 (334) | 58.9 (87) @7 | 133.5 (38) | 9.67× |
+
+B
+| Workload | Seq | Auto@7 | Auto@10 | Auto@20 | Panel64@20 | OpenCV best (threads) | OpenCV@20 | Auto@20 vs OpenCV@20 |
+|---|---|---|---|---|---|---|---|---|
+| C192/S1600/O64 | 587.1 (67) | 83.6 (470) | 106.4 (369) | 59.4 (662) | 52.1 (755) | 269.6 (146) @10 | 562.9 (70) | 9.47× |
+| C256/S400/O256 | 538.5 (97) | 101.6 (516) | 119.7 (438) | 71.0 (738) | 135.1 (388) | 262.8 (199) @10 | 577.4 (91) | 8.13× |
+| C384/S100/O256 | 286.2 (69) | 50.2 (392) | 43.5 (452) | 38.6 (509) | 148.1 (133) | 93.7 (210) @10 | 160.7 (122) | 4.16× |
+| C512/S400/O256 | 1461.1 (72) | 210.9 (497) | 261.5 (401) | 148.2 (708) | 298.7 (351) | 353.6 (297) @10 | 447.6 (234) | 3.02× |
+| C80/S400/O80 | 74.1 (69) | 13.6 (377) | 9.9 (518) | 14.4 (357) | 15.7 (327) | 60.4 (85) @7 | 139.1 (37) | 9.69× |
+
+Combined (mean of A and B)
+| Workload | Seq | Auto@7 | Auto@10 | Auto@20 | Panel64@20 | OpenCV best (threads) | OpenCV@20 | Auto@20 vs OpenCV@20 |
+|---|---|---|---|---|---|---|---|---|
+| C192/S1600/O64 | 585.0 (67) | 83.0 (474) | 82.9 (516) | 59.6 (660) | 57.7 (688) | 269.0 (146) @10 | 571.1 (69) | 9.58× |
+| C256/S400/O256 | 532.7 (98) | 99.7 (526) | 96.4 (578) | 70.9 (740) | 133.1 (394) | 270.4 (200) @7 | 442.5 (131) | 6.24× |
+| C384/S100/O256 | 411.8 (53) | 50.6 (389) | 43.5 (452) | 39.4 (500) | 145.9 (135) | 99.3 (198) @7 | 156.8 (125) | 3.98× |
+| C512/S400/O256 | 1981.4 (57) | 208.1 (504) | 207.8 (541) | 146.4 (716) | 288.4 (364) | 419.3 (256) @10 | 470.6 (223) | 3.21× |
+| C80/S400/O80 | 74.3 (69) | 13.1 (391) | 9.7 (526) | 14.1 (364) | 15.5 (331) | 59.7 (86) @7 | 136.3 (38) | 9.68× |
+
+GFLOP/s uses the nominal 2.4 GHz peak in plots only; single-thread values above 76.8 GFLOP/s (up to 99 GFLOP/s, C256) reflect turbo, so no percentage-of-peak is claimed here. **Parallel efficiency** (auto@20 speedup over same-run sequential, divided by 20): A 48.8% (C192), 37.3% (C256), 67.0% (C384), 86.4% (C512), 26.9% (C80); B 49.4%, 37.9%, 37.1%, 49.3%, 25.8%. The C384 and C512 values above 100% at low thread counts in run A's efficiency plot come from its inflated sequential baseline, not superlinear scaling.
+
+**Anomalies, clean data:** (a) **7→10-thread slowdown** — not in A (auto 10/7 = 0.72–0.85). In B, the planner slows at 10 threads on C192 (1.27×), C256 (1.18×) and C512 (1.24×); panel64 also slows on C192 (1.30×) but not on the others. Present in one run only, so **not repeatable**. (b) **C192@20 panel64 beating auto** — A: auto 6% faster (panel/auto 1.06); B: panel 12% faster (0.88). The sign flips, so no consistent loss. (c) **C384 single-thread ~2× slow** — persists in A (537 µs) but not B (286 µs, matching the Step140 reference of 287–289 µs), so it is a run-level baseline problem, not a planner or kernel effect.
+
+**Plots:** each run's `plots/` (`gflops_vs_threads`, `workloads_at_max`, `efficiency`, `summary.csv`) generated by [plot_parallel.py](code/openmp/plot_parallel.py) and visually checked. `workloads_at_max` had its legend over the tallest bar, so `plot_parallel.py` now adds headroom and places the legend above the bars; both runs regenerated. **No combined plot** was produced because the runs are not repeatable. Tables are in [analysis_phase1/](/Users/nikms/Documents/cmu/fastcode/project2_1x1/ece_results/analysis_phase1/) (`repeatability.csv`, `comparisons.csv`, `anomalies.csv`) from the new [analyze_phase1.py](code/openmp/analyze_phase1.py); the script was added to the `.gitignore` allowlist and is uncommitted.
+
+**Limits:** two runs; no top snapshot; non-overlap and end times unverified; A's sequential/early-stage baseline is unexplained; the sequential rows carry no CPU id; `ashleyyu` processes (`virtuoso`, `vcs1`, about two busy cores) appeared in the pre-run snapshot, so contention is likely but not proven. Report requirement: Project 4 §2 parallelization and §3 performance plots (the report must state that the 5% repeatability rule is not met for most cells and use auto@20 with its range).
+
+**Next action:** do not start Phase 2 from these data (the C192 result sign-flips, and the 10-thread dip appears in one run only). Decide whether a third non-overlapping run is worth it to settle the 10-thread dip and A's baseline, recording `ls --time-style=full-iso` and a saved top snapshot; otherwise report the range as-is and keep the auto/OpenCV comparison at 20 threads.
+
+### 146. Third clean run C: 10-thread dip and sequential baseline settled; auto@20 repeats across three runs
+
+**28 November 2026, America/Los_Angeles — tested, measured and analyzed on ECE006 (user-run, commit `38248f5`); analysis from copied CSV/logs on the Mac.** Run C = **`p4-20261129T012933Z`** (start 20:29:33 EST, after a `pgrep` check that printed `clear` and a `top` snapshot saved as `results/top_before_*.txt` on ECE). Copied to [ece_results](/Users/nikms/Documents/cmu/fastcode/project2_1x1/ece_results/).
+
+**Verified:** guard **PASS** (24,432 calls); `check_all` **PASS, 1,440 bitwise comparisons**; ASan+UBSan **PASS, 600**; no FAIL. Start load 7.50; runnable/total tokens 7/2941, 8/2941, 10/2943. The OpenCV@20 values match the ECE console lines (574.0, 565.3, 129.0, 147.8 µs).
+
+**Non-overlap now verified (`ls -l --time-style=full-iso run.log`, EST):** A 19:54:59 → last write 19:58:53; B 20:06:29 → 20:10:27; C 20:29:33 → 20:33:29. Each run takes about **4 minutes**, not the ~30 minutes assumed in Step 142; each run ended before the next began. This also resolves the non-overlap question left open in Step 145. The `top_before` snapshot for C is on ECE only (not copied).
+
+**Settled anomalies:**
+- **(a) 7→10-thread slowdown: not reproduced.** Run B alone shows the planner slowing at 10 threads (C192 1.27×, C256 1.18×, C512 1.24×). Run C (auto 10/7 = 0.70–0.78 on all five workloads) and run A (0.72–0.85) show none. Panel64 is flat in every run. This is a one-run artifact in B and should not be reported as a property of the planner.
+- **(b) C192@20 panel64 beats auto:** run C panel/auto = **0.89** (panel 11% faster; 52.9 vs 59.5 µs), run B = 0.88, run A = 1.06 (auto 6% faster). The loss reproduces in 2 of 3 runs, at about 7 µs absolute on a 59 µs call. It is not a consistent planner loss.
+- **(c) A's sequential baseline is an outlier.** Runs B and C agree within 1.3% on all five workloads (C384 286.2 vs 288.1 µs; C512 1,461.1 vs 1,471.8 µs). Run A is 46% and 41% slower on C384 and C512 and matches B/C elsewhere. Use B and C for sequential values; A's sequential and its 1–2-thread planner values for C80, C384 and C512 are contaminated. A's 10- and 20-thread planner values agree with C.
+
+**Three-run results** (close, medians µs; A / B / C):
+
+| Workload | Seq | Auto@20 | Auto@20 GFLOP/s | Panel64@20 | OpenCV best (threads) | OpenCV@20 | Auto@20 vs OpenCV@20 |
+|---|---|---|---|---|---|---|---|
+| C192/S1600/O64 | 583.0 / 587.1 / 584.2 | 59.7 / 59.4 / 59.5 | 658 / 662 / 661 | 63.4 / 52.1 / 52.9 | 268.4 @10 / 269.6 @10 / 269.4 @10 | 579.2 / 562.9 / 574.0 | 9.70× / 9.47× / 9.65× |
+| C256/S400/O256 | 526.9 / 538.5 / 533.9 | 70.7 / 71.0 / 71.0 | 741 / 738 / 739 | 131.0 / 135.1 / 129.7 | 223.9 @7 / 262.8 @10 / 227.9 @7 | 307.7 / 577.4 / 346.5 | 4.35× / 8.13× / 4.88× |
+| C384/S100/O256 | 537.4 / 286.2 / 288.1 | 40.1 / 38.6 / 38.6 | 490 / 509 / 510 | 143.7 / 148.1 / 141.6 | 97.6 @7 / 93.7 @10 / 98.9 @7 | 152.8 / 160.7 / 147.8 | 3.81× / 4.16× / 3.83× |
+| C512/S400/O256 | 2,501.7 / 1,461.1 / 1,471.8 | 144.7 / 148.2 / 144.4 | 725 / 708 / 726 | 278.1 / 298.7 / 278.6 | 381.9 @7 / 353.6 @10 / 383.6 @7 | 493.5 / 447.6 / 565.3 | 3.41× / 3.02× / 3.91× |
+| C80/S400/O80 | 74.4 / 74.1 / 74.0 | 13.8 / 14.4 / 14.4 | 371 / 357 / 355 | 15.3 / 15.7 / 15.5 | 58.9 @7 / 60.4 @7 / 61.1 @7 | 133.5 / 139.1 / 129.0 | 9.67× / 9.69× / 8.95× |
+
+Sequential GFLOP/s are 67–99 (turbo above 76.8 nominal, as before), except run A's C384 (37) and C512 (42), which are the inflated baselines. OpenCV@20 for C256 and C512 varies widely across runs (308–577 µs and 448–565 µs), so its ratio depends on the run; the best-thread OpenCV values are more stable. Auto@20 is the repeatable cell: its between-run difference is at most **3.8%** on every workload.
+
+**Repeatability (pairwise, close):** B vs C **45 of 155** cells differ by more than 5%; A vs C **55 of 155**. Auto: 7 of 30 (B–C) and 10 of 30 (A–C) flagged. Sequential B vs C: 0 of 5 flagged. The whole matrix is **not repeatable** at the 5% rule; the 20-thread planner values are.
+
+**Additional repeatable finding (three of three runs):** the planner at **20 threads is slower than at 10 threads on C80** (A 13.8 vs 9.6 µs, B 14.4 vs 9.9, C 14.4 vs 9.7; about +45–49%). Panel64 is flat (~15.5 µs). This is a planner-model issue at a tiny size, with absolute loss about 4–5 µs.
+
+**Plots:** [run C plots](/Users/nikms/Documents/cmu/fastcode/project2_1x1/ece_results/p4-20261129T012933Z/plots/) generated with `plot_parallel.py` and checked (`gflops_vs_threads` shows no C192/C256/C512 10-thread dip). No combined plot: the full matrix is not repeatable, so the plan's condition isn't met. Pairwise tables are in `ece_results/analysis_phase1_BC/` and `analysis_phase1_AC/`.
+
+**Limits:** three runs; no top-snapshot evidence in the copied folders; A's baseline unexplained; the sequential rows record no CPU; contention from other users' processes (`virtuoso`, `vcs1`, about two busy cores) appears in the pre-run snapshots available for runs A and C (none saved for B); this is not a quiet machine. Report requirement: Project 4 §2 and §3 (report the 20-thread planner result, the three-run range, and the C80 limitation).
+
+**Phase 2 recommendation: not justified as a required step.** The C192 loss is about 11% at 20 threads, reproduced in two of three runs and about 7 µs absolute. A cost-model change would need its own repeated runs to avoid regressing other workloads. Report C192@20 and C80@20 as known limitations; an optional tweak can be considered only after a planned fourth run. **Next action:** write up the three-run Phase 1 result as the report's measurement section, state the run-A baseline exclusion, and keep the planner unchanged.
+
 ## What remains — in the order needed to finish the report
 
 ### Required document and submission work

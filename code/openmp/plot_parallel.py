@@ -93,7 +93,8 @@ def main():
     ax.set_xticks(list(xs))
     ax.set_xticklabels(workloads, fontsize=8)
     ax.set_ylabel('GFLOP/s')
-    ax.legend(fontsize=7)
+    ax.set_ylim(top=ax.get_ylim()[1] * 1.3)
+    ax.legend(fontsize=7, loc='upper left', ncol=3)
     ax.grid(axis='y', alpha=0.3)
     save(fig, a.out, 'workloads_at_max')
 
