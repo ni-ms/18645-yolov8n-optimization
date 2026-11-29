@@ -64,3 +64,12 @@
 !/code/openmp/plot_parallel.py
 !/code/openmp/analyze_phase1.py
 !/code/openmp/run_all_ece.sh
+!/code/openmp/ZIP_README.md
+!/code/openmp/package_zip.sh
+
+# Project 4 final report source for the 1x1 part (built PDF stays local).
+!/report/
+!/report/final_1x1.tex
+!/report/figures/
+!/report/figures/runC_gflops_vs_threads.pdf
+!/report/figures/runC_workloads_at_max.pdf
