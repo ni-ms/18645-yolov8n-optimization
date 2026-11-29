@@ -60,7 +60,7 @@ def main():
     with open(a.out, 'a', newline='') as f:
         wr = csv.writer(f)
         if new:
-            wr.writerow(['impl', 'label', 'C', 'S', 'O', 'threads', 'actual_threads', 'osplit', 'items', 'repeat',
+            wr.writerow(['impl', 'label', 'config', 'C', 'S', 'O', 'threads', 'actual_threads', 'osplit', 'block', 'items', 'repeat',
                          'ns_per_call', 'gflops', 'flop_per_nominal_core_cycle', 'cpus'])
         for C, S, O in SHAPES:
             H, W = SPATIAL[S]
@@ -85,7 +85,7 @@ def main():
                 assert err < 1e-2, f'OpenCV output check failed: {err}'
                 cpus = ' '.join(map(str, sorted(os.sched_getaffinity(0))))
                 for r, ns in enumerate(times):
-                    wr.writerow(['opencv', a.label, C, S, O, t, actual, 0, 0, r, f'{ns:.1f}', f'{flop / ns:.3f}',
+                    wr.writerow(['opencv', a.label, 'opencv', C, S, O, t, actual, 0, 0, 0, r, f'{ns:.1f}', f'{flop / ns:.3f}',
                                  f'{flop / (ns * 2.4 * t):.4f}', cpus])
                 med = sorted(times)[a.repeats // 2]
                 print(f'C{C}/S{S}/O{O} threads={t:2d} (cv {actual}) median {med / 1e3:8.1f} us  '

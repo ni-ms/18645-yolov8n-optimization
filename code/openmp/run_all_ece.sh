@@ -37,20 +37,23 @@ log "1. sequential guard"
 "$b/guard" 2>&1 | tee -a "$out/run.log"
 
 log "2. OpenMP bitwise check, all workloads, threads $THREADS"
-OMP_PROC_BIND=close OMP_DISPLAY_ENV=true "$b/check_all" --threads "$THREADS" --osplit 1,2,3,0 2>&1 | tee -a "$out/run.log"
+OMP_PROC_BIND=close OMP_DISPLAY_ENV=true "$b/check_all" --threads "$THREADS" --osplit 1,2,3,0 --block 64,16,0 2>&1 | tee -a "$out/run.log"
 
 log "3. sanitizer (clang ASan+UBSan) check"
-OMP_PROC_BIND=close "$b/check_all_asan" --threads 1,2,4,7 --osplit 1,0 2>&1 | tee -a "$out/run.log"
+OMP_PROC_BIND=close "$b/check_all_asan" --threads 1,2,4,7,20 --osplit 1,0 --block 64,16,0 2>&1 | tee -a "$out/run.log"
 
+echo "load: $(cat /proc/loadavg)" | tee -a "$out/run.log"
 log "4. timing: ours, close placement (fill socket 0 first)"
-OMP_PROC_BIND=close "$b/bench" --threads "$THREADS" --osplit 1,2,3,0 --repeats "$REPEATS" \
+OMP_PROC_BIND=close "$b/bench" --threads "$THREADS" --repeats "$REPEATS" \
   --min-ms "$MIN_MS" --label close --out "$out/bench_ours.csv" 2>&1 | tee -a "$out/run.log"
 
+echo "load: $(cat /proc/loadavg)" | tee -a "$out/run.log"
 log "5. timing: ours, spread placement (both sockets)"
-OMP_PROC_BIND=spread "$b/bench" --threads 2,4,10,20 --osplit 0 --repeats "$REPEATS" \
+OMP_PROC_BIND=spread "$b/bench" --threads 2,4,10,20 --configs auto --repeats "$REPEATS" \
   --min-ms "$MIN_MS" --label spread --out "$out/bench_ours.csv" 2>&1 | tee -a "$out/run.log"
 
 if [ -n "${P2_PYTHON:-}" ]; then
+  echo "load: $(cat /proc/loadavg)" | tee -a "$out/run.log"
   log "6. timing: OpenCV, matched threads and CPUs"
   for t in $(echo "$THREADS" | tr ',' ' '); do
     cpus=$(echo $CPU_ORDER | tr ' ' '\n' | head -n "$t" | paste -sd, -)

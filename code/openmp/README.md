@@ -18,15 +18,22 @@ socket, 2 NUMA nodes: node0 = even CPUs, node1 = odd CPUs), GCC 8.5
 
 ## Parallel scheme
 
-A work item is one 64-position spatial panel × a contiguous range of output-channel
-groups (6 or 5 channels, as in the sequential tile). Items are split statically over
-threads. Each thread owns its packing scratch, packs a panel once for consecutive
-items and writes disjoint output rows/columns; weights are shared read-only. Every
-output keeps the sequential bias-first, ascending-channel FMA order, so results are
-bitwise identical to sequential variant 1 at any thread count. `osplit` sets the
-number of output chunks per panel (`0` = enough items for every thread). Panels
-alone give only 7 items for S400 and 2 for S100, so output splitting is needed to
-use 10–20 cores. It costs repeated packing of the same panel by different threads.
+A work item is one spatial block (64 or 16 positions) × a contiguous range of
+output-channel groups (6 or 5 channels, as in the sequential tile). Every output
+keeps the sequential bias-first, ascending-channel FMA order and the same tile
+code, so results are bitwise identical to sequential variant 1 for any plan.
+Weights are shared read-only; each thread owns its packing scratch and writes
+disjoint outputs.
+
+A planner picks the block width and output split for each thread count. It
+minimizes a modelled makespan: useful FLOP, plus packing charged once per block
+a thread touches, plus a per-item overhead. Items are then split into contiguous,
+cost-balanced ranges, one per thread. Splitting by panels alone gives only 7 items
+for S400 and 2 for S100. A first ECE006 run showed that this, plus uneven item
+counts, capped scaling (status Step 140). Auto plans are precomputed when the
+object is constructed. `run(x, y, plan(threads, osplit, block))` runs a fixed plan
+without planning inside the timed call. `bench` times `panel64` (panels only),
+`auto`, `auto64` and `auto16`.
 
 ## Run everything on ECE006
 

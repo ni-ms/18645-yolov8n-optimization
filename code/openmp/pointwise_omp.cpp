@@ -11,7 +11,6 @@
 
 namespace pointwise {
 namespace {
-constexpr int panel_width = 64;  // sequential panel width for every workload
 constexpr int pack_stride = 80;  // sequential row pitch of the non-primary panel scratch
 
 struct Weights {
@@ -27,10 +26,10 @@ inline void apply_fresh(const float* x, const float* w, const float* b, float* y
 
 // Primary C256/S400/O256: mirrors primary_layout<Compact=true,Stream> in candidate.cpp.
 template<bool Stream>
-void primary_item(const Weights& a, const float* x, float* y, float* packed, int p0,
+void primary_item(const Weights& a, const float* x, float* y, float* packed, int p0, int block,
                   int g0, int g1, bool last_chunk, bool pack) {
     constexpr int C = 256, S = 400, XS = 16;
-    const int width = std::min(panel_width, S - p0);
+    const int width = std::min(block, S - p0);
     if (pack) {
         if (width == 64) pack_block_major<64>(x + p0, packed);
         else pack_block_major<16>(x + p0, packed);
@@ -48,13 +47,13 @@ void primary_item(const Weights& a, const float* x, float* y, float* packed, int
 
 // Other workloads: mirrors chunk_driver<C,S,O,M,U,0,false,Tail6,64,80,false,false,TailVec,false>.
 template<int C, int S, int O, int M, int U, bool Tail6, bool TailVec>
-void chunk_item(const Weights& a, const float* x, float* y, float* packed, int p0,
+void chunk_item(const Weights& a, const float* x, float* y, float* packed, int p0, int block,
                 int g0, int g1, bool last_chunk, bool pack) {
     constexpr int XS = pack_stride;
     constexpr int KC = C == 384 ? 384 : 256;
     constexpr int Full = Tail6 && O % 5 == 1 ? O - 6 : (O / M) * M;
     static_assert(TailVec || S % 16 == 0, "masked spatial tails are not used by these workloads");
-    const int width = std::min(panel_width, S - p0);
+    const int width = std::min(block, S - p0);
     if (pack) {
         for (int k = 0; k < C; ++k) {
             int s = 0;
@@ -119,15 +118,16 @@ bool overlap(const float* x, size_t nx, const float* y, size_t ny) {
 }
 }  // namespace
 
+
 bool ParallelConv::supported(int C, int S, int O) { return shape_of(C, S, O) != unsupported; }
 
 ParallelConv::ParallelConv(int C, int S, int O, const float* weights, const float* bias, int max_threads)
     : C_(C), S_(S), O_(O), max_threads_(max_threads) {
     const Shape shape = shape_of(C, S, O);
     if (shape == unsupported) throw std::invalid_argument("unsupported 1x1 workload");
-    if (!weights || max_threads < 1) throw std::invalid_argument("missing weights or threads");
+    if (!weights || max_threads < 1 || max_threads > max_supported_threads)
+        throw std::invalid_argument("missing weights or thread count out of range");
     M_ = group_size(shape);
-    panels_ = (S + panel_width - 1) / panel_width;
     groups_ = full_outputs(shape, O) / M_;
     w_.assign(weights, weights + (size_t)O * C);
     b_.assign(O, 0.f);
@@ -145,6 +145,8 @@ ParallelConv::ParallelConv(int C, int S, int O, const float* weights, const floa
     if (shape == c384) pack(wp8_, 8);
     scratch_stride_ = ((size_t)C * pack_stride + 15) / 16 * 16 + 16;
     scratch_.assign(scratch_stride_ * max_threads, 0.f);
+    auto_plans_.resize(max_threads + 1);
+    for (int t = 1; t <= max_threads; ++t) auto_plans_[t] = make_plan(t, 0, 0);
 }
 
 float* ParallelConv::scratch(int thread) const {
@@ -152,44 +154,112 @@ float* ParallelConv::scratch(int thread) const {
     return reinterpret_cast<float*>((p + 63) & ~std::uintptr_t(63));
 }
 
-int ParallelConv::chunks(int threads, int osplit) const {
-    if (osplit > 0) return std::min(osplit, groups_);
-    return std::max(1, std::min(groups_, (threads + panels_ - 1) / panels_));
+namespace {
+// Cost model in FLOP-equivalents. Packing measured ~0.75 cycles/element against
+// ~29 useful FLOP/cycle in the sequential kernel => ~22 FLOP per packed element.
+constexpr double pack_cost_per_element = 22.0;
+constexpr double item_overhead = 2000.0;
+inline int chunk_lo(int k, int K, int G) { return (int)((long)k * G / K); }
 }
 
-int ParallelConv::items(int threads, int osplit) const { return panels_ * chunks(threads, osplit); }
+ParallelConv::Plan ParallelConv::make_plan(int threads, int osplit, int block) const {
+    Plan best;
+    best.makespan = -1;
+    const int tail = O_ - groups_ * M_;
+    for (int W : {64, 16}) {
+        if (block && W != block) continue;
+        const int P = (S_ + W - 1) / W;
+        for (int K = 1; K <= groups_; ++K) {
+            if (osplit && K != std::min(osplit, groups_)) continue;
+            const int n = P * K, T = std::min(threads, n);
+            auto width = [&](int i) { return std::min(W, S_ - (i / K) * W); };
+            auto compute = [&](int i) {
+                const int k = i % K;
+                const int outs = (chunk_lo(k + 1, K, groups_) - chunk_lo(k, K, groups_)) * M_ + (k == K - 1 ? tail : 0);
+                return 2.0 * C_ * width(i) * outs + item_overhead;
+            };
+            auto pack = [&](int i) { return pack_cost_per_element * C_ * width(i); };
+            double total = 0;
+            for (int i = 0; i < n; ++i) total += compute(i) + pack(i) / K;
+            Plan p;
+            p.block = W;
+            p.osplit = K;
+            p.items = n;
+            p.team = T;
+            // Contiguous cost-balanced ranges: item i goes to the thread whose
+            // share contains the midpoint of its amortized cost.
+            p.start[0] = 0;
+            int t = 1;
+            double prefix = 0;
+            for (int i = 0; i < n; ++i) {
+                const double c = compute(i) + pack(i) / K;
+                while (t < T && prefix + c / 2 >= total * t / T) p.start[t++] = i;
+                prefix += c;
+            }
+            while (t <= T) p.start[t++] = n;
+            // Exact modelled makespan: pack once per distinct block per thread.
+            double worst = 0;
+            for (int u = 0; u < T; ++u) {
+                double cost = 0;
+                int last = -1;
+                for (int i = p.start[u]; i < p.start[u + 1]; ++i) {
+                    cost += compute(i);
+                    if (i / K != last) cost += pack(i), last = i / K;
+                }
+                worst = std::max(worst, cost);
+            }
+            p.makespan = worst;
+            if (best.makespan < 0 || worst < best.makespan * 0.999 ||
+                (worst <= best.makespan * 1.001 && n < best.items))
+                best = p;
+        }
+    }
+    return best;
+}
 
-int ParallelConv::run(const float* x, float* y, int threads, int osplit) const {
-    if (!x || !y || threads < 1 || threads > max_threads_ || osplit < 0) return 0;
+ParallelConv::Plan ParallelConv::plan(int threads, int osplit, int block) const {
+    if (threads < 1 || threads > max_threads_) return Plan{};
+    if (!osplit && !block) return auto_plans_[threads];
+    return make_plan(threads, osplit, block);
+}
+
+int ParallelConv::run(const float* x, float* y, int threads, int osplit, int block) const {
+    if (threads < 1 || threads > max_threads_ || osplit < 0) return 0;
+    if (block != 0 && block != 16 && block != 64) return 0;
+    if (!osplit && !block) return run(x, y, auto_plans_[threads]);
+    return run(x, y, make_plan(threads, osplit, block));
+}
+
+int ParallelConv::run(const float* x, float* y, const Plan& p) const {
+    if (!x || !y || p.team < 1 || p.team > max_threads_) return 0;
     if (overlap(x, (size_t)C_ * S_, y, (size_t)O_ * S_)) return 0;
     const Shape shape = shape_of(C_, S_, O_);
-    const int K = chunks(threads, osplit), n = panels_ * K, team = std::min(threads, n);
     const bool stream = shape == primary && (reinterpret_cast<std::uintptr_t>(y) & 63) == 0;
     const Weights a{w_.data(), b_.data(), wp5_.data(), wp6_.data(), wp8_.data()};
-    const int G = groups_;
+    const int G = groups_, K = p.osplit, W = p.block;
     int actual = 0;
-    #pragma omp parallel num_threads(team)
+    #pragma omp parallel num_threads(p.team)
     {
-        float* packed = scratch(omp_get_thread_num());
-        int last_panel = -1;
+        const int t = omp_get_thread_num();
+        float* packed = scratch(t);
+        int last_block = -1;
         #pragma omp master
         actual = omp_get_num_threads();
-        #pragma omp for schedule(static) nowait
-        for (int i = 0; i < n; ++i) {
-            const int p = i / K, k = i % K;
-            const int g0 = (int)((long)k * G / K), g1 = (int)((long)(k + 1) * G / K);
-            const bool last = k == K - 1, pack = p != last_panel;
-            last_panel = p;
-            const int p0 = p * panel_width;
+        for (int i = p.start[t]; i < p.start[t + 1]; ++i) {
+            const int q = i / K, k = i % K;
+            const int g0 = chunk_lo(k, K, G), g1 = chunk_lo(k + 1, K, G);
+            const bool last = k == K - 1, pack = q != last_block;
+            last_block = q;
+            const int p0 = q * W;
             switch (shape) {
             case primary:
-                if (stream) primary_item<true>(a, x, y, packed, p0, g0, g1, last, pack);
-                else primary_item<false>(a, x, y, packed, p0, g0, g1, last, pack);
+                if (stream) primary_item<true>(a, x, y, packed, p0, W, g0, g1, last, pack);
+                else primary_item<false>(a, x, y, packed, p0, W, g0, g1, last, pack);
                 break;
-            case c192: chunk_item<192, 1600, 64, 6, 2, false, false>(a, x, y, packed, p0, g0, g1, last, pack); break;
-            case c512: chunk_item<512, 400, 256, 6, 2, false, false>(a, x, y, packed, p0, g0, g1, last, pack); break;
-            case c80: chunk_item<80, 400, 80, 5, 2, false, false>(a, x, y, packed, p0, g0, g1, last, pack); break;
-            case c384: chunk_item<384, 100, 256, 5, 1, true, true>(a, x, y, packed, p0, g0, g1, last, pack); break;
+            case c192: chunk_item<192, 1600, 64, 6, 2, false, false>(a, x, y, packed, p0, W, g0, g1, last, pack); break;
+            case c512: chunk_item<512, 400, 256, 6, 2, false, false>(a, x, y, packed, p0, W, g0, g1, last, pack); break;
+            case c80: chunk_item<80, 400, 80, 5, 2, false, false>(a, x, y, packed, p0, W, g0, g1, last, pack); break;
+            case c384: chunk_item<384, 100, 256, 5, 1, true, true>(a, x, y, packed, p0, W, g0, g1, last, pack); break;
             default: break;
             }
         }

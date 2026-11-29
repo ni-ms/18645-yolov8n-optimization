@@ -27,13 +27,13 @@ def load(paths):
 
 def summarize(df, label):
     d = df[(df.label == label) | (df.impl == 'sequential')]
-    g = d.groupby(['impl', 'workload', 'threads', 'osplit'], as_index=False).agg(
+    g = d.groupby(['impl', 'config', 'workload', 'threads', 'osplit', 'block'], as_index=False).agg(
         ns=('ns_per_call', 'median'), ns_min=('ns_per_call', 'min'), ns_max=('ns_per_call', 'max'),
         gflops=('gflops', 'median'), actual=('actual_threads', 'max'))
-    # Ours: keep the fastest output-channel split per thread count, record which.
-    ours = g[g.impl == 'openmp'].sort_values('ns').groupby(['workload', 'threads'], as_index=False).first()
-    rest = g[g.impl != 'openmp']
-    s = pd.concat([ours, rest], ignore_index=True)
+    # Ours is the planner's automatic choice; panel64 (no output split) is kept as
+    # the earlier scheme for comparison.
+    s = g[(g.impl != 'openmp') | g.config.isin(['auto', 'panel64'])].copy()
+    s.loc[s.config == 'panel64', 'impl'] = 'openmp_panel64'
     s['peak_pct'] = 100 * s.gflops / (PEAK_CORE * s.actual)
     return s
 
@@ -57,7 +57,8 @@ def main():
 
     fig, axes = plt.subplots(1, len(workloads), figsize=(3.2 * len(workloads), 3.2), sharey=False)
     for ax, wl in zip(axes, workloads):
-        for impl, color, name in (('openmp', OURS, 'Ours (OpenMP)'), ('opencv', CV, 'OpenCV 4.12')):
+        for impl, color, name in (('openmp', OURS, 'Ours (OpenMP, planned split)'),
+                                  ('openmp_panel64', '#8fb3ee', 'Ours (panels only)'), ('opencv', CV, 'OpenCV 4.12')):
             d = s[(s.workload == wl) & (s.impl == impl)].sort_values('threads')
             if len(d):
                 ax.plot(d.threads, d.gflops, 'o-', color=color, label=name)

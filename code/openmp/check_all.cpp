@@ -1,7 +1,8 @@
 // Bitwise check: ParallelConv against sequential p5_run variant 1 on all five
 // workloads, with and without bias, every requested thread count, several
 // output-channel splits and both output alignments (streaming and cached).
-// Usage: check_all [--threads 1,2,4,7,10,20] [--osplit 1,2,3,0]
+// Each thread count runs every (osplit, block) pair from --osplit x --block
+// (0 = planner chooses). Usage: check_all [--threads 1,2,4,7,10,20] [--osplit 1,3,0] [--block 64,16,0]
 #include "pointwise_omp.h"
 #include "../optimized/candidate.h"
 #include <algorithm>
@@ -25,10 +26,11 @@ static std::vector<int> parse_list(const char* s) {
 }
 
 int main(int argc, char** argv) {
-    std::vector<int> threads{1, 2, 4, 7, 10, 20}, osplits{1, 2, 3, 0};
+    std::vector<int> threads{1, 2, 4, 7, 10, 20}, osplits{1, 3, 0}, blocks{64, 16, 0};
     for (int i = 1; i + 1 < argc; i += 2) {
         if (!std::strcmp(argv[i], "--threads")) threads = parse_list(argv[i + 1]);
         else if (!std::strcmp(argv[i], "--osplit")) osplits = parse_list(argv[i + 1]);
+        else if (!std::strcmp(argv[i], "--block")) blocks = parse_list(argv[i + 1]);
     }
     int max_threads = 1;
     for (int t : threads) max_threads = std::max(max_threads, t);
@@ -55,21 +57,22 @@ int main(int argc, char** argv) {
             if (par.run(x.data(), x.data(), 1) != 0) { std::fprintf(stderr, "overlap not rejected\n"); return 1; }
             for (int t : threads)
                 for (int os : osplits)
+                  for (int bl : blocks)
                     for (int offset : {0, 1}) {
                         fill(x);
                         if (p5_run(seq.get(), x.data(), ref.data(), 1)) return 1;
                         std::fill(storage.begin(), storage.end(), sentinel);
                         float* y = aligned + offset;
-                        const int expect = std::min(t, par.items(t, os));
-                        const int actual = par.run(x.data(), y, t, os);
+                        const int expect = par.plan(t, os, bl).team;
+                        const int actual = par.run(x.data(), y, t, os, bl);
                         bool ok = actual == expect && !std::memcmp(y, ref.data(), ny * sizeof(float)) &&
                                   y[ny] == sentinel && (offset == 0 || aligned[0] == sentinel);
                         if (!ok) {
                             size_t bad = 0;
                             while (bad < ny && !std::memcmp(y + bad, ref.data() + bad, sizeof(float))) ++bad;
                             std::fprintf(stderr,
-                                         "FAIL C%d/S%d/O%d bias=%d threads=%d osplit=%d offset=%d actual=%d expect=%d "
-                                         "first_mismatch=%zu\n", C, S, O, use_bias, t, os, offset, actual, expect, bad);
+                                         "FAIL C%d/S%d/O%d bias=%d threads=%d osplit=%d block=%d offset=%d actual=%d expect=%d "
+                                         "first_mismatch=%zu\n", C, S, O, use_bias, t, os, bl, offset, actual, expect, bad);
                             return 1;
                         }
                         ++checks;
@@ -81,5 +84,7 @@ int main(int argc, char** argv) {
     for (int t : threads) std::printf(" %d", t);
     std::printf("; osplit");
     for (int o : osplits) std::printf(" %d", o);
+    std::printf("; block");
+    for (int b : blocks) std::printf(" %d", b);
     std::printf("; aligned/offset output; with/without bias)\n");
 }
