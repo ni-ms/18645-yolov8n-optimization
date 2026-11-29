@@ -1646,6 +1646,43 @@ Sequential GFLOP/s are 67–99 (turbo above 76.8 nominal, as before), except run
 
 **Phase 2 recommendation: not justified as a required step.** The C192 loss is about 11% at 20 threads, reproduced in two of three runs and about 7 µs absolute. A cost-model change would need its own repeated runs to avoid regressing other workloads. Report C192@20 and C80@20 as known limitations; an optional tweak can be considered only after a planned fourth run. **Next action:** write up the three-run Phase 1 result as the report's measurement section, state the run-A baseline exclusion, and keep the planner unchanged.
 
+### 147. 1×1 final-report sections written and compiled; code-zip README and packaging script implemented; teammate message drafted
+
+**29 November 2026, America/Los_Angeles — written, compiled, implemented, packaged on the Mac (git archive only); nothing executed natively, no assembly generated or inspected.**
+
+- **Committed and pushed:** Steps 144–146, `analyze_phase1.py`, the plot legend change, the `.gitignore` allowlist and `PROJECT4_STATUS.md`, as commit `9a6e965` on `origin/dev/openmp-parallelism`.
+- **Decision: no fourth run.** The three-run result (A/B/C) is written up as-is, with the limits stated.
+- **Written:** [report/final_1x1.tex](report/final_1x1.tex), IEEEtran conference format, double column. It compiles with `pdflatex` to **3 pages** (about 2.6 of content). Sections:
+  - Updated design and professor's answers: the 6×16 kernel at 90.9–91.0% (milestone), peak as 32 FLOP/cycle, SiLU, why more FMAs need not lower the percentage, and what the processes were.
+  - Parallelization.
+  - Performance: run C figures copied byte-identical (SHA-256 checked) to `report/figures/`, plus a three-run table.
+  - Future directions.
+
+  Every number traces to the evidence map in the source header.
+- **Verified before writing:**
+  - The exp/SiLU implementation is `silu.h` in the ECE-generated fusion source tarball (Step 107): exp(−|x|) range reduction, a six-coefficient polynomial, 2ⁿ built from exponent bits, `rcp` plus one Newton step, and a sign blend. Counted from the C++ intrinsics: about 30 vector instructions, 10 of them FMA, and 18 broadcast constants per 8 outputs.
+  - The milestone "processes" were three fresh worker processes launched **sequentially**. The driver waits for each to exit and for a quiet-core window, and each worker pins itself to CPU 4 (`P2_CPU`) with `sched_setaffinity` before allocating (`ECE_ALIGNMENT_RERUN.txt`; `rerun_alignment.py` `worker()` and repeat loop).
+- **Correction to Step 146:** the auto@20 between-run difference is at most **4.33%** (C80, A vs C; `analysis_phase1_AC/repeatability.csv`), not 3.8%. All pairs remain under 5%, so the conclusion is unchanged.
+- **Open item (2), run A's sequential values:** already marked contaminated in Step 146(c) and excluded in the report. Step 145's tables are left as historical.
+- **Derived values used in the report (run C unless stated):**
+  - Efficiency against our own sequential kernel: 68–98% at 10 threads and 26–51% at 20.
+  - Planner vs panels-only at 20 threads: 1.8–2.0× on C256/C512 and 3.6–3.8× on C384.
+  - Ours vs OpenCV at its best thread count: 2.4–4.5× across the five workloads (three-run range).
+- **Implemented:**
+  - [code/openmp/ZIP_README.md](code/openmp/ZIP_README.md): goes in the zip root as `README.md`. Covers ECE006, GCC 8.5 and Clang 20, the one-script and individual commands, OpenCV `PYTHONPATH`/`LD_LIBRARY_PATH`/`P2_PYTHON` setup, and the expected PASS lines and timings.
+  - [code/openmp/package_zip.sh](code/openmp/package_zip.sh): takes committed `code/` via `git archive` and writes `nmsharma_project4_code.zip`; it refuses to run with uncommitted `code/` changes.
+- **Packaging dry run on the Mac (no build or execution):** 48 files, the `code/optimized` symlink is preserved, and `COMMIT` records `182ce5d`.
+- **Drafted, not sent:** `PROJECT4_TEAM_MESSAGE.md` (local and untracked) with the comments owned by Haining and Junhao, plus the shared peak definition.
+
+**Not done:** the clean-unzip build test on ECE006, the video and submission. The overlap times for `003411Z`/`003914Z` are optional, since those runs are already excluded.
+
+**Report requirement:** Project 4 §1–4 written; code zip with README implemented.
+
+**Next action:**
+1. On ECE006, run `bash code/openmp/package_zip.sh`, unzip into an empty folder and run `bash code/openmp/run_all_ece.sh` there; expect three PASS lines.
+2. Send the teammate message.
+3. Merge `final_1x1.tex` into the team report.
+
 ## What remains — in the order needed to finish the report
 
 ### Required document and submission work

@@ -1,6 +1,6 @@
 # Project 4 status: 1×1 convolution, OpenMP final phase
 
-Snapshot from 29 November 2026. The detailed record is `status.md`, Steps 138–146. The plan is `PROJECT4_PLAN.md`; the requirements are `project4.pdf` (IEEE report of at most 10 pages per team, code zip with README, and an 8–10 minute team video).
+Snapshot from 29 November 2026. The detailed record is `status.md`, Steps 138–147. The plan is `PROJECT4_PLAN.md`; the requirements are `project4.pdf` (IEEE report of at most 10 pages per team, code zip with README, and an 8–10 minute team video).
 
 ## Summary
 
@@ -11,15 +11,15 @@ Snapshot from 29 November 2026. The detailed record is `status.md`, Steps 138–
 | Clean timing (Phase 1) | **Done:** three non-overlapping runs A/B/C, about 4 minutes each (Steps 145–146) |
 | Plots | Per-run plots exist. **No combined plot:** the full matrix is not repeatable at the 5% rule |
 | Phase 2 (planner tweak) | **Not justified.** Report the two cases below as known limitations |
-| Report sections (IEEE) | **Not started** |
-| Code zip + top-level README | **Not started.** `code/openmp/README.md` exists |
+| Report sections (IEEE) | **Written and compiled** (3 pages): `report/final_1x1.tex` (Step 147) |
+| Code zip + top-level README | **Implemented:** `code/openmp/ZIP_README.md`, `code/openmp/package_zip.sh`; Mac dry run OK; clean build on ECE006 pending |
 | Video | **Not started** |
-| Teammate coordination on the professor's comments | **Not started** |
+| Teammate coordination on the professor's comments | **Drafted, not sent:** `PROJECT4_TEAM_MESSAGE.md` (local) |
 | Submission | Not done |
 
 ## Headline results (three runs A/B/C, close placement, median µs)
 
-The repeatable cell is the planner at 20 threads: it differs by at most 3.8% between runs on every workload.
+The repeatable cell is the planner at 20 threads: it differs by at most 4.3% between runs on every workload (corrected in Step 147 from 3.8%).
 
 | Workload | Sequential (B/C) | Planner, 20 threads | GFLOP/s | Panels only, 20 threads | OpenCV, best thread count | Planner vs OpenCV, both 20 threads |
 |---|---|---|---|---|---|---|
@@ -48,23 +48,10 @@ The repeatable cell is the planner at 20 threads: it differs by at most 3.8% bet
 - Scripts: `code/openmp/plot_parallel.py`, `code/openmp/analyze_phase1.py`.
 - ECE environment: repository `/scratch/nmsharma/18645-yolov8n-optimization`. OpenCV runs through `/scratch/nmsharma/cv-venv` and needs `PYTHONPATH` pointed at `/scratch/nmsharma/project2_1x1/.venv-target/lib64/python3.11/site-packages/cv2/python-3.11` and `LD_LIBRARY_PATH` at `/scratch/nmsharma/project2_1x1/build/opencv-reference/install/lib64`.
 
-## Uncommitted in the worktree
-
-- `status.md`: Steps 144–146.
-- `code/openmp/plot_parallel.py`: legend placement.
-- `code/openmp/analyze_phase1.py`: new.
-- `.gitignore`: allowlist entries.
-- This file.
-
 ## Remaining work, in order
 
-1. Commit and push the files above.
-2. **Phase 3: report sections** for the 1×1 kernel in the IEEE template:
-   - Updated design, answering the professor's comments: how SiLU is implemented and how it shaped the microkernel; why more FMAs don't necessarily lower the percentage; what the "processes on one CPU" were; peak defined as operations per cycle.
-   - Parallelization.
-   - Performance plots and analysis.
-   - Future directions.
-3. **Phase 4:** top-level README naming ECE006 with exact commands, plus a packaging script. Build once from a clean unzip on ECE.
-4. **Phase 6:** send Haining and Junhao the professor's comments that are theirs. Agree on one peak definition across the team.
-5. **Phase 5:** a 2–3 minute video segment (script, slides, recording).
-6. **Phase 7:** individual Canvas submission of the PDF and the zip; the team submits the video. Record it in `status.md` only after confirmation.
+1. ECE006: `bash code/openmp/package_zip.sh`, unzip into an empty folder, `bash code/openmp/run_all_ece.sh`; expect three PASS lines.
+2. Send `PROJECT4_TEAM_MESSAGE.md` to Haining and Junhao; agree on the peak definition and page budget.
+3. Merge `report/final_1x1.tex` into the team report.
+4. **Phase 5:** a 2–3 minute video segment (script, slides, recording).
+5. **Phase 7:** individual Canvas submission of the PDF and the zip; the team submits the video. Record it in `status.md` only after confirmation.
