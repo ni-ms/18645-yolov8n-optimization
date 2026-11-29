@@ -26,7 +26,9 @@ def load(paths):
 
 
 def summarize(df, label):
-    d = df[(df.label == label) | (df.impl == 'sequential')]
+    # Sequential rows are recorded at the start of every bench stage; use only the
+    # ones from the plotted stage so a noisier stage cannot shift the baseline.
+    d = df[(df.label == label) | ((df.impl == 'opencv') & (df.label == label))]
     g = d.groupby(['impl', 'config', 'workload', 'threads', 'osplit', 'block'], as_index=False).agg(
         ns=('ns_per_call', 'median'), ns_min=('ns_per_call', 'min'), ns_max=('ns_per_call', 'max'),
         gflops=('gflops', 'median'), actual=('actual_threads', 'max'))
