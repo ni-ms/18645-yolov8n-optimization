@@ -11,7 +11,7 @@ Snapshot from 29 November 2026. The detailed record is `status.md`, Steps 138–
 | Clean timing (Phase 1) | **Done:** three non-overlapping runs A/B/C, about 4 minutes each (Steps 145–146) |
 | Plots | Per-run plots exist. **No combined plot:** the full matrix is not repeatable at the 5% rule |
 | Phase 2 (planner tweak) | **Not justified.** Report the two cases below as known limitations |
-| Report sections (IEEE) | **Written and compiled** (3 pages): `report/final_1x1.tex` (Step 147) |
+| Report sections (IEEE) | **Written and compiled** (3 pages): `report/project4_final/final_1x1.tex` (Step 147; moved in Step 148) |
 | Code zip + top-level README | **Implemented:** `code/openmp/ZIP_README.md`, `code/openmp/package_zip.sh`; Mac dry run OK; clean build on ECE006 pending |
 | Video | **Not started** |
 | Teammate coordination on the professor's comments | **Drafted, not sent:** `PROJECT4_TEAM_MESSAGE.md` (local) |
@@ -52,6 +52,6 @@ The repeatable cell is the planner at 20 threads: it differs by at most 4.3% bet
 
 1. ECE006: `bash code/openmp/package_zip.sh`, unzip into an empty folder, `bash code/openmp/run_all_ece.sh`; expect three PASS lines.
 2. Send `PROJECT4_TEAM_MESSAGE.md` to Haining and Junhao; agree on the peak definition and page budget.
-3. Merge `report/final_1x1.tex` into the team report.
+3. Merge `report/project4_final/final_1x1.tex` into the team report after fixing the issues in `report/project4_final/REVIEW_2026-12-03.md`.
 4. **Phase 5:** a 2–3 minute video segment (script, slides, recording).
 5. **Phase 7:** individual Canvas submission of the PDF and the zip; the team submits the video. Record it in `status.md` only after confirmation.

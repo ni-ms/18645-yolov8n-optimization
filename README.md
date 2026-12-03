@@ -1,6 +1,8 @@
 # 1×1 convolution — start here
 
-**[Open the report](report/report.pdf)** · **[Open the optimized code](code/optimized/candidate.cpp)** · **[Open the optimized compute kernel](code/optimized/fixed_tiles.h)**
+**Project 4 (current):** **[Final report, 1×1 sections](report/project4_final/final_1x1.pdf)** · [review and open issues](report/project4_final/REVIEW_2026-12-03.md) · [OpenMP code](code/openmp/) · [status](PROJECT4_STATUS.md)
+
+**Milestone:** **[Open the report](report/report.pdf)** · **[Open the optimized code](code/optimized/candidate.cpp)** · **[Open the optimized compute kernel](code/optimized/fixed_tiles.h)**
 
 | Folder | What belongs here |
 |---|---|

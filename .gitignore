@@ -69,7 +69,8 @@
 
 # Project 4 final report source for the 1x1 part (built PDF stays local).
 !/report/
-!/report/final_1x1.tex
-!/report/figures/
-!/report/figures/runC_gflops_vs_threads.pdf
-!/report/figures/runC_workloads_at_max.pdf
+!/report/project4_final/
+!/report/project4_final/final_1x1.tex
+!/report/project4_final/figures/
+!/report/project4_final/figures/runC_gflops_vs_threads.pdf
+!/report/project4_final/figures/runC_workloads_at_max.pdf

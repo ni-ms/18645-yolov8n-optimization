@@ -1508,6 +1508,14 @@ Both focused `p5_unroll_1` U4 loop instances have48FMAs,87instructions,16YMM,8in
 
 **Result / evidence:** R4 version-control publication and Requirements3/5 provenance. [Initial push receipt](archives/project_support/docs/github_initial_push_20261103.json) records the original commit and observed remote match; [final publication verification](archives/project_support/docs/github_publication_verification_20261103.json) records the follow-up timeline commit and final remote/local comparison. Excluded evidence/data/exports/builds remain local, and kernel/report sources, frozen evidence, detailed completion/measurement records and scientific/adoption/readiness/submission states are unchanged. No force push, target execution or assembly work occurred; resources were not refreshed for this version-control-only update. **Next action:** use this repository's `main` for the requested collaboration; keep future additions within the allowlist. The earlier create/link/push next action is resolved. Report submission remains separate.
 
+### 136. Closely reviewed the condensed seven-page three-author report
+
+**3 November 2026, America/Los_Angeles — supplied PDF analyzed, displayed arithmetic recalculated and permitted page views visually reviewed; no report revision or native experiment.** Reviewed the seven-page `YOLOv8n_kernel_design_report_7p.pdf` from Downloads (SHA256 `df014205d9d7e7162c945d7a6ede3748f3a684b10d159a2e76577816b25a531f`). The condensation preserves the five assignment areas; PartB with the shared setup retains all18 substantive answers, and its five-row metrics, primary peak/95% budget, tile-call count and layout sizes agree with existing derived evidence. PartC pooling floors, scratch sizes and upsampling traffic/bounds recompute consistently. Pages1/3–7 and safe page2 crops were visually reviewed; the embedded raw assembly listing was excluded from extraction/visual inspection, with only surrounding authored prose reviewed.
+
+**Analyzed result / report requirement — Requirements1–5, R1/R4:** PartA still needs distinct counted-versus-estimated OpenCV cycle labels, chunk-scoped accumulator/store statements, an activation-layout rationale matching its scalar-broadcast schedule, explicit RGB handling, defined error/useful-FLOP metrics and qualified cache/bottleneck explanations. Its hybrid selection needs source/run scope; correct32×3.34 to106.88GFLOP/s and reconcile93.7% with767.7cycles. PartB needs only a clearer standalone-study qualifier beside the separate integrated port, larger plot labels and pagination cleanup. PartC needs unambiguous two-source concat latency, AVX-candidate/retained-choice labels and exact isolated-run provenance. The seven-page team compilation is not the stated individual3–4-page hand-in; individual exports need their shared setup. Speedup is ungraded, making its small panel the first candidate to remove for legibility. [Page-specific findings, arithmetic, input identity and verification limits](archives/project_support/docs/condensed_team_report_review_20261103.json).
+
+**Next action:** authors revise the identified wording and chart sizing, then export/check the intended individual or instructor-authorized combined submission when requested. Supplied PDF, report sources/exports, kernels, frozen evidence and detailed scientific/adoption/readiness/submission records remain unchanged. Only this review record and timeline changed; no resource refresh, target execution, assembly generation/disassembly/local inspection or submission occurred. Separate PartA/C native results remain author-reported, not independently reproduced. R3/R5/R6 remain separate.
+
 ### 138. Prepared standalone OpenMP primary convolution
 
 **27 November 2026, America/Los_Angeles — Project 4 parallelization and performance plots.** Implemented spatial-panel OpenMP for the retained C256/S400/O256 Conv+bias design on `dev/openmp-parallelism`. The [driver](code/openmp/primary.cpp) uses the sequential tile templates, worker-private packing and per-worker store fences. A [native comparison](code/openmp/check.cpp) covers 1/2/4 threads and both store paths. Local C++/OpenMP syntax checks passed. Next action is to run the [ECE check](code/openmp/README.md) and measure scaling against the sequential baseline. Native parallel correctness, timing and team integration remain pending.
@@ -1683,6 +1691,34 @@ Sequential GFLOP/s are 67–99 (turbo above 76.8 nominal, as before), except run
 2. Send the teammate message.
 3. Merge `final_1x1.tex` into the team report.
 
+### 148. Synced the Project 4 report into the main checkout, moved it to `report/project4_final/` and reviewed it
+
+**3 December 2026, America/Los_Angeles — analyzed and reorganized; no target execution, no assembly, no report-content edit.** The main checkout's `dev/openmp-parallelism` was 6 commits behind `origin/dev/openmp-parallelism` (Steps 139–147 had been made in the Traycer worktree), so `report/final_1x1.tex` was not visible here. Fast-forwarded to `381d8d1`; the uncommitted Steps 136–137 edits were stashed and re-applied, and they merged cleanly. Moved `report/final_1x1.tex` and `report/figures/` to [report/project4_final/](report/project4_final/) with `git mv` (source and figure SHA-256 unchanged; the `.gitignore` allowlist was updated) and copied the existing compiled `final_1x1.pdf` from the worktree. This Mac has no `IEEEtran.cls`, so nothing was recompiled. Milestone report files stay at their original `report/` paths because `refresh_resources.py`, the manifest and historical links depend on them. [report/README.md](report/README.md), the root README and `PROJECT4_STATUS.md` now point to the new folder. Step 147's link to the old path is historical.
+
+**Analyzed result / report requirement — Project 4 §1–§3:** [review](report/project4_final/REVIEW_2026-12-03.md), with the numbers recomputed from the run A/B/C `summary.csv` files.
+- The headline speedups, OpenCV ratios, efficiencies and Table I values check out.
+- §I.A describes only the C256 block-major path. The other four workloads use the generic variant-1 path, and their single-thread lead over OpenCV is smaller than in the milestone. On C512, OpenCV single-thread is faster (1342 vs 1461–1472 µs, runs B/C).
+- "One thread … 67–99 GFLOP/s, above the nominal 76.8" and the Fig. 1 caption are true only for C256.
+- In runs A and C, 20 threads gives only 0.67–1.10× the 10-thread speed.
+- Fig. 2 uses OpenCV at its worst thread count.
+- The "updated design" section lacks an explicit list of changes since the milestone.
+- The A-vs-B repeatability count (70/155) is omitted.
+
+Still outstanding: the video (not started), the team merge, the clean-unzip ECE build and submission.
+
+**Next action:** decide on the review fixes (wording only, or a new ECE run that uses the milestone per-shape kernels), raise the listed questions at office hours, then merge into the team report. Detailed completion/measurement records and the readiness/submission states are unchanged.
+
+### 149. Consolidated the three Git worktrees into this checkout
+
+**3 December 2026, America/Los_Angeles — repository housekeeping; no source, report-content, kernel or evidence change.** There were three worktrees: this checkout (`dev/openmp-parallelism`) and two Traycer worktrees under `~/.traycer/worktrees/ni-ms__18645-yolov8n-optimization/`. `traycer/chipper-yak` was at `381d8d1`, the same as this branch after Step 148. `traycer/zesty-lynx` was at `c1d9a93`, an ancestor of this branch, and was clean. No other local clone of the repository was found. Before removal I inventoried each worktree's tracked, untracked, ignored and stash state:
+- The only unique file was the unsent draft `PROJECT4_TEAM_MESSAGE.md`. It was copied here byte-identically (SHA-256 `36623283…`; still git-ignored and local only), and its report link was then updated to `report/project4_final/`.
+- The compiled `final_1x1.pdf` was already copied byte-identically in Step 148.
+- The rest was build debris (`missfont.log`, `__pycache__`, `.DS_Store`).
+
+Both worktrees were removed with `git worktree remove` (no `--force`), and both branches were deleted with `git branch -d`, which succeeded because each was already contained in `dev/openmp-parallelism`. That branch now tracks `origin/dev/openmp-parallelism`, so `git status` reports ahead/behind state. `main` (`ec12c51`) is unchanged and remains behind this branch. Nothing was committed or pushed.
+
+**Publication:** at the user's request, this entry is in the same commit as Steps 136–137, Step 148, the `report/project4_final/` move and the README/allowlist updates. That commit is pushed to `origin/dev/openmp-parallelism`, and `origin/main` is fast-forwarded to it, so `main` now contains all Project 4 work. The git-ignored files stay local: the review, the team message draft, the compiled PDF and `report/README.md`. **Next action:** fix the report issues in the [review](report/project4_final/REVIEW_2026-12-03.md), merge into the team report, record the video, and submit.
+
 ## What remains — in the order needed to finish the report
 
 ### Required document and submission work
@@ -1728,6 +1764,8 @@ Sequential GFLOP/s are 67–99 (turbo above 76.8 nominal, as before), except run
 
 **R1/R4 final-team review —3 November2026 (Step134):** closely reviewed the new thirteen-page compilation. The included1×1 section isfive pages and needs condensation to the individual3–4-page requirement. Junhao's measurement/layout/chunk/causal and metric-definition corrections remain; Haining's main arithmetic checks out, with concat-unit, upsample-decision and evidence-identity clarifications recommended. [Review evidence](archives/project_support/docs/final_team_report_review_20261103.json). Separate integrated and standalone studies are compatible when scoped explicitly. No source/export, native-result, adoption/readiness/submission state changed.
 
+**R1/R4 condensed-report review —3 November2026 (Step136):** the supplied seven-page compilation preserves assignment coverage and correct displayed1×1/mainPartC arithmetic. Remaining issues concern PartA measurement/chunk/layout/causal wording, PartB plot sizing/standalone qualifiers and PartC concat units/candidate adoption/provenance. [Review evidence](archives/project_support/docs/condensed_team_report_review_20261103.json). The team compilation still needs the intended individual submission scope resolved; no report revision, native experiment, readiness or submission change occurred.
+
 The report can honestly retain unresolved mechanisms and ties. Completing every proposed optimization is not necessary to explain the completed work accurately.
 
 ### Research work — active and conditional
@@ -1750,6 +1788,8 @@ The report can honestly retain unresolved mechanisms and ties. Completing every 
 **E4/E6 edge-specific update —31 October2026 (Step102):** both graphs have10 direct3×3+SiLU→1×1 edges with a single consumer at each activated output. Primarymodel7→model8/cv1 is eligible; his channel-SIMD tile needs final output rearrangement and coherent chunk partial sums before an explicit block16-input consumer can skip packing. Whole-pair performance is untested; producer arithmetic work is4.5× the primaryconsumer's. [Detailed evidence](archives/project_support/docs/junhao_block16_handoff_20261031.json).
 
 **E4 fusion update —1 November2026 (Step105):** primary1×1+bias→SiLU is an immediate epilogue candidate;18/25 pointwise nodes feedSiLU in each frozen resolution. Six linear head outputs support output-Concat placement, and13 inputConcats support segmented packing/reduction. Bias and foldedBN are already present; all new activation/Concat/layout integration remains unimplemented and unmeasured. [Scope and recounted metadata](archives/project_support/docs/fusion_opportunities_20261101.json).
+
+**R1/E4 final-phase planning — 26 November 2026 (Step137):** Reviewed instructor feedback and the supplied Project 4 brief against the [fusion trial](archives/experiments/55_conv_silu_fusion/README.md), [profile](archives/experiments/56_conv_silu_profile/README.md) and [team report review](archives/project_support/docs/condensed_team_report_review_20261103.json). Identified existing evidence for the sequential tile, activation and timing explanations. Next actions are to confirm the integrated baseline and Section 3.1 source, then validate and measure a parallel output partition and producer-directed Concat placement on ECE. Planning only.
 
 ## Which files to use now
 
