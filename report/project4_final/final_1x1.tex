@@ -35,7 +35,24 @@
 
 \section{Updated Design}
 
-\subsection{Final sequential kernel}
+\subsection{Changes since the milestone}
+\begin{itemize}
+\item \emph{Parallel driver.} The milestone was single-threaded. The final design runs the
+same tiles under OpenMP with a cost-balanced planner (Section~\ref{sec:parallel}).
+\item \emph{Smaller work blocks.} Threads now take 16-position spatial blocks as well as the
+milestone's 64-position panels, so $S=400$ and $S=100$ provide enough work items.
+\item \emph{Per-thread packing.} Each thread packs its input blocks into its own scratch
+buffer, replacing the sequential kernel's single scratch buffer.
+\item \emph{One source for all workloads.} The milestone reported a separately selected
+executable per workload. The parallel driver uses the block-major path for C256 and the
+general path of the same source for the other four (Section~\ref{sec:kernel}).
+\item \emph{SiLU fusion tried and rejected.} Fusing SiLU into the tile epilogue was built,
+tested and measured; it was slower, so SiLU stays a separate pass
+(Section~\ref{sec:silu}).
+\end{itemize}
+The $6\times16$ microkernel itself is unchanged.
+
+\subsection{Final sequential kernel}\label{sec:kernel}
 The $1\times1$ convolution computes $Y[o,s]=b_o+\sum_{k<C}W[o,k]\,X[k,s]$ for five YOLOv8n workloads
 ($C$ input channels, $S$ spatial positions, $O$ output channels; FP32, NCHW).
 The retained microkernel is a $6\times16$ tile: six output channels by sixteen spatial positions.
@@ -67,7 +84,7 @@ Percentages divide useful convolution FLOP, $2COS$, by counted user-mode core cy
 do not depend on clock frequency. The 76.8\,GFLOP/s figure (32 FLOP/cycle at the nominal
 2.4\,GHz) is used only as a guide line on the parallel plots.
 
-\subsection{How SiLU is implemented and how it shaped the kernel}
+\subsection{How SiLU is implemented and how it shaped the kernel}\label{sec:silu}
 YOLOv8n applies $\mathrm{SiLU}(x)=x/(1+e^{-x})$ after most $1\times1$ convolutions.
 Our vector SiLU computes $t=e^{z}$ with $z=-|x|$ for numerical stability. % [SILU]
 The range reduction is
@@ -99,8 +116,9 @@ convolution-only.
 The percentage counts only convolution FLOP in the numerator. SiLU operations are
 \emph{not} counted, which is conservative.
 Adding SiLU's ten FMAs per output vector to the 256 reduction FMAs of $C=256$ adds 3.9\% FMA
-work. That work issues in the epilogue, where the FMA ports are otherwise idle during stores,
-and the separate pass's extra memory traffic disappears.
+work. That work issues in the epilogue, where the FMA ports may have spare capacity while
+outputs are stored (we did not measure port use there), and the separate pass's extra memory
+traffic disappears.
 Whether the percentage drops therefore depends on which port limits the kernel, not on the
 FMA count. The fused M6 kernel added 3.9\% FMA work, but its cycles rose only 0.5--1.5\%
 over convolution plus a separate pass. The counters show added loads, not the
@@ -120,7 +138,7 @@ Separate processes expose process-level effects, such as allocation placement an
 mapping, that repeated batches within one process cannot. The milestone ranges are spreads
 over these process medians.
 
-\section{Parallelization}
+\section{Parallelization}\label{sec:parallel}
 
 \subsection{Work decomposition}
 Output elements are independent, and each output's reduction runs in a fixed order.
@@ -166,7 +184,9 @@ Baseline: OpenCV 4.12.0 DNN, built from source with the same GCC 8.5 as the mile
 \code{cv2.setNumThreads}($n$) and \code{setInput+forward} timed.
 Ours: complete calls, including packing, fork/join and stores.
 Each cell is the median of seven repeats of batches of at least 50\,ms, at 1, 2, 4, 7, 10 and
-20 threads, on the five workloads.
+20 threads, on the five workloads. The five shapes are YOLOv8n's $1\times1$ layers; the
+inputs, weights and bias are random uniform values in $[-1,1]$, not COCO activations. The FP32
+kernel's timing does not depend on the values because no denormals occur.
 We ran three non-overlapping runs, A, B and C (about four minutes each, verified by log
 timestamps). % [S146]
 An earlier pair of runs that overlapped on the same cores was discarded.

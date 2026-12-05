@@ -1780,6 +1780,20 @@ Both worktrees were removed with `git worktree remove` (no `--force`), and both 
    Copy `gflops_vs_threads.pdf` and `workloads_at_max.pdf` back as `report/project4_final/figures/runC_*.pdf`, then recompile and check the layout.
 3. Optional: run `run_all_ece.sh` with the new order to confirm clean `close`-stage baselines.
 
+**Update, 5 December 2026 — written on the Mac; nothing executed.** A consistency check of the report against the handout (`project4.pdf`) and the run data found three more text gaps. All three are fixed in [final_1x1.tex](report/project4_final/final_1x1.tex):
+- **Handout §1 asks for the changes made since the initial design.** Added a "Changes since the milestone" list:
+  - the parallel driver and planner;
+  - 16-position blocks;
+  - per-thread packing;
+  - one source instead of per-workload executables;
+  - SiLU fusion, tried and rejected.
+
+  The list also states that the 6×16 microkernel is unchanged. This covers Step 148 review item E.
+- **Hedged an unmeasured claim:** "FMA ports are otherwise idle during stores" now says the ports may have spare capacity, and that port use was not measured (review item F).
+- **§III-A now states the inputs:** random uniform values in [−1, 1], not COCO activations. The shapes are YOLOv8n's 1×1 layers, and timing does not depend on the values.
+
+A rescan of the rendered text found none of the Step 148 incorrect values. Still not compiled, and the figures have not been regenerated (see the next action above). Team-level items remain open: the abstract, introduction and references of the merged report, the 10-page team limit, and the video.
+
 ## What remains — in the order needed to finish the report
 
 ### Required document and submission work
