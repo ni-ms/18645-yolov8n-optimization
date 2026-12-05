@@ -56,6 +56,13 @@ Expected timing on a lightly loaded ECE006: C256/S400/O256 sequential median abo
 530–540 µs, and the planner at 20 threads about 71 µs. Our three runs
 (`p4-20261129T005459Z`, `…T010629Z`, `…T012933Z`) gave 70.7–71.0 µs.
 
+`bench` first times the sequential kernel of every workload, before any OpenMP team
+exists, and then steps through the thread counts in ascending order, all workloads at each
+count. The three runs above used the earlier workload-by-workload order. In their `close`
+stage, the sequential and 1-thread cells of C192, C512, C80 and C384 were 1.26–1.31× slower
+than the same code in the `spread` stage, so the report takes the sequential baseline from
+the `spread` stage.
+
 ## OpenCV baseline (optional)
 
 The baseline uses OpenCV 4.12.0 built from source with the same GCC 8.5 (milestone build),
@@ -87,8 +94,9 @@ use both.
 ## Plots
 
 ```sh
-python3 code/openmp/plot_parallel.py results/p4-*/bench_*.csv -o results/plots
+python3 code/openmp/plot_parallel.py results/p4-<run>/bench_*.csv -o results/p4-<run>/plots
 ```
 
-This writes `gflops_vs_threads`, `workloads_at_max` and `efficiency` (PNG and PDF), plus
+For the three runs above, add `--seq-label spread` to take the sequential baseline from the
+`spread` stage (this is how the report figures were made). This writes `gflops_vs_threads`, `workloads_at_max` and `efficiency` (PNG and PDF), plus
 `summary.csv`.

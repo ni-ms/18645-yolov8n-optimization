@@ -1719,6 +1719,67 @@ Both worktrees were removed with `git worktree remove` (no `--force`), and both 
 
 **Publication:** at the user's request, this entry is in the same commit as Steps 136–137, Step 148, the `report/project4_final/` move and the README/allowlist updates. That commit is pushed to `origin/dev/openmp-parallelism`, and `origin/main` is fast-forwarded to it, so `main` now contains all Project 4 work. The git-ignored files stay local: the review, the team message draft, the compiled PDF and `report/README.md`. **Next action:** fix the report issues in the [review](report/project4_final/REVIEW_2026-12-03.md), merge into the team report, record the video, and submit.
 
+### 150. Found a sequential-baseline artifact in runs A/B/C; fixed the benchmark order, plot script and report text
+
+**5 December 2026, America/Los_Angeles — analyzed (copied CSVs), implemented and written on the Mac. Nothing was built, run, plotted or compiled on the Mac; no assembly was generated or inspected.** At the user's instruction, all building, testing and plotting happens on ECE.
+
+**Analyzed, from the run A/B/C `bench_ours.csv` files (medians in µs):**
+- In the `close` stage of runs B and C, the sequential cells of C192, C512, C80 and C384 were 1.26–1.31× slower than the same sequential code at the start of the `spread` stage. Each stage is its own process. Values:
+
+  | Workload | `close` seq (B / C) | `spread` seq (B / C) |
+  |---|---|---|
+  | C192 | 587.1 / 584.2 | 465.9 / 445.5 |
+  | C512 | 1461.1 / 1471.8 | 1164.1 / 1157.5 |
+  | C80 | 74.1 / 74.0 | 57.4 / 56.9 |
+  | C384 | 286.2 / 288.1 | 227.7 / 222.6 |
+
+  C256 is timed first, before any OpenMP team exists, and agrees between the stages (534–539 vs 540–543). The slow cells are the four timed after C256's 20-thread cells; their 1-thread planner cells are slow by the same factor. Measured against those slow baselines, the 2-thread efficiency is 117–124% in run C. Measured against the `spread` baselines, it is 91–97%.
+- The `spread` values match the milestone. Ours vs one-thread OpenCV is now 1.15–1.80×; the milestone, with its per-shape selections, gave 1.11–1.75× ([table](report/generated/succinct/comparison_table.tex)). On those four workloads the per-shape selections took only −0.2 to 3.9% fewer cycles than the general path ([Step 94 synthesis](archives/experiments/54_scratch_halfline_phase/matched_five_shape_synthesis.json)). **Correction to Step 148, review items A and B:** the general path is not 62–66% of turbo peak. Its 67–72 GFLOP/s came from the slow baseline cells; measured cleanly it runs at 84–91 GFLOP/s.
+- **Mechanism not established.** The ratio is within the turbo range. One hypothesis is that idle `OMP_WAIT_POLICY=active` workers left from C256's 20-thread team were spinning. However, the `spread` stage also timed C192–C384 after a 20-thread team and was fast, so that hypothesis is incomplete. Frequency was not measured.
+- **Second socket:** going from 10 to 20 threads speeds the planner up 0.99–1.10× on four workloads and 0.67–0.69× on C80 (runs A and C). Run C at 10 threads already reaches 660–718 GFLOP/s on C192/C256/C512.
+- **Repeatability:** run A vs B has 70 of 155 cells over 5% ([table](ece_results/analysis_phase1/repeatability.csv)).
+- **Corrected derived values:**
+  - Planner at 20 threads vs clean sequential: 7.5–8.0× on C192/C256/C512 (runs B and C).
+  - Efficiency in run C: 52–75% at 10 threads and 20–40% at 20.
+  - One-thread GFLOP/s: 84–97.
+  - The OpenCV ratios (2.4–4.5× best, 3.0–9.7× at 20) are unchanged.
+
+**Implemented, not yet built or run:**
+- [bench.cpp](code/openmp/bench.cpp) now times every workload's sequential baseline before any OpenMP team exists. It then steps through the thread counts in ascending order, all workloads at each count. Inputs come from the same generator stream as before.
+- [plot_parallel.py](code/openmp/plot_parallel.py):
+  - `--seq-label` chooses which stage supplies the sequential baseline.
+  - Fig. 1 is a 2×3 grid at IEEE text width with 7–8 pt fonts. The legend sits in the spare panel, and the y-axis is scaled to the data.
+  - Fig. 2 is at column width with stacked tick labels. It shows ours sequential, OpenCV at 1 thread, OpenCV at its best thread count (labelled) and ours at 20 threads.
+- [README](code/openmp/README.md) and [ZIP_README](code/openmp/ZIP_README.md) describe both changes.
+
+**Planner left unchanged.** A team cap or NUMA first-touch would change the measured 20-thread cells that the report quotes, and it would need new ECE runs. It stays under Future Directions.
+
+**Written ([final_1x1.tex](report/project4_final/final_1x1.tex)):**
+- The code path for each workload, and the ≤4% milestone per-shape gap.
+- A new sequential-baseline paragraph in §III-A. Table I now uses the `spread`-stage B/C sequential values.
+- Corrected the speedup, efficiency and one-thread GFLOP/s figures, and the headline is now 658–741 GFLOP/s.
+- A second-socket limitation bullet. Its causes are labelled as unmeasured.
+- Added the A–B 70/155 count. The run-A exclusion now covers both stages.
+- Removed the `[M]`/`[S…]` tags from the rendered text; they remain as source comments.
+- Defined z = −|x| and listed the thread counts as "1, 2, 4, 7, 10 and 20".
+- Updated the Fig. 1/2 captions for the regenerated figures.
+
+**Not done:**
+- The figure PDFs in `report/project4_final/figures/` are still the Step 147 files. The new captions describe figures that have not been generated yet.
+- The report has not been recompiled.
+- `bench.cpp` has not been built.
+
+**Report requirement:** Project 4 §1 (code paths), §3 (plots and baseline), §2/§3 limits.
+
+**Next action, on ECE006** (repository `/scratch/nmsharma/18645-yolov8n-optimization`):
+1. Pull this commit and build `bench` with the `run_all_ece.sh` flags.
+2. Regenerate the run C figures:
+   ```
+   python3 code/openmp/plot_parallel.py results/p4-20261129T012933Z/bench_*.csv -o results/p4-20261129T012933Z/plots_step150 --label close --seq-label spread
+   ```
+   Copy `gflops_vs_threads.pdf` and `workloads_at_max.pdf` back as `report/project4_final/figures/runC_*.pdf`, then recompile and check the layout.
+3. Optional: run `run_all_ece.sh` with the new order to confirm clean `close`-stage baselines.
+
 ## What remains — in the order needed to finish the report
 
 ### Required document and submission work

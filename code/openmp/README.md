@@ -33,7 +33,8 @@ for S400 and 2 for S100. A first ECE006 run showed that this, plus uneven item
 counts, capped scaling (status Step 140). Auto plans are precomputed when the
 object is constructed. `run(x, y, plan(threads, osplit, block))` runs a fixed plan
 without planning inside the timed call. `bench` times `panel64` (panels only),
-`auto`, `auto64` and `auto16`.
+`auto`, `auto64` and `auto16`. It times every workload's sequential baseline before any
+OpenMP team exists, then steps through thread counts in ascending order (status Step 150).
 
 ## Run everything on ECE006
 
@@ -67,8 +68,11 @@ export OMP_DYNAMIC=false OMP_PLACES="{0}:10:2,{1}:10:2" OMP_PROC_BIND=close
 ## Plots (any machine with pandas + matplotlib)
 
 ```sh
-python3 code/openmp/plot_parallel.py results/p4-*/bench_*.csv -o results/plots
+python3 code/openmp/plot_parallel.py results/p4-<run>/bench_*.csv -o results/p4-<run>/plots [--seq-label spread]
 ```
+
+`--seq-label spread` takes the sequential baseline from the `spread` stage. Use it for runs
+made before Step 150, whose `close`-stage baselines for C192, C512, C80 and C384 were slow.
 
 Notes: GFLOP/s counts the useful convolution FLOP, 2·C·S·O. The percentage of peak uses
 the nominal 76.8 GFLOP/s per core (32 FLOP/cycle at 2.4 GHz). Turbo frequency is not

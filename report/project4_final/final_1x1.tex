@@ -15,6 +15,13 @@
 %        B=p4-20261129T010629Z, C=p4-20261129T012933Z (ece_results/);
 %        pairwise tables ece_results/analysis_phase1{,_BC,_AC}/repeatability.csv;
 %        run C plots/summary.csv. Excluded: p4-20261129T003411Z (overlapped).
+%  [S150] status.md Step 150: sequential baseline taken from the spread stage of
+%        runs B/C (bench_ours.csv, label=spread, config=sequential); close-stage
+%        sequential cells of C192/C512/C80/C384 were 1.26--1.31x slow. Figures
+%        regenerated with plot_parallel.py --label close --seq-label spread.
+%        Milestone per-shape gap: archives/experiments/54_scratch_halfline_phase/
+%        matched_five_shape_synthesis.json (cycle_reduction_vs_exact_matched_controls).
+% Evidence tags appear only in these comments, not in the rendered text.
 \documentclass[conference]{IEEEtran}
 \usepackage{graphicx,booktabs,amsmath}
 \usepackage[hidelinks]{hyperref}
@@ -39,8 +46,19 @@ Input is packed per 64-position panel into a block-major layout (16 positions $\
 channels, contiguous), so the tile reads input sequentially; weights are packed once.
 Bias initializes the accumulators, and aligned outputs use streaming stores.
 On ECE006 (Xeon E5-2640 v4, Broadwell) this kernel reaches \textbf{90.9--91.0\% of peak} on
-$C256/S400/O256$ for the complete call, including packing, cleanup and stores [M].
+$C256/S400/O256$ for the complete call, including packing, cleanup and stores.
 % [M] lines 78--105, 146.
+
+\emph{Code path per workload.} The parallel driver uses this block-major $6\times16$ path,
+unrolled four steps with streaming stores, only for $C256/S400/O256$. The other four
+workloads use the general path of the same sequential source: each panel is copied with a
+row pitch of 80 floats, C192 and C512 use $6\times16$ tiles unrolled two steps (C512 in two
+256-channel reduction chunks), and C80 and C384 use $5\times16$ tiles.
+In the milestone, the per-shape selections for these four workloads took at most 4\% fewer
+cycles than this general path. Against a clean sequential baseline
+(Section~\ref{sec:method}), the general path runs at 84--91\,GFLOP/s on one core.
+% [S150] Step 94 cycle reduction vs working baseline: C192 2.5--2.9%, C512 0.7--2.3%,
+% C80 3.4--3.9%, C384 -0.2--0.7%.
 
 \subsection{Peak definition}
 Peak is stated as operations per cycle, not GFLOP/s: two FMA ports $\times$ eight FP32 lanes
@@ -51,22 +69,24 @@ do not depend on clock frequency. The 76.8\,GFLOP/s figure (32 FLOP/cycle at the
 
 \subsection{How SiLU is implemented and how it shaped the kernel}
 YOLOv8n applies $\mathrm{SiLU}(x)=x/(1+e^{-x})$ after most $1\times1$ convolutions.
-Our vector SiLU [SILU] computes $t=e^{-|x|}$ for numerical stability. The range reduction is
+Our vector SiLU computes $t=e^{z}$ with $z=-|x|$ for numerical stability. % [SILU]
+The range reduction is
 $n=\lfloor z\log_2 e+\tfrac12\rfloor$ and $q=z-n\ln 2$ (with $\ln 2$ split into two
 constants), followed by a six-coefficient polynomial in $q$ and the construction of $2^n$
 from exponent bits.
 The reciprocal of $1+t$ uses \code{rcp} plus one Newton step, and a blend selects $x/(1+t)$
 or $xt/(1+t)$ by sign. It passes $10^{-6}+10^{-6}|y_{64}|$ against FP64 on
-1,396,080 values [S107].
+1,396,080 values. % [S107]
 Per eight outputs it issues about 30 vector instructions, ten of them FMAs, and needs 18
 broadcast constants.
 
 \emph{Effect on the microkernel.} We tested SiLU fused into the tile epilogue against the
-same convolution followed by a separate SiLU pass, timing the complete operator [S107].
+same convolution followed by a separate SiLU pass, timing the complete operator. % [S107]
 Fused into the $6\times16$ tile (M6), it used \textbf{0.5--1.5\% more cycles}. A $5\times16$
 variant (M5) that frees two registers for constants used \textbf{2.4--4.8\% more}. Neither
 was adopted.
-Counters [S108] are consistent with the following mechanism; they do not isolate a unique cause. Fusion removes the separate pass's read-modify-write
+Hardware counters are consistent with the following mechanism; % [S108]
+ they do not isolate a unique cause. Fusion removes the separate pass's read-modify-write
 (\textbf{$-30\%$ store $\mu$ops}), but M6 retires \textbf{$+5.6\%$ load $\mu$ops}.
 With 12 of 16 registers holding accumulators, the SiLU constants cannot stay in registers.
 The ECE instruction audit found 204 read-only constant operands in the fused 96-output tile
@@ -84,14 +104,15 @@ and the separate pass's extra memory traffic disappears.
 Whether the percentage drops therefore depends on which port limits the kernel, not on the
 FMA count. The fused M6 kernel added 3.9\% FMA work, but its cycles rose only 0.5--1.5\%
 over convolution plus a separate pass. The counters show added loads, not the
-extra FMAs, as the change that accompanies the slowdown [S108]. If SiLU FMAs were counted, the numerator would grow by up
+extra FMAs, as the change that accompanies the slowdown. % [S108]
+If SiLU FMAs were counted, the numerator would grow by up
 to 3.9\%. We report convolution FLOP only, so our percentages compare directly with the
 milestone and with OpenCV.
 
 \subsection{What the ``processes'' in the milestone were}
 They were \emph{not} concurrent. Each measurement launched three fresh, independent worker
 processes \emph{one after another}. The driver waits for each worker to exit and for a
-quiet-core window before starting the next [PROT].
+quiet-core window before starting the next. % [PROT]
 Each worker pins itself to one core (\code{P2\_CPU}=4) with \code{sched\_setaffinity} before
 any allocation, runs the single-threaded kernel for seven batches of at least 50\,ms, and
 exits.
@@ -111,8 +132,9 @@ no locks or reductions.
 Every output keeps the sequential tile code and the bias-first, ascending-$k$ FMA order, so
 the result is \textbf{bitwise identical} to the sequential kernel for every plan.
 This was tested on ECE006 in every run: 1,440 bitwise comparisons over five workloads, bias
-on/off, 1--20 threads, all output splits, both block widths and offset outputs. A further
-600 comparisons ran under ASan+UBSan, and a 24,432-call guard test also passed [S146].
+on/off, 1, 2, 4, 7, 10 and 20 threads, all output splits, both block widths and offset
+outputs. A further 600 comparisons ran under ASan+UBSan, and a 24,432-call guard test also
+passed. % [S146]
 
 \subsection{Why panels alone failed}
 The first scheme gave each thread whole 64-position panels.
@@ -139,22 +161,42 @@ OpenCV ran under \code{taskset} on the same CPU order.
 
 \section{Performance Results}
 
-\subsection{Method}
+\subsection{Method}\label{sec:method}
 Baseline: OpenCV 4.12.0 DNN, built from source with the same GCC 8.5 as the milestone, with
 \code{cv2.setNumThreads}($n$) and \code{setInput+forward} timed.
 Ours: complete calls, including packing, fork/join and stores.
 Each cell is the median of seven repeats of batches of at least 50\,ms, at 1, 2, 4, 7, 10 and
 20 threads, on the five workloads.
 We ran three non-overlapping runs, A, B and C (about four minutes each, verified by log
-timestamps) [S146]. An earlier pair of runs that overlapped on the same cores was discarded.
+timestamps). % [S146]
+An earlier pair of runs that overlapped on the same cores was discarded.
+Each run has two timing stages, each its own process: \emph{close} (the results below) and
+\emph{spread} (threads alternate between sockets). Each stage times the sequential kernel on
+CPU~0 before its OpenMP cells.
+
+\emph{Sequential baseline.} The benchmark measured one workload at a time, from 1 to 20
+threads. In the close stage of runs B and C, the sequential and one-thread cells of C192,
+C512, C80 and C384, timed after the 20-thread cells of C256, were 1.26--1.31$\times$ slower
+than the same sequential code at the start of the spread stage, and their two-thread cells
+then appeared superlinear (117--124\% efficiency, run C). The spread-stage values agree with the
+milestone: our sequential kernel is 1.15--1.80$\times$ faster than one-thread OpenCV here,
+against 1.11--1.75$\times$ in the milestone with its per-shape selections. We therefore use
+the spread-stage sequential values of runs B and C as the baseline. A gap of this size lies
+within the turbo range (2.4--3.4\,GHz), so a lower clock in those cells could explain it,
+but we did not measure frequency and the cause is not established. The benchmark in the
+code archive now times every sequential baseline before any OpenMP team exists and then
+steps through thread counts in ascending order. That version has not yet been run on
+ECE006. % [S150]
 
 \subsection{Results}
 Fig.~\ref{fig:scaling} shows run C, the cleanest run. Table~\ref{tab:results} gives
-three-run ranges. Our planner at 20 threads reaches \textbf{660--740\,GFLOP/s} on C192, C256
-and C512, a \textbf{7.5--10.2$\times$} speedup over our own sequential kernel.
-Across all five workloads it is \textbf{2.4--4.5$\times$} faster than OpenCV at OpenCV's
-\emph{best} thread count, and 3.0--9.7$\times$ faster at matched 20 threads.
-OpenCV peaks at 7--10 threads and slows beyond that.
+three-run ranges. Our planner at 20 threads reaches \textbf{658--741\,GFLOP/s} on C192, C256
+and C512, a \textbf{7.5--8.0$\times$} speedup over our own sequential kernel (runs B and C).
+Most of this comes from the first socket: at 10 threads, run C already reaches
+660--718\,GFLOP/s on these three workloads (Section~\ref{sec:limits}).
+Across all five workloads the planner at 20 threads is \textbf{2.4--4.5$\times$} faster than
+OpenCV at OpenCV's \emph{best} thread count, and 3.0--9.7$\times$ faster at matched 20
+threads. OpenCV peaks at 7--10 threads and slows beyond that.
 At 20 threads the planner beats panels-only by 1.8--2.0$\times$ on C256 and C512 and
 3.6--3.8$\times$ on C384.
 
@@ -162,61 +204,70 @@ At 20 threads the planner beats panels-only by 1.8--2.0$\times$ on C256 and C512
 \centering
 \includegraphics[width=\textwidth]{figures/runC_gflops_vs_threads.pdf}
 \caption{GFLOP/s vs.\ threads, run C (p4-20261129T012933Z), close placement, medians of
-seven repeats. Ours with the cost-balanced planner, ours with panels only, and OpenCV 4.12.
-The dashed ``peak'' line is $n\times76.8$\,GFLOP/s at nominal 2.4\,GHz. Single-thread points
-exceed it because of turbo (up to 3.4\,GHz).}
+seven repeats: ours with the cost-balanced planner, ours with panels only, and OpenCV 4.12.
+The dotted line is our sequential kernel, timed in the spread stage of the same run. It lies
+above the dashed nominal peak, $n\times76.8$\,GFLOP/s at 2.4\,GHz, because of turbo (up to
+3.4\,GHz). Our one-thread points for C192, C512, C80 and C384 were timed after the
+20-thread cells of C256 and are about 1.3$\times$ below the dotted line
+(Section~\ref{sec:method}).}
 \label{fig:scaling}
 \end{figure*}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/runC_workloads_at_max.pdf}
-\caption{All five workloads, run C: our sequential kernel, OpenCV at 20 threads and our
-planner at 20 threads.}
+\caption{All five workloads, run C: our sequential kernel, OpenCV at one thread and at its
+best thread count (number above the bar), and our planner at 20 threads.}
 \label{fig:bars}
 \end{figure}
 
 \begin{table}[t]
 \centering
-\caption{Median $\mu$s, close placement. Ranges span runs A/B/C; sequential uses
-B/C only (see text).}
+\caption{Median $\mu$s. Ranges span runs A/B/C, close placement; sequential is the
+spread-stage value of runs B and C (Section~\ref{sec:method}).}
 \label{tab:results}
 \setlength{\tabcolsep}{3pt}
 \footnotesize
 \begin{tabular}{lrrrr}
 \toprule
 Workload $C/S/O$ & Seq. & Ours @20 & Panels @20 & OpenCV best\\\midrule
-192/1600/64 & 584--587 & 59.4--59.7 & 52.1--63.4 & 268--270 (10)\\
-256/400/256 & 534--539 & 70.7--71.0 & 130--135 & 224--263 (7/10)\\
-512/400/256 & 1461--1472 & 144--148 & 278--299 & 354--384 (7/10)\\
-384/100/256 & 286--288 & 38.6--40.1 & 142--148 & 94--99 (7/10)\\
-80/400/80 & 74.0--74.1 & 13.8--14.4 & 15.3--15.7 & 59--61 (7)\\
+192/1600/64 & 446--466 & 59.4--59.7 & 52.1--63.4 & 268--270 (10)\\
+256/400/256 & 540--543 & 70.7--71.0 & 130--135 & 224--263 (7/10)\\
+512/400/256 & 1158--1164 & 144--148 & 278--299 & 354--384 (7/10)\\
+384/100/256 & 223--228 & 38.6--40.1 & 142--148 & 94--99 (7/10)\\
+80/400/80 & 56.9--57.4 & 13.8--14.4 & 15.3--15.7 & 59--61 (7)\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Why scaling stops and repeatability limits}
+\subsection{Why scaling stops and repeatability limits}\label{sec:limits}
 \begin{itemize}
-\item \emph{Turbo.} One thread runs at 67--99\,GFLOP/s, above the nominal 76.8. Clock
+\item \emph{Turbo.} One thread runs at 84--97\,GFLOP/s, above the nominal 76.8. Clock
 frequency drops as more cores are active, so parallel efficiency against nominal peak is not
-quoted. Efficiency against our own sequential kernel is 68--98\% at 10 threads on one socket and
-26--51\% at 20 threads across both sockets (run C).
-\item \emph{Small problems.} C80 takes 74\,$\mu$s sequentially. At 20 threads, each
+quoted. Efficiency against our own sequential kernel (run C) is 91--97\% at 2 threads,
+52--75\% at 10 threads on one socket and 20--40\% at 20 threads across both sockets.
+\item \emph{The second socket adds little.} In runs A and C, going from 10 to 20 threads
+speeds the planner up only 0.99--1.10$\times$ on four workloads and slows C80 down
+(0.67--0.69$\times$). Run B's 10-thread cells were slower and did not reproduce. Each
+workload's input, weights and output (0.3--1.7\,MiB) fit in one socket's 25\,MiB L3.
+Likely contributors, none measured: the fork/join barrier spans both sockets, all-core turbo
+is lower, the planner neither prices the second socket nor caps the team, and the weights,
+packed weights and per-thread scratch are allocated and first-touched on socket~0.
+\item \emph{Small problems.} C80 takes 57\,$\mu$s sequentially. At 20 threads, each
 thread's share is a few microseconds, so fork/join, repeated per-thread packing and
 cross-socket traffic dominate. The planner is \textbf{slower at 20 threads than at 10} in all
-three runs (13.8--14.4 vs.\ 9.6--9.9\,$\mu$s). Its cost model does not price the
-second socket.
+three runs (13.8--14.4 vs.\ 9.6--9.9\,$\mu$s).
 \item \emph{C192 at 20 threads.} Panels-only (25 panels) beats the planner by about 11\%
 (about 7\,$\mu$s) in runs B and C, but loses by 6\% in A. The model omits a per-block
 fixed cost, so this is a known limitation, not a consistent loss.
 \item \emph{Repeatability.} ECE006 is shared, and other users' jobs were visible before the
-runs. Of 155 cells, 45 (B vs.\ C) and 55 (A vs.\ C) differ by more than 5\%, so the full
-matrix is \textbf{not repeatable at the 5\% level} and is not averaged across runs. The
-planner at 20 threads repeats within 4.3\% on all five workloads, and those are the values
-quoted above.
+runs. Of 155 cells, 70 (A vs.\ B), 45 (B vs.\ C) and 55 (A vs.\ C) differ by more than 5\%,
+so the full matrix is \textbf{not repeatable at the 5\% level} and is not averaged across
+runs. The planner at 20 threads repeats within 4.3\% on all five workloads, and those are
+the values quoted above.
 OpenCV at 20 threads varies most, for example 308--577\,$\mu$s on C256.
-Run A's sequential C384 and C512 values were 1.7--1.9$\times$ slower than B and C and are
-excluded.
+Run A's sequential values are excluded: in each of its two stages, two workloads ran
+1.7--1.9$\times$ slower than in B and C.
 \end{itemize}
 
 \section{Future Directions}
@@ -224,8 +275,9 @@ excluded.
 \item \emph{A planner priced from measurements.} Calibrate the packing, per-item and
 cross-socket costs on ECE006 instead of modelling them. Cap the team size for small problems
 (C80 should use at most 10 threads), and add a per-block cost for C192.
-\item \emph{NUMA-aware weights.} Keep one packed weight copy per socket, first-touched by
-that socket's threads, so 20-thread runs never read weights remotely.
+\item \emph{NUMA-aware placement.} Keep one packed weight copy per socket, first-touched by
+that socket's threads, and let each thread first-touch its own scratch, so 20-thread runs
+never read weights remotely.
 \item \emph{Shared layout with the $3\times3$ producer.} The 16-position block layout could
 be the contract between kernels. A $3\times3$+SiLU producer writing it directly would remove
 our input packing; there are ten such direct edges in the network.
