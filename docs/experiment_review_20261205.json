@@ -1,0 +1,150 @@
+{
+  "local_date": "2026-12-05 America/Los_Angeles",
+  "state": "analysis_and_proposed_experiments_only",
+  "scope": "Current source, status/resources records, sequential findings and selected native outcome records, OpenMP source/checks/runners, four current non-overlap-labelled run folders, and final team report prose/assignment brief. Not an exhaustive revalidation of frozen archive members. Team integrated source and raw native logs unavailable here.",
+  "execution": "No target builds, kernel execution, assembly generation or assembly inspection. Existing CSVs summarized with Python on Mac. No scientific, adoption, readiness or submission state changed.",
+  "important_distinctions": [
+    "Original 35-shape production study, retained five-shape research source, standalone five-shape OpenMP study and final NCHW8c integrated row kernel have different scopes.",
+    "Full alignment matrix is complete. Its individual timing cells do not all establish repeatability.",
+    "Team report describes 62.7M versus 54.2M cycles for tile versus row kernel over the same 22 layers; raw logs and integrated implementation are not available for independent validation.",
+    "91% complete-call and 97.6-98.5% hot microkernel results are scoped sequential observations, not whole-network or multithreaded percentages.",
+    "bench_opencv.py explicitly disables fusion and Winograd. Earlier FINDINGS text calling this a default-settings baseline is inaccurate.",
+    "Latest p4-20261206T015235Z already uses the reordered benchmark and records passing guard/bitwise/sanitizer checks. A first reordered rerun is not pending; repeatability and source identity remain separate questions.",
+    "Latest machine record is not a Git checkout. Preserve source manifests and executable hashes in future unpacked runs."
+  ],
+  "latest_csv_observations": {
+    "run": "ece_results/p4-20261206T015235Z",
+    "sequential_close_div_spread_range": [
+      0.9938839919096095,
+      1.0150594792317145
+    ],
+    "C256_at20_us": {
+      "auto": 71.4208,
+      "auto64": 66.563
+    },
+    "C80_auto_us": {
+      "10": 12.1629,
+      "20": 14.6068
+    },
+    "C192_at20_us": {
+      "auto": 60.0636,
+      "panel64": 82.3162
+    },
+    "interpretation": "Observed medians only. No new repeatability, causality or dispatch-adoption claim."
+  },
+  "experiments": [
+    {
+      "id": "P1",
+      "priority": "highest: final-design validation",
+      "question": "Does the exact final network agree directly with OpenCV?",
+      "design": "Same model/weights/preprocessing and identical output endpoint; compare all available 30 images at both 320 and 640. Save final tensor and selected layer comparisons; separately report max absolute error, declared absolute+relative tolerance failures, max-error/global-reference-scale, and near-zero behavior. Include all fused upsample/Concat paths. Use the existing tolerance contract rather than inventing a favorable post-hoc threshold.",
+      "result_needed": "Direct final-versus-reference evidence, not only a transitive comparison through mid-project code. Detection accuracy/mAP is a separate claim requiring a defined dataset evaluation.",
+      "implementation": "Team integrated row kernel/network; not satisfiable solely by standalone OpenMP check_all."
+    },
+    {
+      "id": "P2",
+      "priority": "highest: report coverage",
+      "question": "Does performance hold across data sizes and a default library baseline?",
+      "design": "First verify supported shapes. Sweep network sizes 256,320,416,512,640,800 where supported; 1 and 10 physical cores; ours, same-algorithm OpenCV (fusion/Winograd off), default OpenCV. Same endpoint/images/weights and pinned CPU sets. If limited to 320/640, retain those and add per-layer-size plots rather than silently generalizing the code.",
+      "result_needed": "One matched wall-time/throughput plot with uncertainty and a clearly separated algorithm-controlled baseline. Record operations separately when algorithmic work changes; do not compare default Winograd with the direct-FMA peak numerator."
+    },
+    {
+      "id": "P3",
+      "priority": "highest for standalone implementation robustness",
+      "question": "Does a plan remain correct when actual OpenMP team size is smaller?",
+      "design": "Plan for 20 then invoke with OMP_THREAD_LIMIT=2, dynamic teams where supported, and from a nested parallel context with nesting disabled. Check bitwise output and canaries and record requested/actual team. Establish the supported API contract before modifying implementation.",
+      "source_reason": "ParallelConv::run uses p.start[t] computed for p.team; omp_get_num_threads is recorded but never used to repartition ranges. A reduced team can leave later ranges unexecuted. This is a source-level risk, not a reproduced native failure. Current run_all_ece.sh disables dynamic teams.",
+      "result_needed": "Correct repartitioning, explicit safe rejection, or a documented/enforced caller restriction. Also document one-context non-reentrancy, since mutable scratch is shared across concurrent calls."
+    },
+    {
+      "id": "P4",
+      "priority": "high: strongest 1x1 design explanation",
+      "question": "Where does the integrated row kernel beat the spatial-SIMD tile?",
+      "design": "On identical NCHW8c network inputs, compare tile with all required conversions and row kernel. Use real 1x1 layer shapes/weights and identical bias/SiLU/shortcut boundaries. Record pack, convolution, output-conversion and activation separately with observer control, plus uninstrumented full-layer and selected producer-consumer sequence times. Group small/large C,O,S and head/tail layers; keep tuning and evaluation runs separate.",
+      "result_needed": "A crossover map and actual end-to-end layout cost. Retain 62.7M/54.2M as a reported observation until raw records are supplied. Do not conclude that one layout or tile can never win."
+    },
+    {
+      "id": "P5",
+      "priority": "high for standalone scheduling study",
+      "question": "How far is the planner from the best available legal plan?",
+      "design": "Five workloads at 1,2,4,7,10,20 physical cores. Initially reuse panel64/auto/auto64/auto16; then screen selected osplit choices. Measure useful work, per-worker packing count/bytes and elapsed-work imbalance, with instrumentation in a separate profiling pass. Model actual C384 four-position tail ownership. Calibrate constants on one run and evaluate plans on fresh runs; report auto/best-held-out latency ratio.",
+      "result_needed": "Explain C256 auto64 66.563us versus auto 71.421us at 20 in latest run, without claiming that one cell proves a universal policy. Test a C80 10-thread cap against 20; latest auto medians 12.163 versus 14.607us. Historical C192 panel-only advantages changed sign and do not justify a hardcoded policy."
+    },
+    {
+      "id": "P6",
+      "priority": "high if claiming precise scaling",
+      "question": "Which scaling limits come from frequency, placement and parallel-region overhead?",
+      "design": "Focused experiment on C256,C512,C80 at 1,10,20 physical cores. Record time-matched cycles/reference cycles or supported effective-frequency counters, actual worker CPUs, task-clock/context switches and per-thread work/barrier time. Compare one socket versus both, ACTIVE versus PASSIVE waiting, and current fork/join versus a persistent team. Add socket-local first-touch or replicated weights only after baseline diagnosis, one change at a time. Compare two sockets at fixed total thread count to separate topology from team size.",
+      "result_needed": "Attribution rather than assuming remote weights, spinning workers or bandwidth explain the slowdown. Team frequency observations from another binary cannot substitute for timing-matched standalone measurements."
+    },
+    {
+      "id": "P7",
+      "priority": "medium-high: realistic cache/consumer behavior",
+      "question": "Do hot-repeat gains survive realistic data reuse and an immediate consumer?",
+      "design": "Use unchanged kernels with fixed hot buffers, rotating buffers exceeding socket LLC, and real layer-sequence reuse. Test cached versus non-temporal primary output stores with identical output alignment, first convolution alone then convolution plus the same immediate consumer. Charge fences and all conversions. Use actual captured tensor values for accuracy and full sequence timing.",
+      "result_needed": "State whether conclusions concern L1 microkernel, cache-hot complete call or realistic pipeline. Existing sequential hot-cache study is complete; this extends consumer/store and parallel integration scope rather than repeating it. Do not flush caches on each call and label that ordinary inference."
+    },
+    {
+      "id": "P8",
+      "priority": "medium: implementation boundaries",
+      "question": "How much do tails, setup and API conditions cost?",
+      "design": "Use general sequential API for C around 4/256, O around 5/6/8 and S around 8/16/64 boundaries; parallel API only supports its five exact shapes. Include changed inputs, bias/no bias, aligned/offset inputs and outputs, owned-weight lifetime, overlap rejection and repeated calls. Report constructor/weight-pack time and workspace separately from steady state and calculate amortization over reuse counts. For C384 profile all-output four-position tail ownership and possible cache-line sharing under spatial splits before attempting padded-output changes.",
+      "result_needed": "Extend existing strong guard/numerical coverage only where performance or new API claims are missing; do not present old extensive tests as absent."
+    },
+    {
+      "id": "P9",
+      "priority": "conditional: numerical scope",
+      "question": "Are final row-kernel SiLU and reassociated upsample formulas accurate across the claimed domain?",
+      "design": "Test captured extrema plus boundary, near-zero and cancellation-heavy inputs against float64; report both absolute and scaled relative errors with explicit input interval and floating-point mode. If claiming all finite FP32, include large magnitudes, subnormals and exceptional-value semantics. Test shared-sum upsample against unfused FP64/reference with the declared tolerance; reassociation need not be bitwise equal.",
+      "result_needed": "Separate the final team activation from the earlier stable exp(-abs(x)) SiLU implementation; their numerical envelopes cannot be transferred."
+    },
+    {
+      "id": "P10",
+      "priority": "conditional: deployment and reproducibility",
+      "question": "Can the exact submitted implementation be reproduced?",
+      "design": "On ECE unpack the final shared code zip in an empty directory, record source/archive/binary/dependency hashes, build and run its documented correctness/benchmark smoke commands. Preserve compiler flags, CPU topology/affinity, runtime variables, absolute stage start/end timestamps, batch iteration counts, inputs and outputs.",
+      "result_needed": "A reproducibility check, not a new optimization experiment. Do not require rerunning unrelated frozen timing matrices."
+    }
+  ],
+  "measurement_protocol": [
+    "All target builds/execution and assembly generation/inspection occur only on ECE; use new run directories and retain frozen inputs and failed trials.",
+    "For precise new comparisons use at least three non-overlapping fresh processes and paired/interleaved A/B batches, reversing order across processes; keep original sequential protocol where applicable.",
+    "Use enough iterations for >=50ms batches unless a declared experiment requires another boundary; record iterations and preserve per-batch samples. Batch averages are not per-request p95 latency.",
+    "Record process/run start AND end timestamps, requested/actual CPUs/teams, source/binary hashes, runtime settings, page/NUMA placement when relevant, and concurrent-load evidence. Do not infer non-overlap from start times alone.",
+    "Report process-level variability separately from within-process batches. Do not pool old/new runs or silently trim slow cells. Predeclare a practical improvement threshold and require repeated direction beyond observed variation.",
+    "Useful convolution FLOP=2*C*O*S for direct dense Conv. GFLOP/s=FLOP/ns; single-core efficiency=FLOP/(32*measured_core_cycles). Parallel elapsed cycles are not summed per-core cycles. Always separate wall-time speedup from cycle ratios.",
+    "OMP/OpenCV configured thread counts are not proof of actual worker placement or participation. Current OpenCV CSV cpus lists allowed affinity and actual_threads uses getNumThreads configuration.",
+    "Time complete matched boundaries. Current OpenCV baseline uses Python setInput+forward; native p5 times an operator call with owned/prepacked weights, so label framework overhead instead of attributing every speedup to the inner loop."
+  ],
+  "do_not_repeat_by_default": [
+    "Full 35-shape alignment matrix, broad random tile/unroll/prefetch sweeps, rejected handwritten M6 schedule, or unchanged SiLU M5/M6 fusion.",
+    "Unqualified MKL/BLIS speed comparison: earlier study stopped at bitwise numerical gate and produced no eligible timings. If a tolerance-based exploratory comparison is desired, predeclare it separately without weakening the retained policy retroactively.",
+    "Whole-network layout rewrite solely to chase 95% on a single standalone shape. Measure full producer/consumer sequence first.",
+    "New native experiments solely to fix stale captions, mismatched report/export revisions or incomplete provenance."
+  ],
+  "minimum_recommended_package": [
+    "P1 direct final correctness",
+    "P2 supported-size/default-baseline sweep",
+    "P4 matched 1x1 layout-cost ablation",
+    "P10 clean-archive reproducibility",
+    "P3 reduced-team correctness if standalone OpenMP is distributed"
+  ],
+  "official_runtime_reference": "https://www.openmp.org/spec-html/6.0/openmpsu127.html",
+  "primary_evidence": [
+    "status.md",
+    "resources/README.md",
+    "code/optimized/candidate.cpp",
+    "code/openmp/pointwise_omp.cpp",
+    "code/openmp/bench.cpp",
+    "code/openmp/check_all.cpp",
+    "code/openmp/bench_opencv.py",
+    "code/openmp/run_all_ece.sh",
+    "report/project4_final/final_1x1.tex",
+    "report/findings.md",
+    "archives/experiments/46_hot_cache_compute_ceiling/README.md",
+    "archives/experiments/48_external_blas_comparison/README.md",
+    "archives/experiments/58_handwritten_m6/README.md",
+    "ece_results/p4-20261206T015235Z/bench_ours.csv",
+    "report/project4_final/TECHNICAL_FIXES_2026-12-05.md"
+  ]
+}

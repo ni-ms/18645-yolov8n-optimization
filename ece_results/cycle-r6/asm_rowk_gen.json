@@ -1,0 +1,565 @@
+{
+ "scope": "ECE-produced instruction counts; no instruction text",
+ "functions": {
+  "tk_gen_rowk1_5_bias_v0": {
+   "openmp_region_body": false,
+   "total": {
+    "branch": 2,
+    "broadcast": 40,
+    "fma": 80,
+    "instructions": 182,
+    "vec_load": 66,
+    "vec_store": 10,
+    "ymm_registers_used": 14
+   },
+   "loops": [
+    {
+     "branch": 1,
+     "broadcast": 40,
+     "fma": 80,
+     "instructions": 140,
+     "vec_load": 56,
+     "ymm_registers_used": 14,
+     "start": "0x60",
+     "end": "0x387"
+    },
+    {
+     "branch": 2,
+     "broadcast": 40,
+     "fma": 80,
+     "instructions": 172,
+     "vec_load": 66,
+     "vec_store": 10,
+     "ymm_registers_used": 14,
+     "start": "0x13",
+     "end": "0x3db"
+    }
+   ]
+  },
+  "tk_gen_rowk1_5_bias_v1": {
+   "openmp_region_body": false,
+   "total": {
+    "branch": 2,
+    "broadcast": 40,
+    "fma": 80,
+    "instructions": 182,
+    "vec_load": 66,
+    "vec_store": 10,
+    "ymm_registers_used": 16
+   },
+   "loops": [
+    {
+     "branch": 1,
+     "broadcast": 40,
+     "fma": 80,
+     "instructions": 140,
+     "vec_load": 56,
+     "ymm_registers_used": 16,
+     "start": "0x460",
+     "end": "0x787"
+    },
+    {
+     "branch": 2,
+     "broadcast": 40,
+     "fma": 80,
+     "instructions": 172,
+     "vec_load": 66,
+     "vec_store": 10,
+     "ymm_registers_used": 16,
+     "start": "0x413",
+     "end": "0x7db"
+    }
+   ]
+  },
+  "tk_gen_rowk1_5_bias_v2": {
+   "openmp_region_body": false,
+   "total": {
+    "branch": 2,
+    "broadcast": 40,
+    "fma": 80,
+    "instructions": 182,
+    "vec_load": 66,
+    "vec_store": 10,
+    "ymm_registers_used": 16
+   },
+   "loops": [
+    {
+     "branch": 1,
+     "broadcast": 40,
+     "fma": 80,
+     "instructions": 140,
+     "vec_load": 56,
+     "ymm_registers_used": 16,
+     "start": "0x860",
+     "end": "0xb87"
+    },
+    {
+     "branch": 2,
+     "broadcast": 40,
+     "fma": 80,
+     "instructions": 172,
+     "vec_load": 66,
+     "vec_store": 10,
+     "ymm_registers_used": 16,
+     "start": "0x813",
+     "end": "0xbdb"
+    }
+   ]
+  },
+  "tk_gen_rowk1_5_bias_v3": {
+   "openmp_region_body": false,
+   "total": {
+    "branch": 4,
+    "broadcast": 120,
+    "fma": 240,
+    "instructions": 457,
+    "vec_load": 178,
+    "vec_store": 10,
+    "ymm_registers_used": 14
+   },
+   "loops": [
+    {
+     "branch": 1,
+     "broadcast": 80,
+     "fma": 160,
+     "instructions": 278,
+     "vec_load": 112,
+     "ymm_registers_used": 14,
+     "start": "0xc60",
+     "end": "0x12b6"
+    },
+    {
+     "branch": 4,
+     "broadcast": 120,
+     "fma": 240,
+     "instructions": 449,
+     "vec_load": 178,
+     "vec_store": 10,
+     "ymm_registers_used": 14,
+     "start": "0xc13",
+     "end": "0x162d"
+    }
+   ]
+  },
+  "tk_gen_rowk1_5_bias_v4": {
+   "openmp_region_body": false,
+   "total": {
+    "branch": 4,
+    "broadcast": 120,
+    "fma": 240,
+    "instructions": 457,
+    "vec_load": 178,
+    "vec_store": 10,
+    "ymm_registers_used": 16
+   },
+   "loops": [
+    {
+     "branch": 1,
+     "broadcast": 80,
+     "fma": 160,
+     "instructions": 278,
+     "vec_load": 112,
+     "ymm_registers_used": 16,
+     "start": "0x16a0",
+     "end": "0x1cf6"
+    },
+    {
+     "branch": 4,
+     "broadcast": 120,
+     "fma": 240,
+     "instructions": 449,
+     "vec_load": 178,
+     "vec_store": 10,
+     "ymm_registers_used": 16,
+     "start": "0x1653",
+     "end": "0x206d"
+    }
+   ]
+  },
+  "tk_gen_rowk1_5_bias_v5": {
+   "openmp_region_body": false,
+   "total": {
+    "branch": 4,
+    "broadcast": 120,
+    "fma": 240,
+    "instructions": 457,
+    "vec_load": 178,
+    "vec_store": 10,
+    "ymm_registers_used": 16
+   },
+   "loops": [
+    {
+     "branch": 1,
+     "broadcast": 80,
+     "fma": 160,
+     "instructions": 278,
+     "vec_load": 112,
+     "ymm_registers_used": 16,
+     "start": "0x20e0",
+     "end": "0x2736"
+    },
+    {
+     "branch": 4,
+     "broadcast": 120,
+     "fma": 240,
+     "instructions": 449,
+     "vec_load": 178,
+     "vec_store": 10,
+     "ymm_registers_used": 16,
+     "start": "0x2093",
+     "end": "0x2aad"
+    }
+   ]
+  },
+  "tk_gen_rowk1_5_acc_v0": {
+   "openmp_region_body": false,
+   "total": {
+    "branch": 2,
+    "broadcast": 40,
+    "fma": 80,
+    "instructions": 180,
+    "vec_load": 66,
+    "vec_store": 10,
+    "ymm_registers_used": 14
+   },
+   "loops": [
+    {
+     "branch": 1,
+     "broadcast": 40,
+     "fma": 80,
+     "instructions": 140,
+     "vec_load": 56,
+     "ymm_registers_used": 14,
+     "start": "0x2b20",
+     "end": "0x2e47"
+    },
+    {
+     "branch": 2,
+     "broadcast": 40,
+     "fma": 80,
+     "instructions": 170,
+     "vec_load": 66,
+     "vec_store": 10,
+     "ymm_registers_used": 14,
+     "start": "0x2ad3",
+     "end": "0x2e9b"
+    }
+   ]
+  },
+  "tk_gen_rowk1_5_acc_v1": {
+   "openmp_region_body": false,
+   "total": {
+    "branch": 2,
+    "broadcast": 40,
+    "fma": 80,
+    "instructions": 180,
+    "vec_load": 66,
+    "vec_store": 10,
+    "ymm_registers_used": 16
+   },
+   "loops": [
+    {
+     "branch": 1,
+     "broadcast": 40,
+     "fma": 80,
+     "instructions": 140,
+     "vec_load": 56,
+     "ymm_registers_used": 16,
+     "start": "0x2f20",
+     "end": "0x3247"
+    },
+    {
+     "branch": 2,
+     "broadcast": 40,
+     "fma": 80,
+     "instructions": 170,
+     "vec_load": 66,
+     "vec_store": 10,
+     "ymm_registers_used": 16,
+     "start": "0x2ed3",
+     "end": "0x329b"
+    }
+   ]
+  },
+  "tk_gen_rowk1_5_acc_v2": {
+   "openmp_region_body": false,
+   "total": {
+    "branch": 2,
+    "broadcast": 40,
+    "fma": 80,
+    "instructions": 180,
+    "vec_load": 66,
+    "vec_store": 10,
+    "ymm_registers_used": 16
+   },
+   "loops": [
+    {
+     "branch": 1,
+     "broadcast": 40,
+     "fma": 80,
+     "instructions": 140,
+     "vec_load": 56,
+     "ymm_registers_used": 16,
+     "start": "0x3320",
+     "end": "0x3647"
+    },
+    {
+     "branch": 2,
+     "broadcast": 40,
+     "fma": 80,
+     "instructions": 170,
+     "vec_load": 66,
+     "vec_store": 10,
+     "ymm_registers_used": 16,
+     "start": "0x32d3",
+     "end": "0x369b"
+    }
+   ]
+  },
+  "tk_gen_rowk1_5_acc_v3": {
+   "openmp_region_body": false,
+   "total": {
+    "branch": 4,
+    "broadcast": 120,
+    "fma": 240,
+    "instructions": 455,
+    "vec_load": 178,
+    "vec_store": 10,
+    "ymm_registers_used": 14
+   },
+   "loops": [
+    {
+     "branch": 1,
+     "broadcast": 80,
+     "fma": 160,
+     "instructions": 278,
+     "vec_load": 112,
+     "ymm_registers_used": 14,
+     "start": "0x3720",
+     "end": "0x3d76"
+    },
+    {
+     "branch": 4,
+     "broadcast": 120,
+     "fma": 240,
+     "instructions": 447,
+     "vec_load": 178,
+     "vec_store": 10,
+     "ymm_registers_used": 14,
+     "start": "0x36d3",
+     "end": "0x40ed"
+    }
+   ]
+  },
+  "tk_gen_rowk1_5_acc_v4": {
+   "openmp_region_body": false,
+   "total": {
+    "branch": 4,
+    "broadcast": 120,
+    "fma": 240,
+    "instructions": 455,
+    "vec_load": 178,
+    "vec_store": 10,
+    "ymm_registers_used": 16
+   },
+   "loops": [
+    {
+     "branch": 1,
+     "broadcast": 80,
+     "fma": 160,
+     "instructions": 278,
+     "vec_load": 112,
+     "ymm_registers_used": 16,
+     "start": "0x4160",
+     "end": "0x47b6"
+    },
+    {
+     "branch": 4,
+     "broadcast": 120,
+     "fma": 240,
+     "instructions": 447,
+     "vec_load": 178,
+     "vec_store": 10,
+     "ymm_registers_used": 16,
+     "start": "0x4113",
+     "end": "0x4b2d"
+    }
+   ]
+  },
+  "tk_gen_rowk1_5_acc_v5": {
+   "openmp_region_body": false,
+   "total": {
+    "branch": 4,
+    "broadcast": 120,
+    "fma": 240,
+    "instructions": 455,
+    "vec_load": 178,
+    "vec_store": 10,
+    "ymm_registers_used": 16
+   },
+   "loops": [
+    {
+     "branch": 1,
+     "broadcast": 80,
+     "fma": 160,
+     "instructions": 278,
+     "vec_load": 112,
+     "ymm_registers_used": 16,
+     "start": "0x4ba0",
+     "end": "0x51f6"
+    },
+    {
+     "branch": 4,
+     "broadcast": 120,
+     "fma": 240,
+     "instructions": 447,
+     "vec_load": 178,
+     "vec_store": 10,
+     "ymm_registers_used": 16,
+     "start": "0x4b53",
+     "end": "0x556d"
+    }
+   ]
+  },
+  "tk_gen_rowk1_6_bias_v0": {
+   "openmp_region_body": false,
+   "total": {
+    "branch": 2,
+    "broadcast": 48,
+    "fma": 96,
+    "instructions": 208,
+    "vec_load": 76,
+    "vec_store": 12,
+    "ymm_registers_used": 16
+   },
+   "loops": [
+    {
+     "branch": 1,
+     "broadcast": 48,
+     "fma": 96,
+     "instructions": 164,
+     "vec_load": 64,
+     "ymm_registers_used": 16,
+     "start": "0x55e0",
+     "end": "0x599f"
+    },
+    {
+     "branch": 2,
+     "broadcast": 48,
+     "fma": 96,
+     "instructions": 199,
+     "vec_load": 76,
+     "vec_store": 12,
+     "ymm_registers_used": 16,
+     "start": "0x5593",
+     "end": "0x5a03"
+    }
+   ]
+  },
+  "tk_gen_rowk1_6_bias_v1": {
+   "openmp_region_body": false,
+   "total": {
+    "branch": 4,
+    "broadcast": 144,
+    "fma": 288,
+    "instructions": 533,
+    "vec_load": 204,
+    "vec_store": 12,
+    "ymm_registers_used": 16
+   },
+   "loops": [
+    {
+     "branch": 1,
+     "broadcast": 96,
+     "fma": 192,
+     "instructions": 326,
+     "vec_load": 128,
+     "ymm_registers_used": 16,
+     "start": "0x5a90",
+     "end": "0x6216"
+    },
+    {
+     "branch": 4,
+     "broadcast": 144,
+     "fma": 288,
+     "instructions": 525,
+     "vec_load": 204,
+     "vec_store": 12,
+     "ymm_registers_used": 16,
+     "start": "0x5a33",
+     "end": "0x6635"
+    }
+   ]
+  },
+  "tk_gen_rowk1_6_acc_v0": {
+   "openmp_region_body": false,
+   "total": {
+    "branch": 2,
+    "broadcast": 48,
+    "fma": 96,
+    "instructions": 206,
+    "vec_load": 76,
+    "vec_store": 12,
+    "ymm_registers_used": 16
+   },
+   "loops": [
+    {
+     "branch": 1,
+     "broadcast": 48,
+     "fma": 96,
+     "instructions": 164,
+     "vec_load": 64,
+     "ymm_registers_used": 16,
+     "start": "0x66b0",
+     "end": "0x6a6f"
+    },
+    {
+     "branch": 2,
+     "broadcast": 48,
+     "fma": 96,
+     "instructions": 198,
+     "vec_load": 76,
+     "vec_store": 12,
+     "ymm_registers_used": 16,
+     "start": "0x6653",
+     "end": "0x6ad3"
+    }
+   ]
+  },
+  "tk_gen_rowk1_6_acc_v1": {
+   "openmp_region_body": false,
+   "total": {
+    "branch": 4,
+    "broadcast": 144,
+    "fma": 288,
+    "instructions": 530,
+    "vec_load": 204,
+    "vec_store": 12,
+    "ymm_registers_used": 16
+   },
+   "loops": [
+    {
+     "branch": 1,
+     "broadcast": 96,
+     "fma": 192,
+     "instructions": 326,
+     "vec_load": 128,
+     "ymm_registers_used": 16,
+     "start": "0x6b50",
+     "end": "0x72d6"
+    },
+    {
+     "branch": 4,
+     "broadcast": 144,
+     "fma": 288,
+     "instructions": 523,
+     "vec_load": 204,
+     "vec_store": 12,
+     "ymm_registers_used": 16,
+     "start": "0x6af3",
+     "end": "0x76f5"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,66 @@
+== tk_gen_rowk1_5_bias_v0
+   total: instructions 182, fma 80, broadcast 40, vec_load 66, vec_store 10, branch 2, ymm_registers_used 14
+   loop 0x60-0x387: instructions 140, fma 80, broadcast 40, vec_load 56, branch 1, ymm_registers_used 14
+   loop 0x13-0x3db: instructions 172, fma 80, broadcast 40, vec_load 66, vec_store 10, branch 2, ymm_registers_used 14
+== tk_gen_rowk1_5_bias_v1
+   total: instructions 182, fma 80, broadcast 40, vec_load 66, vec_store 10, branch 2, ymm_registers_used 16
+   loop 0x460-0x787: instructions 140, fma 80, broadcast 40, vec_load 56, branch 1, ymm_registers_used 16
+   loop 0x413-0x7db: instructions 172, fma 80, broadcast 40, vec_load 66, vec_store 10, branch 2, ymm_registers_used 16
+== tk_gen_rowk1_5_bias_v2
+   total: instructions 182, fma 80, broadcast 40, vec_load 66, vec_store 10, branch 2, ymm_registers_used 16
+   loop 0x860-0xb87: instructions 140, fma 80, broadcast 40, vec_load 56, branch 1, ymm_registers_used 16
+   loop 0x813-0xbdb: instructions 172, fma 80, broadcast 40, vec_load 66, vec_store 10, branch 2, ymm_registers_used 16
+== tk_gen_rowk1_5_bias_v3
+   total: instructions 457, fma 240, broadcast 120, vec_load 178, vec_store 10, branch 4, ymm_registers_used 14
+   loop 0xc60-0x12b6: instructions 278, fma 160, broadcast 80, vec_load 112, branch 1, ymm_registers_used 14
+   loop 0xc13-0x162d: instructions 449, fma 240, broadcast 120, vec_load 178, vec_store 10, branch 4, ymm_registers_used 14
+== tk_gen_rowk1_5_bias_v4
+   total: instructions 457, fma 240, broadcast 120, vec_load 178, vec_store 10, branch 4, ymm_registers_used 16
+   loop 0x16a0-0x1cf6: instructions 278, fma 160, broadcast 80, vec_load 112, branch 1, ymm_registers_used 16
+   loop 0x1653-0x206d: instructions 449, fma 240, broadcast 120, vec_load 178, vec_store 10, branch 4, ymm_registers_used 16
+== tk_gen_rowk1_5_bias_v5
+   total: instructions 457, fma 240, broadcast 120, vec_load 178, vec_store 10, branch 4, ymm_registers_used 16
+   loop 0x20e0-0x2736: instructions 278, fma 160, broadcast 80, vec_load 112, branch 1, ymm_registers_used 16
+   loop 0x2093-0x2aad: instructions 449, fma 240, broadcast 120, vec_load 178, vec_store 10, branch 4, ymm_registers_used 16
+== tk_gen_rowk1_5_acc_v0
+   total: instructions 180, fma 80, broadcast 40, vec_load 66, vec_store 10, branch 2, ymm_registers_used 14
+   loop 0x2b20-0x2e47: instructions 140, fma 80, broadcast 40, vec_load 56, branch 1, ymm_registers_used 14
+   loop 0x2ad3-0x2e9b: instructions 170, fma 80, broadcast 40, vec_load 66, vec_store 10, branch 2, ymm_registers_used 14
+== tk_gen_rowk1_5_acc_v1
+   total: instructions 180, fma 80, broadcast 40, vec_load 66, vec_store 10, branch 2, ymm_registers_used 16
+   loop 0x2f20-0x3247: instructions 140, fma 80, broadcast 40, vec_load 56, branch 1, ymm_registers_used 16
+   loop 0x2ed3-0x329b: instructions 170, fma 80, broadcast 40, vec_load 66, vec_store 10, branch 2, ymm_registers_used 16
+== tk_gen_rowk1_5_acc_v2
+   total: instructions 180, fma 80, broadcast 40, vec_load 66, vec_store 10, branch 2, ymm_registers_used 16
+   loop 0x3320-0x3647: instructions 140, fma 80, broadcast 40, vec_load 56, branch 1, ymm_registers_used 16
+   loop 0x32d3-0x369b: instructions 170, fma 80, broadcast 40, vec_load 66, vec_store 10, branch 2, ymm_registers_used 16
+== tk_gen_rowk1_5_acc_v3
+   total: instructions 455, fma 240, broadcast 120, vec_load 178, vec_store 10, branch 4, ymm_registers_used 14
+   loop 0x3720-0x3d76: instructions 278, fma 160, broadcast 80, vec_load 112, branch 1, ymm_registers_used 14
+   loop 0x36d3-0x40ed: instructions 447, fma 240, broadcast 120, vec_load 178, vec_store 10, branch 4, ymm_registers_used 14
+== tk_gen_rowk1_5_acc_v4
+   total: instructions 455, fma 240, broadcast 120, vec_load 178, vec_store 10, branch 4, ymm_registers_used 16
+   loop 0x4160-0x47b6: instructions 278, fma 160, broadcast 80, vec_load 112, branch 1, ymm_registers_used 16
+   loop 0x4113-0x4b2d: instructions 447, fma 240, broadcast 120, vec_load 178, vec_store 10, branch 4, ymm_registers_used 16
+== tk_gen_rowk1_5_acc_v5
+   total: instructions 455, fma 240, broadcast 120, vec_load 178, vec_store 10, branch 4, ymm_registers_used 16
+   loop 0x4ba0-0x51f6: instructions 278, fma 160, broadcast 80, vec_load 112, branch 1, ymm_registers_used 16
+   loop 0x4b53-0x556d: instructions 447, fma 240, broadcast 120, vec_load 178, vec_store 10, branch 4, ymm_registers_used 16
+== tk_gen_rowk1_6_bias_v0
+   total: instructions 208, fma 96, broadcast 48, vec_load 76, vec_store 12, branch 2, ymm_registers_used 16
+   loop 0x55e0-0x599f: instructions 164, fma 96, broadcast 48, vec_load 64, branch 1, ymm_registers_used 16
+   loop 0x5593-0x5a03: instructions 199, fma 96, broadcast 48, vec_load 76, vec_store 12, branch 2, ymm_registers_used 16
+== tk_gen_rowk1_6_bias_v1
+   total: instructions 533, fma 288, broadcast 144, vec_load 204, vec_store 12, branch 4, ymm_registers_used 16
+   loop 0x5a90-0x6216: instructions 326, fma 192, broadcast 96, vec_load 128, branch 1, ymm_registers_used 16
+   loop 0x5a33-0x6635: instructions 525, fma 288, broadcast 144, vec_load 204, vec_store 12, branch 4, ymm_registers_used 16
+== tk_gen_rowk1_6_acc_v0
+   total: instructions 206, fma 96, broadcast 48, vec_load 76, vec_store 12, branch 2, ymm_registers_used 16
+   loop 0x66b0-0x6a6f: instructions 164, fma 96, broadcast 48, vec_load 64, branch 1, ymm_registers_used 16
+   loop 0x6653-0x6ad3: instructions 198, fma 96, broadcast 48, vec_load 76, vec_store 12, branch 2, ymm_registers_used 16
+== tk_gen_rowk1_6_acc_v1
+   total: instructions 530, fma 288, broadcast 144, vec_load 204, vec_store 12, branch 4, ymm_registers_used 16
+   loop 0x6b50-0x72d6: instructions 326, fma 192, broadcast 96, vec_load 128, branch 1, ymm_registers_used 16
+   loop 0x6af3-0x76f5: instructions 523, fma 288, broadcast 144, vec_load 204, vec_store 12, branch 4, ymm_registers_used 16
+
+Counts only; manual review required (nested loops overlap; counts are not cycles).

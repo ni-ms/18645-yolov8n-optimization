@@ -1,0 +1,21 @@
+ece006.ece.local.cmu.edu
+Sun Dec  6 09:12:25 UTC 2026
+label r6
+6b283c992df3e71ad12d40441732d9dd4f4a2483
+g++ (GCC) 8.5.0 20210514 (Red Hat 8.5.0-28)
+clang version 20.1.8 ( 20.1.8-2.module+el8.10.0+23372+3f2ea6fa)
+ 04:12:25 up 135 days,  5:18,  2 users,  load average: 2.12, 2.10, 2.25
+2.12 2.10 2.25 5/2909 876134
+USER     %CPU COMMAND
+ashleyyu 99.8 virtuoso
+ashleyyu 99.7 vcs1
+root     67.8 falcon-sensor-b
+frankma   0.9 Xorg
+root      0.4 systemd
+root      0.4 afs_rxlistener
+yanqiz    0.3 tracker-store
+load before timing: 8.97 4.17 2.99 5/2903 888332
+team bench core: cpu 1 (threads 1,21), busy just before: cpu1=0.0% cpu21=0.0%
+team bench core, busy during the bench: cpu1=94.4% cpu21=0.0%
+slides bench core, busy during: cpu1=99.4% cpu21=0.0%
+load after timing: 7.58 4.10 2.99 6/2902 888389

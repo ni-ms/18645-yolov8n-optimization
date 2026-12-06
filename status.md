@@ -1898,6 +1898,157 @@ The video bonus items are listed there too.
 
 **Next action:** unchanged from Step 154.
 
+### 156. Reviewed experiment coverage and prioritized further 1×1 studies
+
+**5 December 2026, America/Los_Angeles — analyzed and calculated; recommendations written only.** Reviewed the current progress/resource records, sequential implementation and selected preserved study outcomes, OpenMP implementation/validation/benchmark sources, final report source, assignment and team-report prose, and latest ECE CSV/logs. This is not a fresh audit of every frozen archive member. No target build, kernel execution, assembly generation or assembly inspection occurred; scientific/adoption/readiness/submission states and frozen records remain unchanged.
+
+**Result:** [experiment review and proposed protocols](docs/experiment_review_20261205.json). Highest-value additions are direct final-network/OpenCV correctness, a supported-size sweep including default OpenCV, matched row-kernel versus spatial-tile layer/sequence timing with all layout costs, and clean-archive reproduction. The standalone OpenMP study additionally warrants a reduced-actual-team correctness test: `run` indexes ranges planned for `p.team`, without repartitioning when fewer workers execute. This is a source-level risk outside recorded coverage, not a reproduced failure. Planner calibration, cache/consumer/store behavior, timing-matched frequency and targeted topology/overhead measurements are scoped follow-ups; the completed full alignment matrix and rejected fusion/scheduling sweeps need no automatic rerun.
+
+**Calculated from `p4-20261206T015235Z`:** reordered sequential close/spread medians agree within 1.51%; C256@20 `auto64` is 66.563 µs versus `auto` 71.421 µs; C80 `auto` is 12.163 µs at 10 versus 14.607 µs at 20. These are individual-run observations, not new policy or repeatability claims. That native run already exists, so a first reordered rerun is no longer pending. The OpenCV benchmark source explicitly disables fusion/Winograd; earlier notes calling it the default configuration are inaccurate. The integrated team row kernel and standalone OpenMP/tile studies retain separate evidence boundaries; integrated source/raw logs are unavailable here.
+
+**Report requirements affected:** Project 4 updated design, parallelization, data-size/baseline plots and reproducibility; E2/E4/E6 follow-up scope. No report source/export changed, so resource refresh was not performed. **Next action:** use the proposed priorities to choose new ECE experiments, preserve exact baseline identities and collect process-level repeats before adopting a change.
+
+### 156. Rebuilt the team's thirteen image slides as an editable PowerPoint copy
+
+**5 December 2026, America/Los_Angeles — implemented, exported and visually checked; no new measurements or submission.**
+
+**Work/result:** Converted the supplied image-only deck into a separate thirteen-slide review copy with editable text/diagram elements, eight native charts with embedded Excel data and two native tables. The user authorized approximate reconstruction of unlabelled line-chart points on slides 11–12; these are disclosed in the charts, embedded workbooks and notes. Printed values were retained. The original supplied code exhibit on slide 3 remains a picture and was not transcribed or analyzed. Source attachment/PDF preserved; no target kernel execution or assembly generation/disassembly occurred.
+
+**Tested:** XML/package integrity and all eight chart-cache/embedded-workbook comparisons pass. All thirteen slides were rendered with LibreOffice and visually reviewed, with text/table/label repairs applied. Native PowerPoint UI verification could not open the file through automation and is not claimed as passed. This conversion does not validate the team's scientific claims or complete the Step 152 wording fixes.
+
+**Report requirement:** Project 4 team video and R3 presentation preparation. **Evidence:** [conversion record, editable file, source and checks](report/project4_final/EDITABLE_SLIDES_2026-12-05.md). Existing milestone `resources/` exports, report sources and scientific/readiness/submission states are unchanged; no resource refresh was needed for this separate review copy.
+
+**Next action:** user reviews the editable copy in PowerPoint, checks chart Edit Data and the approximate points, then applies the separate technical wording corrections before recording/submission.
+
+### 157. Reconstructed the team report's kernels and fused passes as source code
+
+**5 December 2026, America/Los_Angeles — implemented; logic-checked only under scalar emulation on the Mac. Not built, tested or timed on ece006.**
+
+**Work:** The user asked for code based on the team's final design report. The team's integrated tree (`gen_rowk.py`, `conv2.c`, `conv1x1_nik.c` and related files) is not in this repository, so new code was written from the report text (Sections III–V, Listings 1–5) in [code/team_kernels/](code/team_kernels/README.md). It contains:
+- the row kernel (5/6 pixels × 16 output channels), which covers 1×1 as one tap, 3×3 s1/s2 and RGB;
+- the SiLU kernel (bit-built `2^n`, `vrcpps` + Newton, shortcut FMA);
+- the fused conv + bias + SiLU + shortcut pass, with input-channel chunks, both loop orders and the static `(row × 16-channel group)` thread split;
+- the fused 2× upsample + 1×1 with sums shared per 2×2 block;
+- the max-pool row kernel and the fused three-pool SPPF pass with `prefetchw`;
+- tests and an L1 microbenchmark.
+
+**Result:**
+- An x86-64 AVX2/FMA `-fsyntax-only` compile shows no errors.
+- The scalar-emulation build (not the target kernel) passes every logic test:
+  - convolution within 5.6·10⁻⁷ of float64, with 72 variant/split combinations bit-identical in each of 7 configurations;
+  - fused upsample + 1×1 bit-identical to unfused;
+  - fused SPPF equal to three separate pools and a scalar reference;
+  - SiLU at 7.49·10⁻⁷ maximum relative error.
+- No assembly was generated or inspected, and no target kernel ran.
+
+**Limits:**
+- The code uses intrinsics, not the team's generated assembly, so the eight-phase SiLU schedule is not reproduced.
+- The SiLU coefficients and the prefetch target are my own choices; the report does not give them.
+- Per-layer timing selection, the persistent thread team and the arena are not included.
+- The team's measured numbers do not apply to this code.
+
+**Report requirement:** none directly. This is code for comparison or integration, not a replacement for the team archive in the code zip (Step 152 B2).
+
+**Next action:** on ece006, run `make && ./test_kernels --full` and `taskset -c 2 ./bench_kernels`. Then decide with the team whether this code goes anywhere.
+
+### 158. Prepared ECE assembly-inspection commands for the 1×1 code and the team-kernel reconstruction
+
+**5 December 2026, America/Los_Angeles — implemented; no assembly generated or inspected.** The user asked for commands to check the generated assembly of their own code (`code/optimized/candidate.cpp`, `code/openmp/pointwise_omp.cpp`) and of `code/team_kernels/`.
+- Added [asm_probe.cpp](code/team_kernels/asm_probe.cpp): one out-of-line function per kernel.
+- Added [asm_summary.py](code/team_kernels/asm_summary.py): per-function and per-loop instruction counts from an `objdump -M intel --no-show-raw-insn` listing.
+- Added a `make asm` target and the expected counts in the [README](code/team_kernels/README.md).
+
+**Checks:** the probe passes a syntax-only compile on the AVX2 path, and the script byte-compiles. No `-S`, objdump or listing was produced on the Mac (AGENTS.md rule 10). **Report requirement:** none directly. **Next action:** the user runs the commands on ece006; record any output as a new ECE-produced inspection summary, separate from frozen evidence (for example, `archives/experiments/38_block_major_input_packing/ECE_native_loop_summary.json`).
+
+### 159. Set up the ECE inspect–change–retest loop for the 1×1 code and the team-kernel code
+
+**5 December 2026, America/Los_Angeles — implemented; not yet run.** The user plans an iteration loop: assembly is generated on ECE, I analyze it, the code is changed, and all tests are rerun. Under AGENTS.md rule 10 the analysis uses only ECE-produced summaries.
+- [asm_summary.py](code/team_kernels/asm_summary.py) now counts instructions per function and per loop: FMAs, memory-operand FMAs, broadcasts, vector loads/stores/register moves, spills/reloads, `vmaxps`, SiLU ops, prefetches, ymm registers used. It also writes JSON. The output has no instruction text.
+- [ece_cycle.sh](code/team_kernels/ece_cycle.sh) runs one labelled round into a new `results/cycle-<label>-<UTC>/`: machine/source-hash record, the three summaries, the 1×1 guard and OpenMP bitwise check, the team tests (native and ASan+UBSan), the team L1 benchmark and, optionally, 1×1 OpenMP timing. Only `export/` is copied back; raw assembly stays on ECE.
+
+**Checks:** `bash -n` and Python byte-compile pass; no assembly or target kernel was run on the Mac. **Next action:** run round `r0` on ece006 and copy `export/` to `ece_results/`.
+
+### 160. Round r0 on ece006 analyzed; round r1 changes implemented for the team-kernel reconstruction
+
+**5 December 2026 (ECE run 6 December 05:10 UTC), America/Los_Angeles — tested and measured on ECE by the user; analyzed from ECE-produced counts/logs; r1 changes implemented, not yet run.** Evidence: [ece_results/cycle-r0/](ece_results/cycle-r0/); analysis and change log: [ROUNDS.md](code/team_kernels/ROUNDS.md).
+
+**Tested (all 16 steps PASS):**
+- 1×1 guard: 24,432 calls.
+- 1×1 OpenMP bitwise: 1,440 comparisons, plus 600 under ASan+UBSan.
+- Team-kernel reconstruction, native `--full` and ASan+UBSan: every configuration within 1.23·10⁻⁶ of float64; variants, splits and fused/unfused bit-identical; SiLU 7.44·10⁻⁷.
+
+**Analyzed (assembly counts):**
+- The retained `candidate.cpp` innermost FMA loops match the frozen record exactly (176/176 by instructions, FMAs, broadcasts and stack use).
+- The OpenMP region body uses the same tile-loop shapes, with no ymm stack traffic in its inner FMA loops.
+- The reconstruction calls `tile` out of line, spills inside SiLU (21 stores, 12 reloads per 8 vectors), and branches 3 times per pool pixel step.
+
+**Measured, not clean:**
+- Load was 8–9, with other users' processes at ~99% of three CPUs.
+- The retained kernel's sequential times were 9–27% above the 6 Dec 01:52 UTC run.
+- The reconstruction measured 10.6–13.9 flops/cycle, 21.2 cycles per SiLU vector and 0.38–0.44 `vmaxps`/cycle, well below the team's report.
+- None of these timings may be quoted. A busy hyper-thread sibling is a hypothesis, not a finding.
+
+**Implemented for r1:** forced tile inlining, in-step SiLU groups (G = 1/4/8, bit-identity test), branch-free pool row loop, FMA chain-sweep benchmark, and quietest-core selection with sibling-load recording. The Mac syntax-only and emulation tests pass.
+
+**Report requirement:** none yet; this establishes trustworthiness for slide content. **Next action:** rsync the code and run `bash code/team_kernels/ece_cycle.sh r1 --bench-ours`.
+
+### 161. Round r1 analyzed (quiet cores); round r2 changes implemented
+
+**5 December 2026 (ECE run 6 December 05:27 UTC), America/Los_Angeles — tested and measured on ECE by the user; analyzed from ECE-produced counts/logs; r2 implemented, not yet run.** Evidence: [ece_results/cycle-r1/](ece_results/cycle-r1/); details: [ROUNDS.md](code/team_kernels/ROUNDS.md#r1-6-december-2026-0527-utc-ece_resultscycle-r1).
+
+- **Tested:** all 16 steps PASS, including SiLU group sizes bit-identical.
+- **Measured, single run, quiet cores** (hyper-thread siblings 0.0% and 0.4% busy):
+  - Your sequential 1×1 is within 0.3–2.0% of the 6 Dec 01:52 UTC run, so r0's slowdown was the machine.
+  - Reconstruction: 3×3 24.0–25.9 and 1×1 18.3–19.5 flops/cycle; SiLU 11.07 cycles/vector with 8 in step (the team's in-step version: 11.66; final: 10.24); pool 0.99–1.01 `vmaxps`/cycle (team 1.00).
+- **Analyzed:** SiLU spills are gone and the tile is inlined. The 3×3 loop is front-end bound (197 instructions / 80 FMA ≈ 49 cycles; measured 49.5). 1×1 loses about 17 cycles per block to loop re-entry.
+- **Defect in my benchmark:** the r1 FMA chain sweep measured memory round trips, not FMA throughput; its 16 flops/cycle must not be quoted. Fixed for r2.
+- **Implemented for r2:** compile-time pixel stride, a one-tap 1×1 path, the corrected chain sweep and separate per-kernel probes. Mac syntax-only and emulation tests pass.
+
+**Report requirement:** none yet. **Next action:** rsync and run `bash code/team_kernels/ece_cycle.sh r2 --bench-ours`.
+
+### 162. Round r2 analyzed
+
+**6 December 2026: tested and measured on ECE by the user; analyzed.** All 16 steps PASS. Single run on quiet cores (siblings 0.0% and 0.4% busy). Your sequential 1×1 is within 1.6% of the 6 Dec 01:52 UTC run. The reconstruction's 1×1 kernel reached 26.9–28.7 flops/cycle (r1: 18.3–19.5); 3×3 24.7–26.2; SiLU 11.18; pool 0.99–1.01. The chain-sweep output is invalid (the calls were optimized away) and is fixed for r3. Details: [ROUNDS.md](code/team_kernels/ROUNDS.md). **Next:** r3 to validate the chain sweep; team code still unavailable.
+
+### 163. Prepared slide 5 and 7 measurements on our own code (r3)
+
+**6 December 2026: implemented; not yet run.** The user asked to recreate the team design for their slides and contribution: first a slides study, then generator-based kernels.
+- A YOLOv8n 1×1 layer table that reproduces the report's flop totals.
+- A direct half-resolution-read upsample variant (bit-identical in emulation).
+- `bench_slides.cpp`: the 6×16 tile vs the row kernel on the 22 layers, with and without layout conversion; and separate / direct / shared upsample fusion on the 2 upsample layers.
+- Its results will be our own measurements, not the team's.
+
+Details: [ROUNDS.md](code/team_kernels/ROUNDS.md). **Update, r3 run:** the slides bench crashed (my scratch-sizing bug, now fixed); other 15 steps PASS; chain sweep confirms FMA latency ≈5 cycles only. **Update, r4 (06:51Z+1h):** all PASS; slide 5 own measurement: row best 49.67 vs tile 54.66 (alone) / 69.46 (+layout) M cycles over 22 layers, outputs identical; slide 7: separate 18.36 → direct 13.50 → shared 7.86 M cycles, identical bits. Single warm run, own reimplementation, not the team's numbers. **Next:** generator-based row kernel.
+
+### 164. Removing measurement differences from the slide 5 reproduction (r5 prepared)
+
+**6 December 2026: implemented; not yet run.** At the user's request:
+- a generated-assembly 1×1 row kernel (generated on ECE only), included in the bit-identity tests;
+- a network-order slide 5 measurement: SiLU included; start-up selection by the report's "three times, fastest, > 1%" rule over up to 64 candidates; 9 in-order passes.
+
+Remaining differences are documented in [ROUNDS.md](code/team_kernels/ROUNDS.md). Exact equality with the team's numbers is not expected and must not be tuned for. **Update, r5 (08:44Z):** all 17 PASS; generated kernel bit-identical, minimal loop (140 instr/80 FMA); network order with SiLU: row 60.1 vs tile path 106.6 M cycles (our tile path double-converts, not a fair stand-in); input cache state no effect. **Next:** r6 variant search and a direct-packing tile path.
+
+### 165. Variant search for the generated 1×1 row kernel (r6 prepared)
+
+**6 December 2026: implemented; not yet run.**
+- 8 generated schedule variants, all with the same per-output FMA order.
+- Per-layer search over them, plus the intrinsics settings.
+- The generated variants added to the Table II benchmark.
+- Bit-identity tests over every variant.
+
+The fastest variant is reported as measured, never selected to match the team's figures. Details: [ROUNDS.md](code/team_kernels/ROUNDS.md). **Update, r6:** all 17 PASS; all variants bit-identical; generated kernel 28.24/30.19/30.66 flops/cycle at C=32/64/128 (team 28.8/30.2/30.9), matching within 0.1–2%, not ahead; network-order row total 60.22 (unchanged); slide 7 repeatable within ~3% over r4–r6.
+
+### 166. Final reconstruction round r7 analyzed
+
+**6 December 2026, America/Los_Angeles — tested and measured on ECE by the user; analyzed.** All 17 steps PASS.
+
+- **Generated 1×1 kernel, best variant, median of 3 runs:** 27.88 / 30.00 / 30.84 / 29.73 / 23.81 flops/cycle at C = 32 / 64 / 128 / 256 / 512 (team Table II: 28.8 / 30.2 / 30.9). Peak at C = 128, within 0.2% of the team; data exceed L1 above that.
+- **Slide numbers, repeatable over four runs (r4–r7):**
+  - Slide 5: row 49.5–50.0, tile 54.6–55.2, tile + layout 69.4–70.2 M cycles.
+  - Slide 7: 17.9–18.4 / 13.3–13.5 / 7.6–7.9 M cycles.
+
+These are our independent reimplementation, not the team's measurements. Evidence: [ROUNDS.md](code/team_kernels/ROUNDS.md). No more rounds are planned.
+
 ## What remains — in the order needed to finish the report
 
 ### Required document and submission work
@@ -1906,7 +2057,7 @@ The video bonus items are listed there too.
 |---|---|---|---|
 | R1 | Reconcile primary report with the current 91% baseline | Written/compiled/visually checked (Steps76–77,95–100); all18 explicit question/answer blocks restored and audited in Step100; Step99 OpenCV graphs retained | Four pages; direct answers in assignment order, exact arithmetic source/stride16 layout, peak and 12-by-8 calculations, separate original/latest results, time/peak/speedup graphs and limits. |
 | R2 | Reconcile supplement with the current 91% baseline | Earlier sections checked; S15 peak provenance (Step96), S16 current results/caller/comparisons (Step97) | Twenty-five pages; historical studies, eight earlier exact listings plus the new current caller, current run/point data and explicit 12-by-8/95% calculations. |
-| R3 | Prepare/reconcile formal presentation and speaker notes | Draft files exist; user reports only a high-level overview delivered | Formal slides and notes match the final design/results scope and do not overstate a universal winner. |
+| R3 | Prepare/reconcile formal presentation and speaker notes | Milestone drafts exist; Step156 adds an editable copy of the separate thirteen-slide team video deck. Technical wording reconciliation and rehearsal remain. | Formal slides and notes match the final design/results scope and do not overstate a universal winner. |
 | R4 | Rebuild, inspect and refresh resources | Steps76–77 and95–100 checked/refreshed; Step104 simplified paths and verified original-file preservation plus source/export/package hashes; presentation awaitsR3 | Four-page report and twenty-five-page supplement match sources; question/page map, graphs and CSVs, exact code and run/hash evidence accompany the source ZIP. Full readiness still requires R3/R5. |
 | R5 | Rehearse the presentation | Not recorded as done | Actual 20-minute rehearsal completed; delivery fits the requirement. |
 | R6 | Perform the human hand-in | Not recorded as done | Ready package checked, required individual PDF submitted by the user, and submission recorded separately from readiness. |

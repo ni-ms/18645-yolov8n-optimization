@@ -1,0 +1,145 @@
+{
+ "scope": "ECE-produced instruction counts; no instruction text",
+ "functions": {
+  "tk_gen_rowk1_5_bias": {
+   "openmp_region_body": false,
+   "total": {
+    "branch": 2,
+    "broadcast": 40,
+    "fma": 80,
+    "instructions": 182,
+    "vec_load": 66,
+    "vec_store": 10,
+    "ymm_registers_used": 14
+   },
+   "loops": [
+    {
+     "branch": 1,
+     "broadcast": 40,
+     "fma": 80,
+     "instructions": 140,
+     "vec_load": 56,
+     "ymm_registers_used": 14,
+     "start": "0x60",
+     "end": "0x387"
+    },
+    {
+     "branch": 2,
+     "broadcast": 40,
+     "fma": 80,
+     "instructions": 172,
+     "vec_load": 66,
+     "vec_store": 10,
+     "ymm_registers_used": 14,
+     "start": "0x13",
+     "end": "0x3db"
+    }
+   ]
+  },
+  "tk_gen_rowk1_5_acc": {
+   "openmp_region_body": false,
+   "total": {
+    "branch": 2,
+    "broadcast": 40,
+    "fma": 80,
+    "instructions": 180,
+    "vec_load": 66,
+    "vec_store": 10,
+    "ymm_registers_used": 14
+   },
+   "loops": [
+    {
+     "branch": 1,
+     "broadcast": 40,
+     "fma": 80,
+     "instructions": 140,
+     "vec_load": 56,
+     "ymm_registers_used": 14,
+     "start": "0x460",
+     "end": "0x787"
+    },
+    {
+     "branch": 2,
+     "broadcast": 40,
+     "fma": 80,
+     "instructions": 170,
+     "vec_load": 66,
+     "vec_store": 10,
+     "ymm_registers_used": 14,
+     "start": "0x413",
+     "end": "0x7db"
+    }
+   ]
+  },
+  "tk_gen_rowk1_6_bias": {
+   "openmp_region_body": false,
+   "total": {
+    "branch": 2,
+    "broadcast": 48,
+    "fma": 96,
+    "instructions": 208,
+    "vec_load": 76,
+    "vec_store": 12,
+    "ymm_registers_used": 16
+   },
+   "loops": [
+    {
+     "branch": 1,
+     "broadcast": 48,
+     "fma": 96,
+     "instructions": 164,
+     "vec_load": 64,
+     "ymm_registers_used": 16,
+     "start": "0x860",
+     "end": "0xc1f"
+    },
+    {
+     "branch": 2,
+     "broadcast": 48,
+     "fma": 96,
+     "instructions": 199,
+     "vec_load": 76,
+     "vec_store": 12,
+     "ymm_registers_used": 16,
+     "start": "0x813",
+     "end": "0xc83"
+    }
+   ]
+  },
+  "tk_gen_rowk1_6_acc": {
+   "openmp_region_body": false,
+   "total": {
+    "branch": 2,
+    "broadcast": 48,
+    "fma": 96,
+    "instructions": 205,
+    "vec_load": 76,
+    "vec_store": 12,
+    "ymm_registers_used": 16
+   },
+   "loops": [
+    {
+     "branch": 1,
+     "broadcast": 48,
+     "fma": 96,
+     "instructions": 164,
+     "vec_load": 64,
+     "ymm_registers_used": 16,
+     "start": "0xd10",
+     "end": "0x10cf"
+    },
+    {
+     "branch": 2,
+     "broadcast": 48,
+     "fma": 96,
+     "instructions": 198,
+     "vec_load": 76,
+     "vec_store": 12,
+     "ymm_registers_used": 16,
+     "start": "0xcb3",
+     "end": "0x1133"
+    }
+   ]
+  }
+ }
+}

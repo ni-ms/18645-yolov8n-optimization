@@ -1,0 +1,83 @@
+slides 5 and 7, one core, cycles (AVX2/FMA)
+slide 5: 22 layers, conv+bias, Mcycles per layer
+  layer           C    K    H |  row best  row dflt |      tile   +layout    layout | max rel diff
+  b2.C2f.cv1     32   32  160 |     2.083     2.170 |     2.869     4.976     2.078 | 0
+  b2.C2f.cv2     48   32  160 |     2.874     2.971 |     4.088     6.842     2.742 | 0
+  b4.C2f.cv1     64   64   80 |     1.874     1.929 |     2.200     2.964     0.761 | 0
+  b4.C2f.cv2    128   64   80 |     3.611     3.753 |     4.241     5.816     1.567 | 0
+  b6.C2f.cv1    128  128   40 |     1.819     1.906 |     1.977     2.476     0.489 | 0
+  b6.C2f.cv2    256  128   40 |     3.706     6.886 |     4.024     4.605     0.581 | 0
+  b8.C2f.cv1    256  256   20 |     1.991     3.285 |     1.795     2.140     0.253 | 0
+  b8.C2f.cv2    384  256   20 |     3.101     5.311 |     3.181     3.509     0.335 | 0
+  b9.SPPF.cv1   256  128   20 |     0.972     1.650 |     1.022     1.225     0.202 | 0
+  b9.SPPF.cv2   512  256   20 |     4.169     7.117 |     3.952     4.369     0.414 | 0
+  h12.C2f.cv2   192  128   40 |     2.758     2.870 |     2.994     3.480     0.484 | 0
+  h15.C2f.cv2    96   64   80 |     2.747     2.842 |     3.181     4.145     0.956 | 0
+  h18.C2f.cv1   192  128   40 |     2.780     2.884 |     2.993     3.478     0.484 | 0
+  h18.C2f.cv2   192  128   40 |     2.761     2.872 |     2.991     3.476     0.484 | 0
+  h21.C2f.cv1   384  256   20 |     3.088     5.309 |     3.182     3.516     0.334 | 0
+  h21.C2f.cv2   384  256   20 |     3.102     4.950 |     3.178     3.516     0.335 | 0
+  d.box.P3       64   64   80 |     1.857     1.926 |     2.160     2.925     0.762 | 0
+  d.cls.P3       80   80   80 |     2.892     2.981 |     3.413     4.370     0.952 | 0
+  d.box.P4       64   64   40 |     0.464     0.492 |     0.561     0.756     0.193 | 0
+  d.cls.P4       80   80   40 |     0.717     0.756 |     0.837     1.148     0.307 | 0
+  d.box.P5       64   64   20 |     0.123     0.123 |     0.136     0.202     0.063 | 0
+  d.cls.P5       80   80   20 |     0.188     0.188 |     0.190     0.270     0.080 | 0
+  total, 22 layers            |     49.68     65.17 |     55.17     70.20     14.86 |  (team report: tile 62.7, row 54.2 M cycles)
+slide 7: the two upsample-fed layers, conv+bias+SiLU, Mcycles
+  h12.C2f.cv1  Cu=256 Ci=128 K=128 40x40: separate 11.236 (upsample 0.292), direct 6.748, shared 4.016; same bits: yes
+  h15.C2f.cv1  Cu=128 Ci=64 K=64 80x80: separate 6.998 (upsample 0.565), direct 6.617, shared 3.573; same bits: yes
+  total, both layers: separate 18.23, direct 13.36, shared 7.59 Mcycles (team report: 17.1, 12.3, 6.9 M cycles)
+slide 5, network order, input last touched one pass earlier: 22 layers with SiLU, Mcycles (median of 9 passes)
+  layer        |       row  tile+lay | row choice (of N candidates)
+  b2.C2f.cv1   |     4.068     9.512 | nw=6 chunk=0 rows_outer=0 pf=1 intrinsics (25)  diff 0
+  b2.C2f.cv2   |     4.992    12.417 | nw=6 chunk=0 rows_outer=0 pf=1 intrinsics (25)  diff 0
+  b4.C2f.cv1   |     2.690     5.307 | nw=5 chunk=0 rows_outer=0 pf=0 unroll2_w1_b2 (25)  diff 0
+  b4.C2f.cv2   |     4.484     8.648 | nw=5 chunk=0 rows_outer=0 pf=0 unroll2_w1_b2 (49)  diff 0
+  b6.C2f.cv1   |     2.297     3.669 | nw=6 chunk=0 rows_outer=0 pf=0 intrinsics (49)  diff 0
+  b6.C2f.cv2   |     4.245     6.259 | nw=6 chunk=16 rows_outer=0 pf=0 unroll1_w1_b2 (73)  diff 0
+  b8.C2f.cv1   |     2.255     2.714 | nw=5 chunk=16 rows_outer=0 pf=0 unroll1_w1_b2 (73)  diff 0
+  b8.C2f.cv2   |     3.331     4.472 | nw=5 chunk=8 rows_outer=0 pf=0 unroll1_w1_b2 (97)  diff 0
+  b9.SPPF.cv1  |     1.172     1.792 | nw=5 chunk=16 rows_outer=0 pf=0 unroll1_w1_b2 (73)  diff 0
+  b9.SPPF.cv2  |     4.261     5.328 | nw=5 chunk=16 rows_outer=0 pf=0 unroll1_w1_b2 (97)  diff 0
+  h12.C2f.cv2  |     3.323     5.064 | nw=5 chunk=16 rows_outer=0 pf=0 unroll1_w1_b2 (73)  diff 0
+  h15.C2f.cv2  |     3.782     7.287 | nw=5 chunk=0 rows_outer=0 pf=0 unroll1_w1_b2 (49)  diff 0
+  h18.C2f.cv1  |     3.342     4.853 | nw=5 chunk=16 rows_outer=0 pf=0 unroll2_w1_b2 (73)  diff 0
+  h18.C2f.cv2  |     3.351     5.083 | nw=5 chunk=0 rows_outer=1 pf=0 unroll1_wpipe_b2 (73)  diff 0
+  h21.C2f.cv1  |     3.254     4.379 | nw=5 chunk=16 rows_outer=0 pf=0 unroll1_w1_b2 (97)  diff 0
+  h21.C2f.cv2  |     3.349     4.467 | nw=5 chunk=8 rows_outer=0 pf=0 unroll1_w1_b2 (97)  diff 0
+  d.box.P3     |     2.083     4.986 | nw=5 chunk=0 rows_outer=0 pf=0 unroll2_w1_b2 (25)  diff 0
+  d.cls.P3     |     3.117     7.096 | nw=5 chunk=0 rows_outer=0 pf=0 unroll2_w1_b2 (49)  diff 0
+  d.box.P4     |     0.558     1.280 | nw=5 chunk=0 rows_outer=1 pf=0 unroll1_w1_b2 (25)  diff 0
+  d.cls.P4     |     0.828     1.839 | nw=5 chunk=0 rows_outer=1 pf=0 unroll1_w1_b2 (49)  diff 0
+  d.box.P5     |     0.166     0.381 | nw=5 chunk=0 rows_outer=1 pf=0 unroll1_w1_b2 (25)  diff 0
+  d.cls.P5     |     0.240     0.441 | nw=5 chunk=0 rows_outer=1 pf=0 unroll1_w1_b2 (49)  diff 0
+  total        |     61.19    107.27 |  sum of medians (team report: row 54.2, tile 62.7)
+               |     60.55    106.21 |  sum of fastest passes
+slide 5, network order, input just written by its producer: 22 layers with SiLU, Mcycles (median of 9 passes)
+  layer        |       row  tile+lay | row choice (of N candidates)
+  b2.C2f.cv1   |     4.071     9.601 | nw=6 chunk=0 rows_outer=0 pf=1 intrinsics (25)  diff 0
+  b2.C2f.cv2   |     4.975    12.473 | nw=6 chunk=0 rows_outer=0 pf=1 intrinsics (25)  diff 0
+  b4.C2f.cv1   |     2.679     5.337 | nw=5 chunk=0 rows_outer=0 pf=0 unroll2_w1_b2 (25)  diff 0
+  b4.C2f.cv2   |     4.504     8.759 | nw=5 chunk=0 rows_outer=0 pf=0 unroll2_w1_b2 (49)  diff 0
+  b6.C2f.cv1   |     2.300     3.684 | nw=6 chunk=0 rows_outer=0 pf=0 intrinsics (49)  diff 0
+  b6.C2f.cv2   |     4.216     6.314 | nw=6 chunk=16 rows_outer=0 pf=0 unroll1_w1_b2 (73)  diff 0
+  b8.C2f.cv1   |     2.246     2.709 | nw=5 chunk=16 rows_outer=0 pf=0 unroll1_w1_b2 (73)  diff 0
+  b8.C2f.cv2   |     3.336     4.505 | nw=5 chunk=8 rows_outer=0 pf=0 unroll1_w1_b2 (97)  diff 0
+  b9.SPPF.cv1  |     1.176     1.808 | nw=5 chunk=16 rows_outer=0 pf=0 unroll1_w1_b2 (73)  diff 0
+  b9.SPPF.cv2  |     4.271     5.324 | nw=5 chunk=16 rows_outer=0 pf=0 unroll1_w1_b2 (97)  diff 0
+  h12.C2f.cv2  |     3.335     5.093 | nw=5 chunk=16 rows_outer=0 pf=0 unroll1_w1_b2 (73)  diff 0
+  h15.C2f.cv2  |     3.773     7.330 | nw=5 chunk=0 rows_outer=0 pf=0 unroll1_w1_b2 (49)  diff 0
+  h18.C2f.cv1  |     3.336     4.879 | nw=5 chunk=16 rows_outer=0 pf=0 unroll2_w1_b2 (73)  diff 0
+  h18.C2f.cv2  |     3.365     5.109 | nw=5 chunk=0 rows_outer=1 pf=0 unroll1_wpipe_b2 (73)  diff 0
+  h21.C2f.cv1  |     3.252     4.396 | nw=5 chunk=16 rows_outer=0 pf=0 unroll1_w1_b2 (97)  diff 0
+  h21.C2f.cv2  |     3.340     4.497 | nw=5 chunk=8 rows_outer=0 pf=0 unroll1_w1_b2 (97)  diff 0
+  d.box.P3     |     2.077     4.988 | nw=5 chunk=0 rows_outer=0 pf=0 unroll2_w1_b2 (25)  diff 0
+  d.cls.P3     |     3.096     7.122 | nw=5 chunk=0 rows_outer=0 pf=0 unroll2_w1_b2 (49)  diff 0
+  d.box.P4     |     0.563     1.303 | nw=5 chunk=0 rows_outer=1 pf=0 unroll1_w1_b2 (25)  diff 0
+  d.cls.P4     |     0.823     1.841 | nw=5 chunk=0 rows_outer=1 pf=0 unroll1_w1_b2 (49)  diff 0
+  d.box.P5     |     0.168     0.392 | nw=5 chunk=0 rows_outer=1 pf=0 unroll1_w1_b2 (25)  diff 0
+  d.cls.P5     |     0.240     0.442 | nw=5 chunk=0 rows_outer=1 pf=0 unroll1_w1_b2 (49)  diff 0
+  total        |     61.14    107.90 |  sum of medians (team report: row 54.2, tile 62.7)
+               |     60.57    106.80 |  sum of fastest passes
+PASS (0 failures); CSV: results/cycle-r7-20261206T180040Z/export/bench_slides.csv

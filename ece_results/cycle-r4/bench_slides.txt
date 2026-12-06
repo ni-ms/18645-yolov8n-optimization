@@ -1,0 +1,31 @@
+slides 5 and 7, one core, cycles (AVX2/FMA)
+slide 5: 22 layers, conv+bias, Mcycles per layer
+  layer           C    K    H |  row best  row dflt |      tile   +layout    layout | max rel diff
+  b2.C2f.cv1     32   32  160 |     2.065     2.190 |     2.851     4.910     2.052 | 0
+  b2.C2f.cv2     48   32  160 |     2.878     2.991 |     4.038     6.755     2.714 | 0
+  b4.C2f.cv1     64   64   80 |     1.870     1.926 |     2.204     2.953     0.747 | 0
+  b4.C2f.cv2    128   64   80 |     3.614     3.746 |     4.173     5.731     1.552 | 0
+  b6.C2f.cv1    128  128   40 |     1.810     1.893 |     1.951     2.445     0.484 | 0
+  b6.C2f.cv2    256  128   40 |     3.717     6.641 |     3.934     4.506     0.571 | 0
+  b8.C2f.cv1    256  256   20 |     2.007     3.385 |     1.805     2.123     0.250 | 0
+  b8.C2f.cv2    384  256   20 |     3.106     5.228 |     3.147     3.478     0.328 | 0
+  b9.SPPF.cv1   256  128   20 |     1.003     1.387 |     1.018     1.217     0.202 | 0
+  b9.SPPF.cv2   512  256   20 |     4.109     6.891 |     3.932     4.341     0.413 | 0
+  h12.C2f.cv2   192  128   40 |     2.768     2.887 |     2.962     3.446     0.483 | 0
+  h15.C2f.cv2    96   64   80 |     2.747     2.841 |     3.162     4.118     0.952 | 0
+  h18.C2f.cv1   192  128   40 |     2.751     2.859 |     2.962     3.445     0.482 | 0
+  h18.C2f.cv2   192  128   40 |     2.751     2.869 |     2.959     3.424     0.482 | 0
+  h21.C2f.cv1   384  256   20 |     3.096     5.229 |     3.148     3.485     0.333 | 0
+  h21.C2f.cv2   384  256   20 |     3.112     5.250 |     3.152     3.491     0.333 | 0
+  d.box.P3       64   64   80 |     1.877     1.928 |     2.160     2.915     0.760 | 0
+  d.cls.P3       80   80   80 |     2.891     2.978 |     3.387     4.330     0.949 | 0
+  d.box.P4       64   64   40 |     0.465     0.490 |     0.561     0.752     0.193 | 0
+  d.cls.P4       80   80   40 |     0.725     0.759 |     0.823     1.129     0.307 | 0
+  d.box.P5       64   64   20 |     0.122     0.122 |     0.138     0.202     0.063 | 0
+  d.cls.P5       80   80   20 |     0.189     0.189 |     0.190     0.269     0.080 | 0
+  total, 22 layers            |     49.67     64.68 |     54.66     69.46     14.73 |  (team report: tile 62.7, row 54.2 M cycles)
+slide 7: the two upsample-fed layers, conv+bias+SiLU, Mcycles
+  h12.C2f.cv1  Cu=256 Ci=128 K=128 40x40: separate 11.321 (upsample 0.291), direct 6.838, shared 4.178; same bits: yes
+  h15.C2f.cv1  Cu=128 Ci=64 K=64 80x80: separate 7.043 (upsample 0.564), direct 6.664, shared 3.683; same bits: yes
+  total, both layers: separate 18.36, direct 13.50, shared 7.86 Mcycles (team report: 17.1, 12.3, 6.9 M cycles)
+PASS (0 failures); CSV: results/cycle-r4-20261206T075131Z/export/bench_slides.csv
