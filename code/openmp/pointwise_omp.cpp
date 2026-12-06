@@ -240,12 +240,18 @@ int ParallelConv::run(const float* x, float* y, const Plan& p) const {
     int actual = 0;
     #pragma omp parallel num_threads(p.team)
     {
-        const int t = omp_get_thread_num();
+        const int t = omp_get_thread_num(), n = omp_get_num_threads();
         float* packed = scratch(t);
         int last_block = -1;
         #pragma omp master
-        actual = omp_get_num_threads();
-        for (int i = p.start[t]; i < p.start[t + 1]; ++i) {
+        actual = n;
+        // OpenMP may grant fewer than p.team threads (nested region, OMP_THREAD_LIMIT,
+        // dynamic adjustment). Thread t then also runs ranges t+n, t+2n, ... so every
+        // planned range is computed exactly once. With the full team this is one range,
+        // as planned. last_block stays valid across ranges: the scratch still holds the
+        // block this thread packed last, and per-output arithmetic is unchanged.
+        for (int r = t; r < p.team; r += n)
+        for (int i = p.start[r]; i < p.start[r + 1]; ++i) {
             const int q = i / K, k = i % K;
             const int g0 = chunk_lo(k, K, G), g1 = chunk_lo(k + 1, K, G);
             const bool last = k == K - 1, pack = q != last_block;

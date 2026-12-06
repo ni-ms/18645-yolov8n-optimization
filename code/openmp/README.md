@@ -9,7 +9,7 @@ socket, 2 NUMA nodes: node0 = even CPUs, node1 = odd CPUs), GCC 8.5
 | File | Purpose |
 |---|---|
 | `pointwise_omp.h/.cpp` | `pointwise::ParallelConv`: all five workloads (C256/S400/O256, C192/S1600/O64, C512/S400/O256, C80/S400/O80, C384/S100/O256). |
-| `check_all.cpp` | Bitwise comparison with sequential variant 1 for every workload, bias on/off, each thread count and output split, aligned and offset output. |
+| `check_all.cpp` | Bitwise comparison with sequential variant 1 for every workload, bias on/off, each thread count and output split, aligned and offset output. Also runs each multi-thread plan with fewer granted threads (a nested region gives a team of one) and checks that every planned range is still computed. |
 | `bench.cpp` | Complete-call timing (packing, compute, stores, join) for sequential and OpenMP; writes CSV. |
 | `bench_opencv.py` | OpenCV 4.12 DNN baseline (same ONNX Conv as the milestone), `cv2.setNumThreads(n)`. |
 | `plot_parallel.py` | GFLOP/s vs threads, all workloads at max threads, parallel efficiency, summary CSV. |

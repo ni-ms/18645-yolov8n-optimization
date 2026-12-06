@@ -3,6 +3,9 @@
 // output-channel splits and both output alignments (streaming and cached).
 // Each thread count runs every (osplit, block) pair from --osplit x --block
 // (0 = planner chooses). Usage: check_all [--threads 1,2,4,7,10,20] [--osplit 1,3,0] [--block 64,16,0]
+// Fallback check: each multi-thread plan is also run from inside an active parallel
+// region with max-active-levels 1, so OpenMP grants a team of one. The output must
+// still match sequential bit for bit (every planned range covered).
 #include "pointwise_omp.h"
 #include "../optimized/candidate.h"
 #include <algorithm>
@@ -14,6 +17,7 @@
 #include <random>
 #include <string>
 #include <vector>
+#include <omp.h>
 
 static std::vector<int> parse_list(const char* s) {
     std::vector<int> v;
@@ -39,7 +43,7 @@ int main(int argc, char** argv) {
     std::mt19937 random(42);
     std::uniform_real_distribution<float> value(-1.f, 1.f);
     auto fill = [&](std::vector<float>& v) { for (float& x : v) x = value(random); };
-    long checks = 0;
+    long checks = 0, fallback_checks = 0;
     for (auto& sh : shapes) {
         const int C = sh[0], S = sh[1], O = sh[2];
         const size_t nx = (size_t)C * S, ny = (size_t)O * S;
@@ -77,6 +81,32 @@ int main(int argc, char** argv) {
                         }
                         ++checks;
                     }
+            // Fewer granted threads than planned: nested region => team of one.
+            const int saved_levels = omp_get_max_active_levels();
+            omp_set_max_active_levels(1);
+            for (int t : threads)
+                for (int bl : blocks) {
+                    const pointwise::ParallelConv::Plan plan = par.plan(t, 0, bl);
+                    if (plan.team < 2) continue;
+                    fill(x);
+                    if (p5_run(seq.get(), x.data(), ref.data(), 1)) return 1;
+                    std::fill(storage.begin(), storage.end(), sentinel);
+                    int actual = -1;
+                    #pragma omp parallel num_threads(2)
+                    {
+                        #pragma omp single
+                        actual = par.run(x.data(), aligned, plan);
+                    }
+                    const bool ok = actual == 1 && !std::memcmp(aligned, ref.data(), ny * sizeof(float)) &&
+                                    aligned[ny] == sentinel;
+                    if (!ok) {
+                        std::fprintf(stderr, "FAIL fallback C%d/S%d/O%d bias=%d threads=%d block=%d team=%d actual=%d\n",
+                                     C, S, O, use_bias, t, bl, plan.team, actual);
+                        return 1;
+                    }
+                    ++fallback_checks;
+                }
+            omp_set_max_active_levels(saved_levels);
         }
         std::printf("PASS C%d/S%d/O%d\n", C, S, O);
     }
@@ -87,4 +117,6 @@ int main(int argc, char** argv) {
     std::printf("; block");
     for (int b : blocks) std::printf(" %d", b);
     std::printf("; aligned/offset output; with/without bias)\n");
+    std::printf("PASS: %ld fallback comparisons with fewer granted threads than planned (team of one)\n",
+                fallback_checks);
 }

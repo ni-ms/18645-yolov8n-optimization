@@ -31,7 +31,9 @@ public:
 
     // block: 64 or 16 spatial positions per item, 0 = auto.
     // osplit: output-channel chunks per block, 0 = auto.
-    // Returns the actual OpenMP team size, or 0 on invalid arguments.
+    // Returns the actual OpenMP team size, or 0 on invalid arguments. If OpenMP grants
+    // fewer threads than planned, the granted threads cover every planned range, so
+    // the output is still complete and bitwise identical; only the speed changes.
     int run(const float* x, float* y, int threads, int osplit = 0, int block = 0) const;
     Plan plan(int threads, int osplit = 0, int block = 0) const;
     // Runs a plan from plan() (no planning cost inside the timed call).
