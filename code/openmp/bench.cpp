@@ -159,6 +159,7 @@ int main(int argc, char** argv) {
             for (const Config& cfg : configs) {
                 if (!selected(cfg.name)) continue;
                 const auto plan = u->par->plan(t, cfg.osplit, cfg.block);
+                std::fill(u->y, u->y + (size_t)u->O * u->S, 99999.f);
                 int actual = 0;
                 auto times = measure([&] { actual = u->par->run(u->x, u->y, plan); }, repeats, min_ms);
                 if (std::memcmp(u->y, u->ref, (size_t)u->O * u->S * sizeof(float))) {

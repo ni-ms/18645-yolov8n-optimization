@@ -55,7 +55,7 @@ def summarize(df, label, seq_label):
 
 def save(fig, out, name):
     for ext in ('pdf', 'png'):
-        fig.savefig(os.path.join(out, f'{name}.{ext}'), bbox_inches='tight', dpi=300)
+        fig.savefig(os.path.join(out, f'{name}.{ext}'), bbox_inches='tight', pad_inches=0.05, dpi=300)
     plt.close(fig)
 
 
@@ -86,6 +86,7 @@ def plot_scaling(s, workloads, out):
         ax.set_xticks(t)
         ax.set_xticklabels(t)
         ax.minorticks_off()
+        ax.margins(x=0.08)
         ax.set_ylim(0, 1.25 * top)  # data first; the peak line may leave the panel
         ax.set_title(wl)
         ax.set_xlabel('threads')

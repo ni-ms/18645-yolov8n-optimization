@@ -1,6 +1,6 @@
 # Hand-in files
 
-Updated: 2 November 2026. [Start here](../README.md) · [Progress](../status.md)
+Updated: 1 November 2026. [Start here](../README.md) · [Progress](../status.md)
 
 ## Open these
 
@@ -10,26 +10,6 @@ Updated: 2 November 2026. [Start here](../README.md) · [Progress](../status.md)
 - [Presentation](submission/presentation.pptx) — existing draft; reconciliation and rehearsal remain outstanding.
 
 ## Readiness
-
-**Written hand-in: one standalone report PDF.** Separate calculations, detailed notes and source ZIPs are local supporting/reference files, not additional required written submissions. Step123 removes references to unsubmitted notes and explains the necessary strides/packing mapping directly in the open primary source. Built-in compilation passes. The existing exported PDF below remains an earlier revision until a new export is requested.
-
-**Source/preview revision — 1 November 2026 (Step110):** the open [primary LaTeX source](../report/report.tex) now corrects the fusion claims and two notation gaps, and its built-in editor compilation passes. The PDFs and source ZIPs below retain the preceding revision; no separate PDF/export or resource refresh was performed under the user's editor-only instruction. Reconcile companion wording and refresh/check exports when document export is requested.
-
-**Presentation cleanup — 2 November 2026 (Step111):** the same source now removes the repeated course/project headers, subtitle and redundant framing. All18 question prompts and scientific answers remain, and built-in compilation passes. Existing PDFs/source ZIPs remain unchanged.
-
-**Direct-answer wording — 2 November 2026 (Step112):** each answer in the open source now starts with an explicit statement addressing the question. Equations, tables, figures and measured scope are retained; built-in compilation passes. Existing PDFs/source ZIPs remain unchanged.
-
-**Explanation/layout revision — 2 November 2026 (Step114):** the open source now adds workload coverage, caller flow, scoped tile-choice evidence and the original-suite error criterion, and explicitly distinguishes public NCHW/internal spatial-block16 from reported NCHW8c. Direct answers remain; built-in compilation passes. Existing PDFs/source ZIPs retain the preceding export revision.
-
-**Table revision — 2 November 2026 (Step119):** the open source now shows instruction rates/roles and grouped OpenCV/our counted-cycle, useful-throughput and peak metrics from the existing five-shape data. All18 direct answers and original figures remain, with no peer-report references; built-in compilation passes. Existing PDFs/source ZIPs are still the earlier export and do not contain these editor-only revisions.
-
-**Concise validation — 2 November 2026 (Step127):** the open primary source now removes test-volume, corpus-size and alignment audit counts. Accuracy tolerance/error, performance results, measurement design and repeatability limits remain; built-in compilation passes. Existing PDFs/source ZIPs remain the earlier export under the editor-only instruction. Resource refresh and final layout/export/hash checks remain deferred until a requested export.
-
-**Implementation-label clarification — 2 November 2026 (Step128):** the open primary table now identifies the main tile and input handling as Block16, Packed16, Direct or Padded64, with definitions in the report. Numerical metrics and original point data are unchanged; built-in compilation passes. Existing PDF/source ZIP exports remain unchanged under the editor-only instruction.
-
-**Full clarity pass — 2 November 2026 (Step129):** the open report now identifies the main Block16 implementation, earlier author-developed variants and the external OpenCV comparison. It explains experiment scopes, terminology and the separately retained C384 comparison executables. Numerical results remain unchanged; built-in compilation passes. Existing PDF/sourceZIP exports remain the prior revision under the editor-only instruction.
-
-**COCO provenance and best-version scope — 2 November 2026 (Step131):** the open report now identifies COCO2017 validation(val2017) image-derived layer tensors and representative layer replay. Block16 remains the retained primary choice; no universal or end-to-end COCO winner is claimed. Built-in compilation passes. Existing PDF/sourceZIP exports remain unchanged under the editor-only instruction.
 
 **Not marked submission-ready or submitted.** Report content and measured results are unchanged by the folder cleanup. The primary report distinguishes the original 91.190–91.373% result from the latest 90.855–91.019% remeasurement. Presentation reconciliation, rehearsal and human hand-in remain separate tasks in [status.md](../status.md).
 

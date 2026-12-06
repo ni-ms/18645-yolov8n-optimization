@@ -140,8 +140,8 @@ ParallelConv::ParallelConv(int C, int S, int O, const float* weights, const floa
                 for (int j = 0; j < m; ++j)
                     dst[((size_t)g * C + k) * m + j] = w_[(size_t)(g * m + j) * C + k];
     };
-    pack(wp5_, 5);
-    pack(wp6_, 6);
+    if (M_ == 5) pack(wp5_, 5);
+    else pack(wp6_, 6);
     if (shape == c384) pack(wp8_, 8);
     scratch_stride_ = ((size_t)C * pack_stride + 15) / 16 * 16 + 16;
     scratch_.assign(scratch_stride_ * max_threads, 0.f);
@@ -173,6 +173,11 @@ ParallelConv::Plan ParallelConv::make_plan(int threads, int osplit, int block) c
             if (osplit && K != std::min(osplit, groups_)) continue;
             const int n = P * K, T = std::min(threads, n);
             auto width = [&](int i) { return std::min(W, S_ - (i / K) * W); };
+            // Known approximation: the C384 4-position tail (W=16 last block, or the last 4 of
+            // a 36-wide W=64 block) is modelled as split across all K chunks, but run() gives it
+            // to the last chunk. A corrected model changed C384 plans only at 7 and 20 threads and
+            // measured mixed on ECE006 (-3% and +6.6%, ece_results/p4ab-20261206T220755Z), so the
+            // measured planner is kept.
             auto compute = [&](int i) {
                 const int k = i % K;
                 const int outs = (chunk_lo(k + 1, K, groups_) - chunk_lo(k, K, groups_)) * M_ + (k == K - 1 ? tail : 0);
@@ -218,7 +223,8 @@ ParallelConv::Plan ParallelConv::make_plan(int threads, int osplit, int block) c
 }
 
 ParallelConv::Plan ParallelConv::plan(int threads, int osplit, int block) const {
-    if (threads < 1 || threads > max_threads_) return Plan{};
+    if (threads < 1 || threads > max_threads_ || osplit < 0) return Plan{};
+    if (block != 0 && block != 16 && block != 64) return Plan{};
     if (!osplit && !block) return auto_plans_[threads];
     return make_plan(threads, osplit, block);
 }
@@ -253,10 +259,12 @@ int ParallelConv::run(const float* x, float* y, const Plan& p) const {
         for (int r = t; r < p.team; r += n)
         for (int i = p.start[r]; i < p.start[r + 1]; ++i) {
             const int q = i / K, k = i % K;
-            const int g0 = chunk_lo(k, K, G), g1 = chunk_lo(k + 1, K, G);
-            const bool last = k == K - 1, pack = q != last_block;
-            last_block = q;
             const int p0 = q * W;
+            const bool last = k == K - 1;
+            if (std::min(W, S_ - p0) < 16 && !last) continue;
+            const int g0 = chunk_lo(k, K, G), g1 = chunk_lo(k + 1, K, G);
+            const bool pack = q != last_block;
+            last_block = q;
             switch (shape) {
             case primary:
                 if (stream) primary_item<true>(a, x, y, packed, p0, W, g0, g1, last, pack);

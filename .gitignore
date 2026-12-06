@@ -143,6 +143,7 @@
 !/ece_results/**/*.txt
 !/ece_results/**/*.pdf
 !/ece_results/**/*.png
+!/ece_results/**/*.patch
 # Inspect-change-retest rounds: source hashes and ECE-produced instruction counts.
 !/ece_results/cycle-*/sources.sha256
 !/ece_results/cycle-*/asm_*.json

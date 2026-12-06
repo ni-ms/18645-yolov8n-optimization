@@ -1,0 +1,241 @@
+== machine
+== build
+== 1. sequential guard
+PASS: 24432 candidate-library calls across 3053 shapes; leading/trailing guard pages, read-only inputs, inaccessible original weights/bias, size rejection
+== 2. OpenMP bitwise check, all workloads, threads 1,2,4,7,10,20
+
+OPENMP DISPLAY ENVIRONMENT BEGIN
+  _OPENMP = '201511'
+  OMP_DYNAMIC = 'FALSE'
+  OMP_NESTED = 'FALSE'
+  OMP_NUM_THREADS = '40'
+  OMP_SCHEDULE = 'DYNAMIC'
+  OMP_PROC_BIND = 'CLOSE'
+  OMP_PLACES = '{0},{2},{4},{6},{8},{10},{12},{14},{16},{18},{1},{3},{5},{7},{9},{11},{13},{15},{17},{19}'
+  OMP_STACKSIZE = '0'
+  OMP_WAIT_POLICY = 'ACTIVE'
+  OMP_THREAD_LIMIT = '4294967295'
+  OMP_MAX_ACTIVE_LEVELS = '2147483647'
+  OMP_CANCELLATION = 'FALSE'
+  OMP_DEFAULT_DEVICE = '0'
+  OMP_MAX_TASK_PRIORITY = '0'
+  OMP_DISPLAY_AFFINITY = 'FALSE'
+  OMP_AFFINITY_FORMAT = 'level %L thread %i affinity %A'
+OPENMP DISPLAY ENVIRONMENT END
+PASS C256/S400/O256
+PASS C192/S1600/O64
+PASS C512/S400/O256
+PASS C80/S400/O80
+PASS C384/S100/O256
+PASS: 1440 bitwise comparisons with sequential variant 1 (threads 1 2 4 7 10 20; osplit 1 2 3 0; block 64 16 0; aligned/offset output; with/without bias)
+PASS: 600 fallback comparisons with fewer granted threads than planned (team of one)
+== 2b. OpenMP partial-team fallback check (OMP_THREAD_LIMIT=3 < planned team)
+PASS C256/S400/O256
+PASS C192/S1600/O64
+PASS C512/S400/O256
+PASS C80/S400/O80
+PASS C384/S100/O256
+PASS: 540 bitwise comparisons with sequential variant 1 (threads 7 10 20; osplit 1 3 0; block 64 16 0; aligned/offset output; with/without bias; allow-fewer-threads)
+PASS: 528 comparisons ran on a partial team (1 < actual < planned)
+PASS: 360 fallback comparisons with fewer granted threads than planned (team of one)
+== 3. sanitizer (clang ASan+UBSan) check
+PASS C256/S400/O256
+PASS C192/S1600/O64
+PASS C512/S400/O256
+PASS C80/S400/O80
+PASS C384/S100/O256
+PASS: 600 bitwise comparisons with sequential variant 1 (threads 1 2 4 7 20; osplit 1 0; block 64 16 0; aligned/offset output; with/without bias)
+PASS: 480 fallback comparisons with fewer granted threads than planned (team of one)
+load: 9.81 4.17 3.27 7/3043 1322198
+== 4. timing: ours, close placement (fill socket 0 first)
+C256/S400/O256 sequential median 552.7 us
+C192/S1600/O64 sequential median 456.4 us
+C512/S400/O256 sequential median 1170.4 us
+C80/S400/O80 sequential median 57.3 us
+C384/S100/O256 sequential median 226.9 us
+C256/S400/O256 threads= 1 panel64 (actual  1) block=64 osplit= 1 items=   7 median    538.3 us  97.4 GFLOP/s  speedup 1.03x  cpus [0]
+C256/S400/O256 threads= 1 auto    (actual  1) block=64 osplit= 1 items=   7 median    544.0 us  96.4 GFLOP/s  speedup 1.02x  cpus [0]
+C256/S400/O256 threads= 1 auto64  (actual  1) block=64 osplit= 1 items=   7 median    538.7 us  97.3 GFLOP/s  speedup 1.03x  cpus [0]
+C256/S400/O256 threads= 1 auto16  (actual  1) block=16 osplit= 1 items=  25 median    563.3 us  93.1 GFLOP/s  speedup 0.98x  cpus [0]
+C192/S1600/O64 threads= 1 panel64 (actual  1) block=64 osplit= 1 items=  25 median    471.7 us  83.4 GFLOP/s  speedup 0.97x  cpus [0]
+C192/S1600/O64 threads= 1 auto    (actual  1) block=64 osplit= 1 items=  25 median    460.4 us  85.4 GFLOP/s  speedup 0.99x  cpus [0]
+C192/S1600/O64 threads= 1 auto64  (actual  1) block=64 osplit= 1 items=  25 median    462.8 us  85.0 GFLOP/s  speedup 0.99x  cpus [0]
+C192/S1600/O64 threads= 1 auto16  (actual  1) block=16 osplit= 1 items= 100 median    457.6 us  85.9 GFLOP/s  speedup 1.00x  cpus [0]
+C512/S400/O256 threads= 1 panel64 (actual  1) block=64 osplit= 1 items=   7 median   1177.5 us  89.1 GFLOP/s  speedup 0.99x  cpus [0]
+C512/S400/O256 threads= 1 auto    (actual  1) block=64 osplit= 1 items=   7 median   1182.1 us  88.7 GFLOP/s  speedup 0.99x  cpus [0]
+C512/S400/O256 threads= 1 auto64  (actual  1) block=64 osplit= 1 items=   7 median   1180.6 us  88.8 GFLOP/s  speedup 0.99x  cpus [0]
+C512/S400/O256 threads= 1 auto16  (actual  1) block=16 osplit= 1 items=  25 median   1175.1 us  89.2 GFLOP/s  speedup 1.00x  cpus [0]
+C80/S400/O80 threads= 1 panel64 (actual  1) block=64 osplit= 1 items=   7 median     60.3 us  85.0 GFLOP/s  speedup 0.95x  cpus [0]
+C80/S400/O80 threads= 1 auto    (actual  1) block=64 osplit= 1 items=   7 median     58.6 us  87.4 GFLOP/s  speedup 0.98x  cpus [0]
+C80/S400/O80 threads= 1 auto64  (actual  1) block=64 osplit= 1 items=   7 median     59.1 us  86.6 GFLOP/s  speedup 0.97x  cpus [0]
+C80/S400/O80 threads= 1 auto16  (actual  1) block=16 osplit= 1 items=  25 median     59.5 us  86.0 GFLOP/s  speedup 0.96x  cpus [0]
+C384/S100/O256 threads= 1 panel64 (actual  1) block=64 osplit= 1 items=   2 median    227.2 us  86.5 GFLOP/s  speedup 1.00x  cpus [0]
+C384/S100/O256 threads= 1 auto    (actual  1) block=64 osplit= 1 items=   2 median    225.2 us  87.3 GFLOP/s  speedup 1.01x  cpus [0]
+C384/S100/O256 threads= 1 auto64  (actual  1) block=64 osplit= 1 items=   2 median    228.3 us  86.1 GFLOP/s  speedup 0.99x  cpus [0]
+C384/S100/O256 threads= 1 auto16  (actual  1) block=16 osplit= 1 items=   7 median    225.5 us  87.2 GFLOP/s  speedup 1.01x  cpus [0]
+C256/S400/O256 threads= 2 panel64 (actual  2) block=64 osplit= 1 items=   7 median    295.8 us  177.2 GFLOP/s  speedup 1.87x  cpus [0 2]
+C256/S400/O256 threads= 2 auto    (actual  2) block=16 osplit= 2 items=  50 median    296.7 us  176.7 GFLOP/s  speedup 1.86x  cpus [0 2]
+C256/S400/O256 threads= 2 auto64  (actual  2) block=64 osplit= 8 items=  56 median    285.9 us  183.4 GFLOP/s  speedup 1.93x  cpus [0 2]
+C256/S400/O256 threads= 2 auto16  (actual  2) block=16 osplit= 2 items=  50 median    294.9 us  177.8 GFLOP/s  speedup 1.87x  cpus [0 2]
+C192/S1600/O64 threads= 2 panel64 (actual  2) block=64 osplit= 1 items=  25 median    253.0 us  155.4 GFLOP/s  speedup 1.80x  cpus [0 2]
+C192/S1600/O64 threads= 2 auto    (actual  2) block=16 osplit= 1 items= 100 median    240.4 us  163.6 GFLOP/s  speedup 1.90x  cpus [0 2]
+C192/S1600/O64 threads= 2 auto64  (actual  2) block=64 osplit= 2 items=  50 median    248.9 us  158.0 GFLOP/s  speedup 1.83x  cpus [0 2]
+C192/S1600/O64 threads= 2 auto16  (actual  2) block=16 osplit= 1 items= 100 median    240.9 us  163.3 GFLOP/s  speedup 1.90x  cpus [0 2]
+C512/S400/O256 threads= 2 panel64 (actual  2) block=64 osplit= 1 items=   7 median    639.4 us  164.0 GFLOP/s  speedup 1.83x  cpus [0 2]
+C512/S400/O256 threads= 2 auto    (actual  2) block=16 osplit= 2 items=  50 median    629.7 us  166.5 GFLOP/s  speedup 1.86x  cpus [0 2]
+C512/S400/O256 threads= 2 auto64  (actual  2) block=64 osplit= 8 items=  56 median    639.0 us  164.1 GFLOP/s  speedup 1.83x  cpus [0 2]
+C512/S400/O256 threads= 2 auto16  (actual  2) block=16 osplit= 2 items=  50 median    625.7 us  167.6 GFLOP/s  speedup 1.87x  cpus [0 2]
+C80/S400/O80 threads= 2 panel64 (actual  2) block=64 osplit= 1 items=   7 median     33.7 us  151.8 GFLOP/s  speedup 1.70x  cpus [0 2]
+C80/S400/O80 threads= 2 auto    (actual  2) block=16 osplit= 2 items=  50 median     32.2 us  159.1 GFLOP/s  speedup 1.78x  cpus [0 2]
+C80/S400/O80 threads= 2 auto64  (actual  2) block=64 osplit= 1 items=   7 median     34.2 us  149.8 GFLOP/s  speedup 1.68x  cpus [0 2]
+C80/S400/O80 threads= 2 auto16  (actual  2) block=16 osplit= 2 items=  50 median     32.4 us  158.2 GFLOP/s  speedup 1.77x  cpus [0 2]
+C384/S100/O256 threads= 2 panel64 (actual  2) block=64 osplit= 1 items=   2 median    150.6 us  130.5 GFLOP/s  speedup 1.51x  cpus [0 2]
+C384/S100/O256 threads= 2 auto    (actual  2) block=16 osplit= 8 items=  56 median    129.1 us  152.3 GFLOP/s  speedup 1.76x  cpus [0 2]
+C384/S100/O256 threads= 2 auto64  (actual  2) block=64 osplit= 6 items=  12 median    131.4 us  149.7 GFLOP/s  speedup 1.73x  cpus [0 2]
+C384/S100/O256 threads= 2 auto16  (actual  2) block=16 osplit= 8 items=  56 median    127.9 us  153.8 GFLOP/s  speedup 1.77x  cpus [0 2]
+C256/S400/O256 threads= 4 panel64 (actual  4) block=64 osplit= 1 items=   7 median    325.6 us  161.0 GFLOP/s  speedup 1.70x  cpus [0 2 4 6]
+C256/S400/O256 threads= 4 auto    (actual  4) block=16 osplit= 4 items= 100 median    258.0 us  203.2 GFLOP/s  speedup 2.14x  cpus [0 2 4 6]
+C256/S400/O256 threads= 4 auto64  (actual  4) block=64 osplit=10 items=  70 median    257.1 us  204.0 GFLOP/s  speedup 2.15x  cpus [0 2 4 6]
+C256/S400/O256 threads= 4 auto16  (actual  4) block=16 osplit= 4 items= 100 median    253.0 us  207.3 GFLOP/s  speedup 2.18x  cpus [0 2 4 6]
+C192/S1600/O64 threads= 4 panel64 (actual  4) block=64 osplit= 1 items=  25 median    243.3 us  161.6 GFLOP/s  speedup 1.88x  cpus [0 2 4 6]
+C192/S1600/O64 threads= 4 auto    (actual  4) block=16 osplit= 1 items= 100 median    230.3 us  170.7 GFLOP/s  speedup 1.98x  cpus [0 2 4 6]
+C192/S1600/O64 threads= 4 auto64  (actual  4) block=64 osplit= 6 items= 150 median    224.7 us  175.0 GFLOP/s  speedup 2.03x  cpus [0 2 4 6]
+C192/S1600/O64 threads= 4 auto16  (actual  4) block=16 osplit= 1 items= 100 median    229.7 us  171.2 GFLOP/s  speedup 1.99x  cpus [0 2 4 6]
+C512/S400/O256 threads= 4 panel64 (actual  4) block=64 osplit= 1 items=   7 median    701.6 us  149.5 GFLOP/s  speedup 1.67x  cpus [0 2 4 6]
+C512/S400/O256 threads= 4 auto    (actual  4) block=16 osplit= 4 items= 100 median    573.7 us  182.8 GFLOP/s  speedup 2.04x  cpus [0 2 4 6]
+C512/S400/O256 threads= 4 auto64  (actual  4) block=64 osplit=10 items=  70 median    589.1 us  178.0 GFLOP/s  speedup 1.99x  cpus [0 2 4 6]
+C512/S400/O256 threads= 4 auto16  (actual  4) block=16 osplit= 4 items= 100 median    568.6 us  184.4 GFLOP/s  speedup 2.06x  cpus [0 2 4 6]
+C80/S400/O80 threads= 4 panel64 (actual  4) block=64 osplit= 1 items=   7 median     37.5 us  136.5 GFLOP/s  speedup 1.53x  cpus [0 2 4 6]
+C80/S400/O80 threads= 4 auto    (actual  4) block=16 osplit= 4 items= 100 median     31.4 us  162.9 GFLOP/s  speedup 1.82x  cpus [0 2 4 6]
+C80/S400/O80 threads= 4 auto64  (actual  4) block=64 osplit= 8 items=  56 median     32.4 us  158.2 GFLOP/s  speedup 1.77x  cpus [0 2 4 6]
+C80/S400/O80 threads= 4 auto16  (actual  4) block=16 osplit= 4 items= 100 median     31.3 us  163.7 GFLOP/s  speedup 1.83x  cpus [0 2 4 6]
+C384/S100/O256 threads= 4 panel64 (actual  2) block=64 osplit= 1 items=   2 median    148.5 us  132.4 GFLOP/s  speedup 1.53x  cpus [0 2]
+C384/S100/O256 threads= 4 auto    (actual  4) block=16 osplit=10 items=  70 median    119.0 us  165.2 GFLOP/s  speedup 1.91x  cpus [0 2 4 6]
+C384/S100/O256 threads= 4 auto64  (actual  4) block=64 osplit=10 items=  20 median    122.5 us  160.5 GFLOP/s  speedup 1.85x  cpus [0 2 4 6]
+C384/S100/O256 threads= 4 auto16  (actual  4) block=16 osplit=10 items=  70 median    119.2 us  164.9 GFLOP/s  speedup 1.90x  cpus [0 2 4 6]
+C256/S400/O256 threads= 7 panel64 (actual  7) block=64 osplit= 1 items=   7 median    180.9 us  289.8 GFLOP/s  speedup 3.06x  cpus [0 2 4 6 8 10 12]
+C256/S400/O256 threads= 7 auto    (actual  7) block=16 osplit= 7 items= 175 median    169.9 us  308.5 GFLOP/s  speedup 3.25x  cpus [0 2 4 6 8 10 12]
+C256/S400/O256 threads= 7 auto64  (actual  7) block=64 osplit=17 items= 119 median    178.2 us  294.2 GFLOP/s  speedup 3.10x  cpus [0 2 4 6 8 10 12]
+C256/S400/O256 threads= 7 auto16  (actual  7) block=16 osplit= 7 items= 175 median    165.6 us  316.5 GFLOP/s  speedup 3.34x  cpus [0 2 4 6 8 10 12]
+C192/S1600/O64 threads= 7 panel64 (actual  7) block=64 osplit= 1 items=  25 median    155.2 us  253.3 GFLOP/s  speedup 2.94x  cpus [0 2 4 6 8 10 12]
+C192/S1600/O64 threads= 7 auto    (actual  7) block=16 osplit= 3 items= 300 median    150.8 us  260.8 GFLOP/s  speedup 3.03x  cpus [0 2 4 6 8 10 12]
+C192/S1600/O64 threads= 7 auto64  (actual  7) block=64 osplit= 5 items= 125 median    142.8 us  275.4 GFLOP/s  speedup 3.20x  cpus [0 2 4 6 8 10 12]
+C192/S1600/O64 threads= 7 auto16  (actual  7) block=16 osplit= 3 items= 300 median    150.8 us  260.8 GFLOP/s  speedup 3.03x  cpus [0 2 4 6 8 10 12]
+C512/S400/O256 threads= 7 panel64 (actual  7) block=64 osplit= 1 items=   7 median    389.3 us  269.3 GFLOP/s  speedup 3.01x  cpus [0 2 4 6 8 10 12]
+C512/S400/O256 threads= 7 auto    (actual  7) block=16 osplit= 7 items= 175 median    361.2 us  290.3 GFLOP/s  speedup 3.24x  cpus [0 2 4 6 8 10 12]
+C512/S400/O256 threads= 7 auto64  (actual  7) block=64 osplit=17 items= 119 median    381.0 us  275.2 GFLOP/s  speedup 3.07x  cpus [0 2 4 6 8 10 12]
+C512/S400/O256 threads= 7 auto16  (actual  7) block=16 osplit= 7 items= 175 median    361.0 us  290.5 GFLOP/s  speedup 3.24x  cpus [0 2 4 6 8 10 12]
+C80/S400/O80 threads= 7 panel64 (actual  7) block=64 osplit= 1 items=   7 median     21.3 us  240.4 GFLOP/s  speedup 2.69x  cpus [0 2 4 6 8 10 12]
+C80/S400/O80 threads= 7 auto    (actual  7) block=16 osplit= 8 items= 200 median     20.9 us  244.5 GFLOP/s  speedup 2.74x  cpus [0 2 4 6 8 10 12]
+C80/S400/O80 threads= 7 auto64  (actual  7) block=64 osplit=10 items=  70 median     22.8 us  224.8 GFLOP/s  speedup 2.52x  cpus [0 2 4 6 8 10 12]
+C80/S400/O80 threads= 7 auto16  (actual  7) block=16 osplit= 8 items= 200 median     21.4 us  239.0 GFLOP/s  speedup 2.68x  cpus [0 2 4 6 8 10 12]
+C384/S100/O256 threads= 7 panel64 (actual  2) block=64 osplit= 1 items=   2 median    150.4 us  130.7 GFLOP/s  speedup 1.51x  cpus [0 2]
+C384/S100/O256 threads= 7 auto    (actual  7) block=16 osplit=10 items=  70 median     77.8 us  252.6 GFLOP/s  speedup 2.91x  cpus [0 2 4 6 8 10 12]
+C384/S100/O256 threads= 7 auto64  (actual  7) block=64 osplit=17 items=  34 median     87.2 us  225.4 GFLOP/s  speedup 2.60x  cpus [0 2 4 6 8 10 12]
+C384/S100/O256 threads= 7 auto16  (actual  7) block=16 osplit=10 items=  70 median     78.6 us  250.0 GFLOP/s  speedup 2.89x  cpus [0 2 4 6 8 10 12]
+C256/S400/O256 threads=10 panel64 (actual  7) block=64 osplit= 1 items=   7 median    180.9 us  289.8 GFLOP/s  speedup 3.05x  cpus [0 2 4 6 8 10 12]
+C256/S400/O256 threads=10 auto    (actual 10) block=16 osplit= 2 items=  50 median    121.5 us  431.4 GFLOP/s  speedup 4.55x  cpus [0 2 4 6 8 10 12 14 16 18]
+C256/S400/O256 threads=10 auto64  (actual 10) block=64 osplit=18 items= 126 median    120.9 us  433.7 GFLOP/s  speedup 4.57x  cpus [0 2 4 6 8 10 12 14 16 18]
+C256/S400/O256 threads=10 auto16  (actual 10) block=16 osplit= 2 items=  50 median    120.5 us  435.0 GFLOP/s  speedup 4.59x  cpus [0 2 4 6 8 10 12 14 16 18]
+C192/S1600/O64 threads=10 panel64 (actual 10) block=64 osplit= 1 items=  25 median     83.1 us  473.3 GFLOP/s  speedup 5.49x  cpus [0 2 4 6 8 10 12 14 16 18]
+C192/S1600/O64 threads=10 auto    (actual 10) block=16 osplit= 1 items= 100 median    108.2 us  363.4 GFLOP/s  speedup 4.22x  cpus [0 2 4 6 8 10 12 14 16 18]
+C192/S1600/O64 threads=10 auto64  (actual 10) block=64 osplit= 2 items=  50 median    104.6 us  375.8 GFLOP/s  speedup 4.36x  cpus [0 2 4 6 8 10 12 14 16 18]
+C192/S1600/O64 threads=10 auto16  (actual 10) block=16 osplit= 1 items= 100 median    109.1 us  360.6 GFLOP/s  speedup 4.19x  cpus [0 2 4 6 8 10 12 14 16 18]
+C512/S400/O256 threads=10 panel64 (actual  7) block=64 osplit= 1 items=   7 median    388.2 us  270.1 GFLOP/s  speedup 3.02x  cpus [0 2 4 6 8 10 12]
+C512/S400/O256 threads=10 auto    (actual 10) block=16 osplit= 2 items=  50 median    262.8 us  399.0 GFLOP/s  speedup 4.45x  cpus [0 2 4 6 8 10 12 14 16 18]
+C512/S400/O256 threads=10 auto64  (actual 10) block=64 osplit=18 items= 126 median    273.6 us  383.3 GFLOP/s  speedup 4.28x  cpus [0 2 4 6 8 10 12 14 16 18]
+C512/S400/O256 threads=10 auto16  (actual 10) block=16 osplit= 2 items=  50 median    262.9 us  398.8 GFLOP/s  speedup 4.45x  cpus [0 2 4 6 8 10 12 14 16 18]
+C80/S400/O80 threads=10 panel64 (actual  7) block=64 osplit= 1 items=   7 median     21.2 us  241.6 GFLOP/s  speedup 2.71x  cpus [0 2 4 6 8 10 12]
+C80/S400/O80 threads=10 auto    (actual 10) block=16 osplit= 2 items=  50 median     15.9 us  322.7 GFLOP/s  speedup 3.61x  cpus [0 2 4 6 8 10 12 14 16 18]
+C80/S400/O80 threads=10 auto64  (actual 10) block=64 osplit= 8 items=  56 median     16.4 us  312.0 GFLOP/s  speedup 3.49x  cpus [0 2 4 6 8 10 12 14 16 18]
+C80/S400/O80 threads=10 auto16  (actual 10) block=16 osplit= 2 items=  50 median     15.8 us  323.0 GFLOP/s  speedup 3.62x  cpus [0 2 4 6 8 10 12 14 16 18]
+C384/S100/O256 threads=10 panel64 (actual  2) block=64 osplit= 1 items=   2 median    150.2 us  130.9 GFLOP/s  speedup 1.51x  cpus [0 2]
+C384/S100/O256 threads=10 auto    (actual 10) block=16 osplit=15 items= 105 median     59.4 us  330.9 GFLOP/s  speedup 3.82x  cpus [0 2 4 6 8 10 12 14 16 18]
+C384/S100/O256 threads=10 auto64  (actual 10) block=64 osplit=25 items=  50 median     67.0 us  293.6 GFLOP/s  speedup 3.39x  cpus [0 2 4 6 8 10 12 14 16 18]
+C384/S100/O256 threads=10 auto16  (actual 10) block=16 osplit=15 items= 105 median     59.5 us  330.7 GFLOP/s  speedup 3.82x  cpus [0 2 4 6 8 10 12 14 16 18]
+C256/S400/O256 threads=20 panel64 (actual  7) block=64 osplit= 1 items=   7 median    179.6 us  291.9 GFLOP/s  speedup 3.08x  cpus [0 2 4 6 8 10 12]
+C256/S400/O256 threads=20 auto    (actual 20) block=16 osplit=15 items= 375 median     70.9 us  739.5 GFLOP/s  speedup 7.80x  cpus [0 2 4 6 8 10 12 14 16 18 1 3 5 7 9 11 13 15 17 19]
+C256/S400/O256 threads=20 auto64  (actual 20) block=64 osplit=24 items= 168 median     74.5 us  703.5 GFLOP/s  speedup 7.42x  cpus [0 2 4 6 8 10 12 14 16 18 1 3 5 7 9 11 13 15 17 19]
+C256/S400/O256 threads=20 auto16  (actual 20) block=16 osplit=15 items= 375 median     70.5 us  743.4 GFLOP/s  speedup 7.84x  cpus [0 2 4 6 8 10 12 14 16 18 1 3 5 7 9 11 13 15 17 19]
+C192/S1600/O64 threads=20 panel64 (actual 20) block=64 osplit= 1 items=  25 median     89.5 us  439.5 GFLOP/s  speedup 5.10x  cpus [0 2 4 6 8 10 12 14 16 18 1 3 5 7 9 11 13 15 17 19]
+C192/S1600/O64 threads=20 auto    (actual 20) block=16 osplit= 1 items= 100 median     59.9 us  656.2 GFLOP/s  speedup 7.62x  cpus [0 2 4 6 8 10 12 14 16 18 1 3 5 7 9 11 13 15 17 19]
+C192/S1600/O64 threads=20 auto64  (actual 20) block=64 osplit= 6 items= 150 median     62.7 us  626.8 GFLOP/s  speedup 7.28x  cpus [0 2 4 6 8 10 12 14 16 18 1 3 5 7 9 11 13 15 17 19]
+C192/S1600/O64 threads=20 auto16  (actual 20) block=16 osplit= 1 items= 100 median     59.8 us  657.2 GFLOP/s  speedup 7.63x  cpus [0 2 4 6 8 10 12 14 16 18 1 3 5 7 9 11 13 15 17 19]
+C512/S400/O256 threads=20 panel64 (actual  7) block=64 osplit= 1 items=   7 median    379.5 us  276.3 GFLOP/s  speedup 3.08x  cpus [0 2 4 6 8 10 12]
+C512/S400/O256 threads=20 auto    (actual 20) block=16 osplit=15 items= 375 median    146.0 us  718.1 GFLOP/s  speedup 8.02x  cpus [0 2 4 6 8 10 12 14 16 18 1 3 5 7 9 11 13 15 17 19]
+C512/S400/O256 threads=20 auto64  (actual 20) block=64 osplit=24 items= 168 median    165.6 us  633.1 GFLOP/s  speedup 7.07x  cpus [0 2 4 6 8 10 12 14 16 18 1 3 5 7 9 11 13 15 17 19]
+C512/S400/O256 threads=20 auto16  (actual 20) block=16 osplit=15 items= 375 median    146.2 us  717.3 GFLOP/s  speedup 8.01x  cpus [0 2 4 6 8 10 12 14 16 18 1 3 5 7 9 11 13 15 17 19]
+C80/S400/O80 threads=20 panel64 (actual  7) block=64 osplit= 1 items=   7 median     21.2 us  241.4 GFLOP/s  speedup 2.70x  cpus [0 2 4 6 8 10 12]
+C80/S400/O80 threads=20 auto    (actual 20) block=16 osplit= 4 items= 100 median     14.2 us  361.7 GFLOP/s  speedup 4.05x  cpus [0 2 4 6 8 10 12 14 16 18 1 3 5 7 9 11 13 15 17 19]
+C80/S400/O80 threads=20 auto64  (actual 20) block=64 osplit= 3 items=  21 median     15.2 us  336.5 GFLOP/s  speedup 3.77x  cpus [0 2 4 6 8 10 12 14 16 18 1 3 5 7 9 11 13 15 17 19]
+C80/S400/O80 threads=20 auto16  (actual 20) block=16 osplit= 4 items= 100 median     14.3 us  359.2 GFLOP/s  speedup 4.02x  cpus [0 2 4 6 8 10 12 14 16 18 1 3 5 7 9 11 13 15 17 19]
+C384/S100/O256 threads=20 panel64 (actual  2) block=64 osplit= 1 items=   2 median    148.4 us  132.5 GFLOP/s  speedup 1.53x  cpus [0 2]
+C384/S100/O256 threads=20 auto    (actual 20) block=16 osplit= 3 items=  21 median     40.6 us  484.8 GFLOP/s  speedup 5.59x  cpus [0 2 4 6 8 10 12 14 16 18 1 3 5 7 9 11 13 15 17 19]
+C384/S100/O256 threads=20 auto64  (actual 20) block=64 osplit=26 items=  52 median     46.6 us  422.3 GFLOP/s  speedup 4.87x  cpus [0 2 4 6 8 10 12 14 16 18 1 3 5 7 9 11 13 15 17 19]
+C384/S100/O256 threads=20 auto16  (actual 20) block=16 osplit= 3 items=  21 median     40.8 us  482.0 GFLOP/s  speedup 5.56x  cpus [0 2 4 6 8 10 12 14 16 18 1 3 5 7 9 11 13 15 17 19]
+load: 11.45 5.57 3.81 7/3044 1323205
+== 5. timing: ours, spread placement (both sockets)
+C256/S400/O256 sequential median 534.8 us
+C192/S1600/O64 sequential median 459.0 us
+C512/S400/O256 sequential median 1168.0 us
+C80/S400/O80 sequential median 57.2 us
+C384/S100/O256 sequential median 236.2 us
+C256/S400/O256 threads= 2 auto    (actual  2) block=16 osplit= 2 items=  50 median    297.3 us  176.3 GFLOP/s  speedup 1.80x  cpus [0 1]
+C192/S1600/O64 threads= 2 auto    (actual  2) block=16 osplit= 1 items= 100 median    243.5 us  161.5 GFLOP/s  speedup 1.89x  cpus [0 1]
+C512/S400/O256 threads= 2 auto    (actual  2) block=16 osplit= 2 items=  50 median    634.8 us  165.2 GFLOP/s  speedup 1.84x  cpus [0 1]
+C80/S400/O80 threads= 2 auto    (actual  2) block=16 osplit= 2 items=  50 median     34.7 us  147.6 GFLOP/s  speedup 1.65x  cpus [0 1]
+C384/S100/O256 threads= 2 auto    (actual  2) block=16 osplit= 8 items=  56 median    137.6 us  142.9 GFLOP/s  speedup 1.72x  cpus [0 1]
+C256/S400/O256 threads= 4 auto    (actual  4) block=16 osplit= 4 items= 100 median    156.6 us  334.8 GFLOP/s  speedup 3.41x  cpus [0 10 1 11]
+C192/S1600/O64 threads= 4 auto    (actual  4) block=16 osplit= 1 items= 100 median    126.6 us  310.5 GFLOP/s  speedup 3.62x  cpus [0 10 1 11]
+C512/S400/O256 threads= 4 auto    (actual  4) block=16 osplit= 4 items= 100 median    328.6 us  319.1 GFLOP/s  speedup 3.55x  cpus [0 10 1 11]
+C80/S400/O80 threads= 4 auto    (actual  4) block=16 osplit= 4 items= 100 median     19.9 us  256.9 GFLOP/s  speedup 2.87x  cpus [0 10 1 11]
+C384/S100/O256 threads= 4 auto    (actual  4) block=16 osplit=10 items=  70 median     80.9 us  243.0 GFLOP/s  speedup 2.92x  cpus [0 10 1 11]
+C256/S400/O256 threads=10 auto    (actual 10) block=16 osplit= 2 items=  50 median    128.4 us  408.4 GFLOP/s  speedup 4.17x  cpus [0 4 8 12 16 1 5 9 13 17]
+C192/S1600/O64 threads=10 auto    (actual 10) block=16 osplit= 1 items= 100 median    113.5 us  346.3 GFLOP/s  speedup 4.04x  cpus [0 4 8 12 16 1 5 9 13 17]
+C512/S400/O256 threads=10 auto    (actual 10) block=16 osplit= 2 items=  50 median    260.7 us  402.1 GFLOP/s  speedup 4.48x  cpus [0 4 8 12 16 1 5 9 13 17]
+C80/S400/O80 threads=10 auto    (actual 10) block=16 osplit= 2 items=  50 median     26.9 us  190.4 GFLOP/s  speedup 2.13x  cpus [0 4 8 12 16 1 5 9 13 17]
+C384/S100/O256 threads=10 auto    (actual 10) block=16 osplit=15 items= 105 median     74.4 us  264.1 GFLOP/s  speedup 3.17x  cpus [0 4 8 12 16 1 5 9 13 17]
+C256/S400/O256 threads=20 auto    (actual 20) block=16 osplit=15 items= 375 median     88.1 us  595.3 GFLOP/s  speedup 6.07x  cpus [0 2 4 6 8 10 12 14 16 18 1 3 5 7 9 11 13 15 17 19]
+C192/S1600/O64 threads=20 auto    (actual 20) block=16 osplit= 1 items= 100 median     78.0 us  504.0 GFLOP/s  speedup 5.88x  cpus [0 2 4 6 8 10 12 14 16 18 1 3 5 7 9 11 13 15 17 19]
+C512/S400/O256 threads=20 auto    (actual 20) block=16 osplit=15 items= 375 median    169.0 us  620.3 GFLOP/s  speedup 6.91x  cpus [0 2 4 6 8 10 12 14 16 18 1 3 5 7 9 11 13 15 17 19]
+C80/S400/O80 threads=20 auto    (actual 20) block=16 osplit= 4 items= 100 median     14.3 us  358.3 GFLOP/s  speedup 4.00x  cpus [0 2 4 6 8 10 12 14 16 18 1 3 5 7 9 11 13 15 17 19]
+C384/S100/O256 threads=20 auto    (actual 20) block=16 osplit= 3 items=  21 median     57.3 us  342.8 GFLOP/s  speedup 4.12x  cpus [0 2 4 6 8 10 12 14 16 18 1 3 5 7 9 11 13 15 17 19]
+load: 10.10 5.56 3.84 5/3043 1323314
+== 6. timing: OpenCV, matched threads and CPUs
+OpenCV 4.12.0 affinity [0]
+C256/S400/O256 threads= 1 (cv 1) median    691.0 us  75.9 GFLOP/s
+C192/S1600/O64 threads= 1 (cv 1) median    677.5 us  58.0 GFLOP/s
+C512/S400/O256 threads= 1 (cv 1) median   1373.8 us  76.3 GFLOP/s
+C80/S400/O80 threads= 1 (cv 1) median    101.3 us  50.6 GFLOP/s
+C384/S100/O256 threads= 1 (cv 1) median    293.8 us  66.9 GFLOP/s
+OpenCV 4.12.0 affinity [0, 2]
+C256/S400/O256 threads= 2 (cv 2) median    443.8 us  118.1 GFLOP/s
+C192/S1600/O64 threads= 2 (cv 2) median    471.6 us  83.4 GFLOP/s
+C512/S400/O256 threads= 2 (cv 2) median    826.1 us  126.9 GFLOP/s
+C80/S400/O80 threads= 2 (cv 2) median     81.1 us  63.2 GFLOP/s
+C384/S100/O256 threads= 2 (cv 2) median    185.0 us  106.3 GFLOP/s
+OpenCV 4.12.0 affinity [0, 2, 4, 6]
+C256/S400/O256 threads= 4 (cv 4) median    439.3 us  119.4 GFLOP/s
+C192/S1600/O64 threads= 4 (cv 4) median    436.5 us  90.1 GFLOP/s
+C512/S400/O256 threads= 4 (cv 4) median    794.7 us  131.9 GFLOP/s
+C80/S400/O80 threads= 4 (cv 4) median     75.8 us  67.6 GFLOP/s
+C384/S100/O256 threads= 4 (cv 4) median    167.6 us  117.3 GFLOP/s
+OpenCV 4.12.0 affinity [0, 2, 4, 6, 8, 10, 12]
+C256/S400/O256 threads= 7 (cv 7) median    319.3 us  164.2 GFLOP/s
+C192/S1600/O64 threads= 7 (cv 7) median    375.9 us  104.6 GFLOP/s
+C512/S400/O256 threads= 7 (cv 7) median    596.8 us  175.7 GFLOP/s
+C80/S400/O80 threads= 7 (cv 7) median     74.4 us  68.9 GFLOP/s
+C384/S100/O256 threads= 7 (cv 7) median    146.9 us  133.9 GFLOP/s
+OpenCV 4.12.0 affinity [0, 2, 4, 6, 8, 10, 12, 14, 16, 18]
+C256/S400/O256 threads=10 (cv 10) median    323.6 us  162.0 GFLOP/s
+C192/S1600/O64 threads=10 (cv 10) median    545.6 us  72.1 GFLOP/s
+C512/S400/O256 threads=10 (cv 10) median    496.5 us  211.2 GFLOP/s
+C80/S400/O80 threads=10 (cv 10) median     83.0 us  61.7 GFLOP/s
+C384/S100/O256 threads=10 (cv 10) median    128.6 us  152.9 GFLOP/s
+OpenCV 4.12.0 affinity [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+C256/S400/O256 threads=20 (cv 20) median    373.0 us  140.6 GFLOP/s
+C192/S1600/O64 threads=20 (cv 20) median    586.4 us  67.1 GFLOP/s
+C512/S400/O256 threads=20 (cv 20) median    490.7 us  213.7 GFLOP/s
+C80/S400/O80 threads=20 (cv 20) median    135.6 us  37.8 GFLOP/s
+C384/S100/O256 threads=20 (cv 20) median    146.8 us  134.0 GFLOP/s
+== done: results/p4-20261206T225241Z
