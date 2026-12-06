@@ -41,7 +41,7 @@ OpenMP team exists, then steps through thread counts in ascending order (status 
 ## Run everything on ECE006
 
 ```sh
-git clone -b dev/openmp-parallelism https://github.com/ni-ms/18645-yolov8n-optimization.git
+git clone https://github.com/ni-ms/18645-yolov8n-optimization.git
 cd 18645-yolov8n-optimization
 P2_PYTHON=/path/to/python-with-opencv-4.12-and-onnx bash code/openmp/run_all_ece.sh
 ```

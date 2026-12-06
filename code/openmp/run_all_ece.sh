@@ -12,7 +12,7 @@ MIN_MS=${MIN_MS:-50}
 FLAGS="-std=c++17 -O3 -mavx2 -mfma -mtune=broadwell -fno-fast-math -ffp-contract=off"
 SRC="code/openmp/pointwise_omp.cpp code/optimized/candidate.cpp"
 out="results/p4-$(date -u +%Y%m%dT%H%M%SZ)"
-b=$(mktemp -d /tmp/p4-build.XXXXXX)
+b=$(mktemp -d "${TMPDIR:-/tmp}/p4-build.XXXXXX")
 mkdir -p "$out"
 log() { echo "== $*" | tee -a "$out/run.log"; }
 
@@ -38,6 +38,9 @@ log "1. sequential guard"
 
 log "2. OpenMP bitwise check, all workloads, threads $THREADS"
 OMP_PROC_BIND=close OMP_DISPLAY_ENV=true "$b/check_all" --threads "$THREADS" --osplit 1,2,3,0 --block 64,16,0 2>&1 | tee -a "$out/run.log"
+
+log "2b. OpenMP partial-team fallback check (OMP_THREAD_LIMIT=3 < planned team)"
+OMP_THREAD_LIMIT=3 OMP_PROC_BIND=close "$b/check_all" --allow-fewer-threads --threads 7,10,20 --osplit 1,3,0 --block 64,16,0 2>&1 | tee -a "$out/run.log"
 
 log "3. sanitizer (clang ASan+UBSan) check"
 OMP_PROC_BIND=close "$b/check_all_asan" --threads 1,2,4,7,20 --osplit 1,0 --block 64,16,0 2>&1 | tee -a "$out/run.log"

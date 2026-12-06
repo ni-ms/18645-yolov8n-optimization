@@ -19,7 +19,9 @@ fi
 
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/p4zip.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT
-git archive --format=tar --prefix="$name/" HEAD code/ | tar -x -C "$tmp"
+git archive --format=tar --prefix="$name/" HEAD \
+  code/README.md code/openmp code/optimized code/reference \
+  code/.workspace/diagnostics/block_major_input_v1 | tar -x -C "$tmp"
 git show HEAD:code/openmp/ZIP_README.md > "$tmp/$name/README.md"
 git rev-parse HEAD > "$tmp/$name/COMMIT"
 
