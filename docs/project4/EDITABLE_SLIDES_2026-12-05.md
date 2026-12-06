@@ -1,5 +1,7 @@
 # Editable copy of the team video slides
 
+For recording, use the [revised deck](../../resources/project4/team_video.pptx) and [matching script](../../report/project4_final/video_script.md). The conversion record below describes the earlier copy.
+
 5 December 2026, America/Los_Angeles. Conversion only; scientific claims and submission status are not revised.
 
 The user supplied a thirteen-slide PowerPoint in which each slide was one full-slide JPEG, and requested editable text, charts and other elements. The matching local teammate PDF has OCR text positions but no vector drawings; it supplies wording and placement, not original chart data. The source attachment and teammate PDF were preserved.

@@ -4,6 +4,8 @@
 
 **Open:** [Project 4 report (1×1 sections)](report/project4_final/final_1x1.pdf) · [milestone report](resources/submission/report.pdf) · [OpenMP code](code/openmp/) · [status](docs/PROJECT4_STATUS.md)
 
+**Project 4 video:** [revised editable deck](resources/project4/team_video.pptx) · [speaker script](report/project4_final/video_script.md). The integrated team archive is a separate deliverable from the standalone OpenMP package.
+
 **All documentation:** [docs/INDEX.md](docs/INDEX.md).
 
 ## Contents

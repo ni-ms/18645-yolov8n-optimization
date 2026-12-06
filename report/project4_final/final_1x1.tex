@@ -29,12 +29,17 @@
 \ifdefined\localbuild\renewcommand{\ttdefault}{cmtt}\fi
 \newcommand{\code}[1]{\texttt{#1}}
 \begin{document}
-\title{Final Design: Parallel $1\times1$ Convolution for YOLOv8n}
+\title{Standalone OpenMP Study: Parallel $1\times1$ Convolution for YOLOv8n}
 \author{\IEEEauthorblockN{Nikhil Sharma (nmsharma)}\IEEEauthorblockA{18-645 How to Write Fast Code, Project 4}}
 \maketitle
 
 \section{Updated Design}
 
+This study times five isolated Conv+bias layers. The integrated network uses a
+one-tap row kernel with output channels in the SIMD lanes and a persistent pinned
+team. Its layout avoids the tile's input packing and output conversion: across
+22 layers the team measured 54.2 million cycles for the row kernel and 62.7 million
+for the tile. The OpenMP results below describe the standalone implementation.
 \subsection{Changes since the milestone}
 \begin{itemize}
 \item \emph{Parallel driver.} The milestone was single-threaded. The final design runs the
@@ -143,15 +148,14 @@ over these process medians.
 \subsection{Work decomposition}
 Output elements are independent, and each output's reduction runs in a fixed order.
 A \textbf{work item} is one spatial block of 16 or 64 positions $\times$ a contiguous range
-of six-channel output groups. Items are ordered block-major.
+of five- or six-channel output groups. Items are ordered block-major.
 Each thread packs the input blocks it touches into a private, 64-byte-aligned scratch buffer.
 Packed weights and bias are shared read-only, and output ranges are disjoint, so there are
 no locks or reductions.
 Every output keeps the sequential tile code and the bias-first, ascending-$k$ FMA order, so
 the result is \textbf{bitwise identical} to the sequential kernel for every plan.
-This was tested on ECE006 in every run: 1,440 bitwise comparisons over five workloads, bias
-on/off, 1, 2, 4, 7, 10 and 20 threads, all output splits, both block widths and offset
-outputs. A further 600 comparisons ran under ASan+UBSan, and a 24,432-call guard test also
+The recorded full-team runs on ECE006 passed 1,440 bitwise comparisons over five workloads, bias
+on/off, 1, 2, 4, 7, 10 and 20 threads, explicit output splits of 1, 2 and 3 plus the automatic split, both block widths and aligned or offset outputs. A further 600 comparisons ran under ASan+UBSan, and a 24,432-call guard test also
 passed. % [S146]
 
 \subsection{Why panels alone failed}
@@ -175,14 +179,17 @@ ECE006 has two 10-core sockets, each its own NUMA node; even CPUs are on node 0.
 \code{OMP\_PLACES=\{0\}:10:2,\{1\}:10:2} with \code{OMP\_PROC\_BIND=close} fills socket 0
 first, so up to 10 threads share one L3, and 20 threads use both sockets. Hyper-threads are
 not used: two threads on one core would share the FMA ports the kernel already saturates.
-OpenCV ran under \code{taskset} on the same CPU order.
+OpenCV ran within the corresponding CPU set under \code{taskset}.
 
 \section{Performance Results}
 
 \subsection{Method}\label{sec:method}
 Baseline: OpenCV 4.12.0 DNN, built from source with the same GCC 8.5 as the milestone, with
 \code{cv2.setNumThreads}($n$) and \code{setInput+forward} timed.
-Ours: complete calls, including packing, fork/join and stores.
+OpenCV uses the CPU backend with fusion and Winograd disabled. Its Python call
+includes input handoff and returning the output. Our native call writes a
+preallocated output and includes packing, fork/join and stores. The ratio compares
+these two call interfaces.
 Each cell is the median of seven repeats of batches of at least 50\,ms, at 1, 2, 4, 7, 10 and
 20 threads, on the five workloads. The five shapes are YOLOv8n's $1\times1$ layers; the
 inputs, weights and bias are random uniform values in $[-1,1]$, not COCO activations. The FP32
@@ -191,8 +198,7 @@ We ran three non-overlapping runs, A, B and C (about four minutes each, verified
 timestamps). % [S146]
 An earlier pair of runs that overlapped on the same cores was discarded.
 Each run has two timing stages, each its own process: \emph{close} (the results below) and
-\emph{spread} (threads alternate between sockets). Each stage times the sequential kernel on
-CPU~0 before its OpenMP cells.
+\emph{spread} (threads alternate between sockets). Each stage times each workload on CPU~0 sequentially before that workload's OpenMP cells.
 
 \emph{Sequential baseline.} The benchmark measured one workload at a time, from 1 to 20
 threads. In the close stage of runs B and C, the sequential and one-thread cells of C192,
@@ -205,8 +211,10 @@ the spread-stage sequential values of runs B and C as the baseline. A gap of thi
 within the turbo range (2.4--3.4\,GHz), so a lower clock in those cells could explain it,
 but we did not measure frequency and the cause is not established. The benchmark in the
 code archive now times every sequential baseline before any OpenMP team exists and then
-steps through thread counts in ascending order. That version has not yet been run on
-ECE006. % [S150]
+steps through thread counts in ascending order. In a separate ECE006 run (p4-20261206T015235Z), the reordered
+close and spread sequential medians agreed within 1.51\% across all five shapes.
+C256 took 527.7~$\mu$s sequentially, 73.1 at ten threads and 71.4 at twenty
+(7.39$\times$ elapsed-time speedup over sequential). The figures retain run C. % [S150]
 
 \subsection{Results}
 Fig.~\ref{fig:scaling} shows run C, the cleanest run. Table~\ref{tab:results} gives
@@ -275,7 +283,7 @@ is lower, the planner neither prices the second socket nor caps the team, and th
 packed weights and per-thread scratch are allocated and first-touched on socket~0.
 \item \emph{Small problems.} C80 takes 57\,$\mu$s sequentially. At 20 threads, each
 thread's share is a few microseconds, so fork/join, repeated per-thread packing and
-cross-socket traffic dominate. The planner is \textbf{slower at 20 threads than at 10} in all
+cross-socket traffic are possible costs. The planner is \textbf{slower at 20 threads than at 10} in all
 three runs (13.8--14.4 vs.\ 9.6--9.9\,$\mu$s).
 \item \emph{C192 at 20 threads.} Panels-only (25 panels) beats the planner by about 11\%
 (about 7\,$\mu$s) in runs B and C, but loses by 6\% in A. The model omits a per-block
@@ -307,6 +315,6 @@ after the tile, could keep the store savings without the constant loads.
 \item \emph{Zero-copy concat.} Thirteen Concat outputs feed $1\times1$ inputs. Packing could
 read their segments in place instead of reading a materialized Concat.
 \item \emph{Closing 91\% to 95\%.} This needs 4.2--4.4\% fewer cycles per call. The hot
-loop alone already reaches 97.6--98.5\%, so the remaining cost is packing and cleanup.
+loop alone already reaches 97.6--98.5\%, so packing, cleanup and the reduction under full-call conditions merit separate measurement.
 \end{itemize}
 \end{document}
