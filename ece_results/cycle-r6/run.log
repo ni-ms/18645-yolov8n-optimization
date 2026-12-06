@@ -1,0 +1,135 @@
+== machine
+== asm: 1x1 candidate.cpp
+== asm: 1x1 pointwise_omp.cpp
+== asm: team kernels
+== gen: 1x1 row kernel assembly
+== build: 1x1 guard
+== build: 1x1 check_all
+== build: 1x1 check_all ASan+UBSan
+== build: team tests
+== build: team bench
+== build: slides bench
+== build: team tests ASan+UBSan
+== test: 1x1 sequential guard
+PASS: 24432 candidate-library calls across 3053 shapes; leading/trailing guard pages, read-only inputs, inaccessible original weights/bias, size rejection
+== test: 1x1 OpenMP bitwise
+PASS C256/S400/O256
+PASS C192/S1600/O64
+PASS C512/S400/O256
+PASS C80/S400/O80
+PASS C384/S100/O256
+PASS: 1440 bitwise comparisons with sequential variant 1 (threads 1 2 4 7 10 20; osplit 1 2 3 0; block 64 16 0; aligned/offset output; with/without bias)
+== test: 1x1 OpenMP ASan+UBSan
+PASS C256/S400/O256
+PASS C192/S1600/O64
+PASS C512/S400/O256
+PASS C80/S400/O80
+PASS C384/S100/O256
+PASS: 600 bitwise comparisons with sequential variant 1 (threads 1 2 4 7 20; osplit 1 0; block 64 16 0; aligned/offset output; with/without bias)
+== test: team kernels --full
+team kernels: AVX2/FMA (native) build + generated 1x1 assembly kernel
+
+silu kernel
+  max relative error 7.44e-07, max absolute 7.63e-06 (x in [-87, 87])
+  shortcut form: max absolute error 1.25e-05
+  group sizes 1/4/8 bit-identical: yes
+conv 1x1                          C= 32 K= 32  20x20  1x1 s1 +SiLU
+  max|diff| / max|ref| = 4.5e-07
+  168 variants x splits bit-identical: yes
+conv 1x1 odd width                C= 24 K= 48   6x14  1x1 s1 +SiLU
+  max|diff| / max|ref| = 2.17e-07
+  168 variants x splits bit-identical: yes
+conv 1x1 head, no SiLU            C= 80 K= 80   8x8   1x1 s1
+  max|diff| / max|ref| = 3.27e-07
+  168 variants x splits bit-identical: yes
+conv 1x1 partial last block       C= 20 K= 32   6x14  1x1 s1 +SiLU
+  max|diff| / max|ref| = 2.04e-07
+  168 variants x splits bit-identical: yes
+conv 3x3 s1                       C= 16 K= 16  20x20  3x3 s1 +SiLU
+  max|diff| / max|ref| = 4.19e-07
+  168 variants x splits bit-identical: yes
+conv 3x3 s1 bottleneck+shortcut   C= 16 K= 16  12x18  3x3 s1 +SiLU +shortcut
+  max|diff| / max|ref| = 2.97e-07
+  168 variants x splits bit-identical: yes
+conv 3x3 s2                       C= 16 K= 32  20x20  3x3 s2 +SiLU
+  max|diff| / max|ref| = 5.4e-07
+  168 variants x splits bit-identical: yes
+conv 3x3 s2 RGB                   C=  3 K= 16  32x32  3x3 s2 +SiLU
+  max|diff| / max|ref| = 2.47e-07
+  168 variants x splits bit-identical: yes
+upsample+1x1 Cu=32 Ci=16 K=32 12x20 (up 6x10)
+  unfused vs float64: 2.7e-07
+  fused == unfused, bit for bit, in 168 variants x splits: yes
+  direct read (no shared sums) == unfused, bit for bit, in 36 variants x splits: yes
+SPPF fused pools C=16 20x20
+  separate == reference: yes; fused == separate in 6 variants: yes
+SPPF fused pools C=8 7x9
+  separate == reference: yes; fused == separate in 6 variants: yes
+conv C2f.cv1 1x1 80x80            C= 64 K= 64  80x80  1x1 s1 +SiLU
+  max|diff| / max|ref| = 4.45e-07
+  168 variants x splits bit-identical: yes
+conv SPPF.cv2 1x1 20x20           C=512 K=256  20x20  1x1 s1 +SiLU
+  max|diff| / max|ref| = 1.72e-06
+  168 variants x splits bit-identical: yes
+conv 3x3 s1 bottleneck 40x40      C= 64 K= 64  40x40  3x3 s1 +SiLU +shortcut
+  max|diff| / max|ref| = 7.68e-07
+  168 variants x splits bit-identical: yes
+conv RGB 3x3 s2 640->320          C=  3 K= 16 160x160 3x3 s2 +SiLU
+  max|diff| / max|ref| = 3.58e-07
+  168 variants x splits bit-identical: yes
+upsample+1x1 Cu=256 Ci=128 K=128 40x40 (up 20x20)
+  unfused vs float64: 1.06e-06
+  fused == unfused, bit for bit, in 168 variants x splits: yes
+  direct read (no shared sums) == unfused, bit for bit, in 36 variants x splits: yes
+upsample+1x1 Cu=128 Ci=64 K=64 80x80 (up 40x40)
+  unfused vs float64: 7.53e-07
+  fused == unfused, bit for bit, in 168 variants x splits: yes
+  direct read (no shared sums) == unfused, bit for bit, in 36 variants x splits: yes
+SPPF fused pools C=128 20x20
+  separate == reference: yes; fused == separate in 6 variants: yes
+
+PASS (0 failures)
+== test: team kernels ASan+UBSan
+team kernels: AVX2/FMA (native) build + generated 1x1 assembly kernel
+
+silu kernel
+  max relative error 7.44e-07, max absolute 7.63e-06 (x in [-87, 87])
+  shortcut form: max absolute error 1.25e-05
+  group sizes 1/4/8 bit-identical: yes
+conv 1x1                          C= 32 K= 32  20x20  1x1 s1 +SiLU
+  max|diff| / max|ref| = 4.5e-07
+  168 variants x splits bit-identical: yes
+conv 1x1 odd width                C= 24 K= 48   6x14  1x1 s1 +SiLU
+  max|diff| / max|ref| = 2.17e-07
+  168 variants x splits bit-identical: yes
+conv 1x1 head, no SiLU            C= 80 K= 80   8x8   1x1 s1
+  max|diff| / max|ref| = 3.27e-07
+  168 variants x splits bit-identical: yes
+conv 1x1 partial last block       C= 20 K= 32   6x14  1x1 s1 +SiLU
+  max|diff| / max|ref| = 2.04e-07
+  168 variants x splits bit-identical: yes
+conv 3x3 s1                       C= 16 K= 16  20x20  3x3 s1 +SiLU
+  max|diff| / max|ref| = 4.19e-07
+  168 variants x splits bit-identical: yes
+conv 3x3 s1 bottleneck+shortcut   C= 16 K= 16  12x18  3x3 s1 +SiLU +shortcut
+  max|diff| / max|ref| = 2.97e-07
+  168 variants x splits bit-identical: yes
+conv 3x3 s2                       C= 16 K= 32  20x20  3x3 s2 +SiLU
+  max|diff| / max|ref| = 5.4e-07
+  168 variants x splits bit-identical: yes
+conv 3x3 s2 RGB                   C=  3 K= 16  32x32  3x3 s2 +SiLU
+  max|diff| / max|ref| = 2.47e-07
+  168 variants x splits bit-identical: yes
+upsample+1x1 Cu=32 Ci=16 K=32 12x20 (up 6x10)
+  unfused vs float64: 2.7e-07
+  fused == unfused, bit for bit, in 168 variants x splits: yes
+  direct read (no shared sums) == unfused, bit for bit, in 36 variants x splits: yes
+SPPF fused pools C=16 20x20
+  separate == reference: yes; fused == separate in 6 variants: yes
+SPPF fused pools C=8 7x9
+  separate == reference: yes; fused == separate in 6 variants: yes
+
+PASS (0 failures)
+== bench: team kernels alone (CPU 1)
+== bench: slides 5 and 7 (CPU 1)
+== done: results/cycle-r6-20261206T091224Z  (ALL PASS)

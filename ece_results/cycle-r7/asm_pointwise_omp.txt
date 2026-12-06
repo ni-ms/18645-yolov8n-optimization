@@ -1,0 +1,22 @@
+== void pointwise::(anonymous namespace)::chunk_item<384, 100, 256, 5, 1, true, true>(pointwise::(anonymous namespace)::Weights const&, float const*, float*, float*, int, int, int, int, bool, bool)
+   total: instructions 443, fma 42, broadcast 30, vec_load 62, vec_store 60, vec_reg_move 26, ymm_spill_store 20, branch 31, ymm_registers_used 16
+   loop 0xa48-0xab2: instructions 18, fma 8, broadcast 4, vec_load 6, branch 1, ymm_registers_used 11
+   loop 0x4b8-0x51f: instructions 21, fma 10, broadcast 5, vec_load 7, branch 1, ymm_registers_used 13
+   loop 0x8c0-0x93d: instructions 23, fma 12, broadcast 4, vec_load 7, branch 1, ymm_registers_used 16
+   loop 0x5f0-0x676: instructions 24, fma 12, broadcast 6, vec_load 8, branch 1, ymm_registers_used 15
+   loop 0x458-0x57b: instructions 58, fma 10, broadcast 10, vec_load 12, vec_store 10, vec_reg_move 5, branch 2, ymm_registers_used 13
+   loop 0x86a-0xa03: instructions 75, fma 12, broadcast 4, vec_load 14, vec_store 16, vec_reg_move 9, ymm_spill_store 12, branch 3, ymm_registers_used 16
+   loop 0x440-0x6ff: instructions 123, fma 22, broadcast 22, vec_load 26, vec_store 22, vec_reg_move 11, branch 6, ymm_registers_used 15
+   loop 0x3b4-0x751: instructions 179, fma 22, broadcast 22, vec_load 27, vec_store 23, vec_reg_move 11, branch 11, ymm_registers_used 15
+== pointwise::ParallelConv::run(float const*, float*, pointwise::ParallelConv::Plan const&) const [clone ._omp_fn.0]   [OpenMP region body]
+   total: instructions 1586, fma 228, broadcast 159, vec_load 251, vec_store 140, vec_reg_move 47, call 7, branch 107, ymm_registers_used 16
+   loop 0x1370-0x13d0: instructions 18, fma 8, broadcast 4, vec_load 6, branch 1, ymm_registers_used 11
+   loop 0x185e-0x18be: instructions 18, fma 8, broadcast 4, vec_load 6, branch 1, ymm_registers_used 11
+   loop 0x2120-0x2180: instructions 18, fma 8, broadcast 4, vec_load 6, branch 1, ymm_registers_used 11
+   loop 0x2220-0x227d: instructions 18, fma 8, broadcast 4, vec_load 6, branch 1, ymm_registers_used 11
+   loop 0x28b0-0x290d: instructions 18, fma 8, broadcast 4, vec_load 6, branch 1, ymm_registers_used 11
+   loop 0xeb0-0xf77: instructions 38, fma 20, broadcast 10, vec_load 14, branch 1, ymm_registers_used 13
+   loop 0x11b8-0x129f: instructions 44, fma 24, broadcast 12, vec_load 16, branch 1, ymm_registers_used 15
+   loop 0x16aa-0x1791: instructions 44, fma 24, broadcast 12, vec_load 16, branch 1, ymm_registers_used 15
+
+Counts only; manual review required (nested loops overlap; counts are not cycles).

@@ -1,0 +1,32 @@
+team kernels alone, data in L1 (AVX2/FMA, core cycles from perf)
+FMA chains on this core now (latency 5, 2 per cycle expected -> 10+ chains reach 32)
+   1 chains: 4.955 cycles per FMA  ->  3.23 flops/cycle (peak 32)
+   2 chains: 2.570 cycles per FMA  ->  6.23 flops/cycle (peak 32)
+   4 chains: 1.577 cycles per FMA  -> 10.14 flops/cycle (peak 32)
+   6 chains: 1.111 cycles per FMA  -> 14.40 flops/cycle (peak 32)
+   8 chains: 0.750 cycles per FMA  -> 21.34 flops/cycle (peak 32)
+  10 chains: 0.780 cycles per FMA  -> 20.52 flops/cycle (peak 32)
+  12 chains: 0.607 cycles per FMA  -> 26.34 flops/cycle (peak 32)
+convolution row kernel (Table II: peak 32 flops/cycle)
+  3x3 C=8    W=20  5-wide       1814.7 cyc/row  25.39 flops/cycle
+  3x3 C=16   W=20  5-wide       3574.0 cyc/row  25.79 flops/cycle
+  3x3 C=32   W=20  5-wide       7106.9 cyc/row  25.94 flops/cycle
+  3x3 C=8    W=20  6-wide       1874.7 cyc/row  24.58 flops/cycle
+  3x3 C=16   W=20  6-wide       3669.5 cyc/row  25.12 flops/cycle
+  3x3 C=32   W=20  6-wide       7343.8 cyc/row  25.10 flops/cycle
+  3x3 C=8    W=20  5-wide pf    1821.8 cyc/row  25.29 flops/cycle
+  3x3 C=16   W=20  5-wide pf    3577.0 cyc/row  25.76 flops/cycle
+  3x3 C=32   W=20  5-wide pf    7136.5 cyc/row  25.83 flops/cycle
+  1x1 C=32   W=20  5-wide        753.1 cyc/row  27.20 flops/cycle
+  1x1 C=64   W=20  5-wide       1454.7 cyc/row  28.16 flops/cycle
+  1x1 C=128  W=20  5-wide       2841.1 cyc/row  28.83 flops/cycle
+  1x1 C=32   W=20  6-wide        804.6 cyc/row  25.45 flops/cycle
+  1x1 C=64   W=20  6-wide       1540.7 cyc/row  26.59 flops/cycle
+  1x1 C=128  W=20  6-wide       3048.9 cyc/row  26.87 flops/cycle
+SiLU kernel (Table III)
+  silu 160 vectors, 1 in step: 16.38 cycles per output vector (team: 11.66 in step, 10.24 final)
+  silu 160 vectors, 4 in step: 13.60 cycles per output vector (team: 11.66 in step, 10.24 final)
+  silu 160 vectors, 8 in step: 11.08 cycles per output vector (team: 11.66 in step, 10.24 final)
+max-pool row kernel (Fig. 1)
+  pool row W=20: 1.01 vmaxps per cycle (6 per output vector; port-1 peak 1.00)
+  pool row W=80: 0.98 vmaxps per cycle (6 per output vector; port-1 peak 1.00)

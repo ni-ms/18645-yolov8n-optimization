@@ -1,0 +1,22 @@
+team kernels alone, data in L1 (AVX2/FMA, core cycles from perf)
+convolution row kernel (Table II: peak 32 flops/cycle)
+  3x3 C=8    W=20  5-wide       3541.9 cyc/row  13.01 flops/cycle
+  3x3 C=16   W=20  5-wide       6872.4 cyc/row  13.41 flops/cycle
+  3x3 C=32   W=20  5-wide      13641.3 cyc/row  13.51 flops/cycle
+  3x3 C=8    W=20  6-wide       3392.6 cyc/row  13.58 flops/cycle
+  3x3 C=16   W=20  6-wide       6627.8 cyc/row  13.90 flops/cycle
+  3x3 C=32   W=20  6-wide      13271.6 cyc/row  13.89 flops/cycle
+  3x3 C=8    W=20  5-wide pf    3531.0 cyc/row  13.05 flops/cycle
+  3x3 C=16   W=20  5-wide pf    6869.8 cyc/row  13.42 flops/cycle
+  3x3 C=32   W=20  5-wide pf   13777.4 cyc/row  13.38 flops/cycle
+  1x1 C=32   W=20  5-wide       1936.2 cyc/row  10.58 flops/cycle
+  1x1 C=64   W=20  5-wide       3746.8 cyc/row  10.93 flops/cycle
+  1x1 C=128  W=20  5-wide       7338.9 cyc/row  11.16 flops/cycle
+  1x1 C=32   W=20  6-wide       1939.6 cyc/row  10.56 flops/cycle
+  1x1 C=64   W=20  6-wide       3686.0 cyc/row  11.11 flops/cycle
+  1x1 C=128  W=20  6-wide       7263.8 cyc/row  11.28 flops/cycle
+SiLU kernel (Table III)
+  silu 160 vectors: 21.23 cycles per output vector (team final: 10.24 cycles)
+max-pool row kernel (Fig. 1)
+  pool row W=20: 0.38 vmaxps per cycle (6 per output vector; port-1 peak 1.00)
+  pool row W=80: 0.44 vmaxps per cycle (6 per output vector; port-1 peak 1.00)

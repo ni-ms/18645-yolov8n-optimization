@@ -7,6 +7,7 @@
 | **[optimized/](optimized/README.md)** | Exact retained block-major input candidate and its original ECE workflow, tests, proof and manifest. |
 | **[reference/](reference/README.md)** | Original public API and full 35-shape implementation; its production dispatch is unchanged. |
 | **[configs/](configs/research_baseline.json)** | Exact research-baseline identity plus frozen study/variant configurations. |
+| **[team_kernels/](team_kernels/README.md)** | Reconstruction, from the team report text, of the row kernel (incl. 1×1), SiLU, max-pool, the fused conv+SiLU pass, fused upsample+1×1 with shared sums and fused SPPF. Not yet run on ECE (Step 157). |
 | **tools/** | Current report, resource and profiling-analysis tools. Earlier build/analysis tools are [archived](../archives/project_support/tools/). |
 
 The retained primary is variant **1, `nt_block_major`**, source SHA256 `993a3f9209fa7476f4b08459bd569e6567f20f0dee2ccc4a08950f5161f307f6`, measured ECE library SHA256 `533ab30d7c4b445e807a8ff0a6a9ed283512cc332b19fc326b574accc8c621c1`. It retains the NCHW input/output API and charges recurring input packing. It has not replaced the original production dispatch or established detector integration.
@@ -14,7 +15,7 @@ The retained primary is variant **1, `nt_block_major`**, source SHA256 `993a3f92
 - [Original retained run and verification](../archives/experiments/38_block_major_input_packing/).
 - [User-authorized baseline promotion](../archives/experiments/39_working_baseline_promotion/).
 - [Latest separate remeasurement](../archives/experiments/54_scratch_halfline_phase/).
-- [Full findings and rejected alternatives](../report/findings.md).
+- [Full findings and rejected alternatives](../docs/findings.md).
 - [Design and optimization inventory](../archives/project_support/docs/design.md).
 
 Run `python3 code/tools/refresh_resources.py` from the project root to refresh resources. Run `python3 code/tools/verify_project_layout.py` to check preservation and current source/export identities.

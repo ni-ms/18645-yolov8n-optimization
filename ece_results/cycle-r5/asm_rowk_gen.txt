@@ -1,0 +1,18 @@
+== tk_gen_rowk1_5_bias
+   total: instructions 182, fma 80, broadcast 40, vec_load 66, vec_store 10, branch 2, ymm_registers_used 14
+   loop 0x60-0x387: instructions 140, fma 80, broadcast 40, vec_load 56, branch 1, ymm_registers_used 14
+   loop 0x13-0x3db: instructions 172, fma 80, broadcast 40, vec_load 66, vec_store 10, branch 2, ymm_registers_used 14
+== tk_gen_rowk1_5_acc
+   total: instructions 180, fma 80, broadcast 40, vec_load 66, vec_store 10, branch 2, ymm_registers_used 14
+   loop 0x460-0x787: instructions 140, fma 80, broadcast 40, vec_load 56, branch 1, ymm_registers_used 14
+   loop 0x413-0x7db: instructions 170, fma 80, broadcast 40, vec_load 66, vec_store 10, branch 2, ymm_registers_used 14
+== tk_gen_rowk1_6_bias
+   total: instructions 208, fma 96, broadcast 48, vec_load 76, vec_store 12, branch 2, ymm_registers_used 16
+   loop 0x860-0xc1f: instructions 164, fma 96, broadcast 48, vec_load 64, branch 1, ymm_registers_used 16
+   loop 0x813-0xc83: instructions 199, fma 96, broadcast 48, vec_load 76, vec_store 12, branch 2, ymm_registers_used 16
+== tk_gen_rowk1_6_acc
+   total: instructions 205, fma 96, broadcast 48, vec_load 76, vec_store 12, branch 2, ymm_registers_used 16
+   loop 0xd10-0x10cf: instructions 164, fma 96, broadcast 48, vec_load 64, branch 1, ymm_registers_used 16
+   loop 0xcb3-0x1133: instructions 198, fma 96, broadcast 48, vec_load 76, vec_store 12, branch 2, ymm_registers_used 16
+
+Counts only; manual review required (nested loops overlap; counts are not cycles).

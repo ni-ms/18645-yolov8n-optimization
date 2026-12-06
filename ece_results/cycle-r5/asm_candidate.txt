@@ -1,0 +1,32 @@
+== current_driver(P5Context&, float const*, float*)
+   total: instructions 6950, fma 690, fma_mem_operand 108, broadcast 855, vec_load 1138, vec_store 351, vec_reg_move 60, ymm_spill_store 8, ymm_reload 15, ymm_stack_operand 3, branch 511, ymm_registers_used 16
+   loop 0x13d0-0x13e7: instructions 6, fma 1, fma_mem_operand 1, broadcast 1, vec_load 1, branch 1, ymm_registers_used 2
+   loop 0x2255-0x226d: instructions 6, fma 1, fma_mem_operand 1, broadcast 1, vec_load 1, branch 1, ymm_registers_used 2
+   loop 0x4541-0x4555: instructions 6, fma 1, fma_mem_operand 1, broadcast 1, vec_load 1, branch 1, ymm_registers_used 2
+   loop 0x54bd-0x54d1: instructions 6, fma 1, fma_mem_operand 1, broadcast 1, vec_load 1, branch 1, ymm_registers_used 2
+   loop 0x679c-0x67b4: instructions 6, fma 1, fma_mem_operand 1, broadcast 1, vec_load 1, branch 1, ymm_registers_used 2
+   loop 0x699a-0x69b2: instructions 6, fma 1, fma_mem_operand 1, broadcast 1, vec_load 1, branch 1, ymm_registers_used 2
+   loop 0x18a8-0x18c9: instructions 7, fma 2, fma_mem_operand 2, broadcast 1, vec_load 1, branch 1, ymm_registers_used 3
+   loop 0x1f22-0x1f42: instructions 7, fma 2, fma_mem_operand 2, broadcast 1, vec_load 1, branch 1, ymm_registers_used 3
+== p5_unroll_0
+   total: instructions 2340, fma 326, broadcast 285, vec_load 440, vec_store 228, vec_reg_move 77, ymm_spill_store 20, call 5, branch 182, ymm_registers_used 16
+   loop 0xc5dc-0xc623: instructions 13, fma 4, broadcast 4, vec_load 4, branch 1, ymm_registers_used 7
+   loop 0xb853-0xb8b6: instructions 17, fma 6, broadcast 6, vec_load 6, branch 1, ymm_registers_used 9
+   loop 0xba28-0xba8b: instructions 17, fma 6, broadcast 6, vec_load 6, branch 1, ymm_registers_used 9
+   loop 0xa700-0xa760: instructions 18, fma 8, broadcast 4, vec_load 6, branch 1, ymm_registers_used 11
+   loop 0xb1d0-0xb230: instructions 18, fma 8, broadcast 4, vec_load 6, branch 1, ymm_registers_used 11
+   loop 0xb4e0-0xb540: instructions 18, fma 8, broadcast 4, vec_load 6, branch 1, ymm_registers_used 11
+   loop 0xc2eb-0xc34b: instructions 18, fma 8, broadcast 4, vec_load 6, branch 1, ymm_registers_used 11
+   loop 0xc89a-0xc8fc: instructions 18, fma 8, broadcast 4, vec_load 6, branch 1, ymm_registers_used 11
+== p5_unroll_1
+   total: instructions 2327, fma 326, broadcast 285, vec_load 440, vec_store 228, vec_reg_move 77, ymm_spill_store 20, call 5, branch 182, ymm_registers_used 16
+   loop 0xf6ac-0xf6f3: instructions 13, fma 4, broadcast 4, vec_load 4, branch 1, ymm_registers_used 7
+   loop 0xe923-0xe986: instructions 17, fma 6, broadcast 6, vec_load 6, branch 1, ymm_registers_used 9
+   loop 0xeaf8-0xeb5b: instructions 17, fma 6, broadcast 6, vec_load 6, branch 1, ymm_registers_used 9
+   loop 0xd7f0-0xd84f: instructions 18, fma 8, broadcast 4, vec_load 6, branch 1, ymm_registers_used 11
+   loop 0xe2a0-0xe300: instructions 18, fma 8, broadcast 4, vec_load 6, branch 1, ymm_registers_used 11
+   loop 0xe5b0-0xe610: instructions 18, fma 8, broadcast 4, vec_load 6, branch 1, ymm_registers_used 11
+   loop 0xf3bb-0xf41b: instructions 18, fma 8, broadcast 4, vec_load 6, branch 1, ymm_registers_used 11
+   loop 0xf96a-0xf9cc: instructions 18, fma 8, broadcast 4, vec_load 6, branch 1, ymm_registers_used 11
+
+Counts only; manual review required (nested loops overlap; counts are not cycles).

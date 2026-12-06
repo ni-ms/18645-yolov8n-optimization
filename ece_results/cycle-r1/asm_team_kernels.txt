@@ -1,0 +1,174 @@
+== void tk_detail::row<5, 0, false>(RowCall const&)
+   total: instructions 1374, fma 360, fma_mem_operand 54, broadcast 180, vec_load 264, vec_store 40, vec_reg_move 79, call 1, branch 85, ymm_registers_used 15
+   loop 0xced-0xd0a: instructions 7, fma 2, fma_mem_operand 2, broadcast 1, vec_load 1, branch 1, ymm_registers_used 3
+   loop 0xf2b-0xf65: instructions 13, fma 4, fma_mem_operand 4, broadcast 2, vec_load 2, branch 1, ymm_registers_used 5
+   loop 0xcdc-0xd24: instructions 19, fma 2, fma_mem_operand 2, broadcast 1, vec_load 1, branch 4, ymm_registers_used 3
+   loop 0x128b-0x12dd: instructions 19, fma 6, broadcast 3, vec_load 5, branch 1, ymm_registers_used 9
+   loop 0x16d1-0x1736: instructions 23, fma 8, broadcast 4, vec_load 6, branch 1, ymm_registers_used 11
+   loop 0x190-0x208: instructions 27, fma 10, broadcast 5, vec_load 7, branch 1, ymm_registers_used 13
+   loop 0xbb5-0xc2d: instructions 27, fma 10, broadcast 5, vec_load 7, branch 1, ymm_registers_used 13
+   loop 0xf0d-0xf79: instructions 27, fma 4, fma_mem_operand 4, broadcast 2, vec_load 2, branch 5, ymm_registers_used 5
+== void tk_detail::row<6, 0, false>(RowCall const&)
+   total: instructions 1408, fma 378, fma_mem_operand 54, broadcast 189, vec_load 273, vec_store 42, vec_reg_move 83, call 1, branch 85, ymm_registers_used 16
+   loop 0x28ee-0x290a: instructions 7, fma 2, fma_mem_operand 2, broadcast 1, vec_load 1, branch 1, ymm_registers_used 3
+   loop 0x2b26-0x2b62: instructions 13, fma 4, fma_mem_operand 4, broadcast 2, vec_load 2, branch 1, ymm_registers_used 5
+   loop 0x28dd-0x2924: instructions 19, fma 2, fma_mem_operand 2, broadcast 1, vec_load 1, branch 4, ymm_registers_used 3
+   loop 0x2e69-0x2ebd: instructions 19, fma 6, broadcast 3, vec_load 5, branch 1, ymm_registers_used 9
+   loop 0x32b4-0x331b: instructions 23, fma 8, broadcast 4, vec_load 6, branch 1, ymm_registers_used 11
+   loop 0x27ae-0x2828: instructions 27, fma 10, broadcast 5, vec_load 7, branch 1, ymm_registers_used 13
+   loop 0x2b06-0x2b76: instructions 28, fma 4, fma_mem_operand 4, broadcast 2, vec_load 2, branch 5, ymm_registers_used 5
+   loop 0x1cc8-0x1d53: instructions 31, fma 12, broadcast 6, vec_load 8, branch 1, ymm_registers_used 15
+== void tk_detail::row<5, 2, false>(RowCall const&)
+   total: instructions 1430, fma 360, fma_mem_operand 54, broadcast 180, vec_load 292, vec_store 40, vec_reg_move 31, call 1, branch 80, ymm_registers_used 16
+   loop 0x4477-0x4494: instructions 7, fma 2, fma_mem_operand 2, broadcast 1, vec_load 1, branch 1, ymm_registers_used 3
+   loop 0x46d6-0x4710: instructions 13, fma 4, fma_mem_operand 4, broadcast 2, vec_load 2, branch 1, ymm_registers_used 5
+   loop 0x4462-0x44ae: instructions 19, fma 2, fma_mem_operand 2, broadcast 1, vec_load 1, branch 4, ymm_registers_used 3
+   loop 0x4a6c-0x4abe: instructions 19, fma 6, broadcast 3, vec_load 5, branch 1, ymm_registers_used 9
+   loop 0x4ee2-0x4f47: instructions 23, fma 8, broadcast 4, vec_load 6, branch 1, ymm_registers_used 11
+   loop 0x38e0-0x3958: instructions 27, fma 10, broadcast 5, vec_load 7, branch 1, ymm_registers_used 13
+   loop 0x432e-0x43a6: instructions 27, fma 10, broadcast 5, vec_load 7, branch 1, ymm_registers_used 13
+   loop 0x46b8-0x4724: instructions 27, fma 4, fma_mem_operand 4, broadcast 2, vec_load 2, branch 5, ymm_registers_used 5
+== void tk_detail::row<6, 2, false>(RowCall const&)
+   total: instructions 1473, fma 378, fma_mem_operand 54, broadcast 189, vec_load 303, vec_store 42, vec_reg_move 33, call 1, branch 80, ymm_registers_used 16
+   loop 0x613c-0x6158: instructions 7, fma 2, fma_mem_operand 2, broadcast 1, vec_load 1, branch 1, ymm_registers_used 3
+   loop 0x6390-0x63cc: instructions 13, fma 4, fma_mem_operand 4, broadcast 2, vec_load 2, branch 1, ymm_registers_used 5
+   loop 0x612b-0x6172: instructions 19, fma 2, fma_mem_operand 2, broadcast 1, vec_load 1, branch 4, ymm_registers_used 3
+   loop 0x66f9-0x674d: instructions 19, fma 6, broadcast 3, vec_load 5, branch 1, ymm_registers_used 9
+   loop 0x6b78-0x6bdf: instructions 23, fma 8, broadcast 4, vec_load 6, branch 1, ymm_registers_used 11
+   loop 0x5fef-0x6069: instructions 27, fma 10, broadcast 5, vec_load 7, branch 1, ymm_registers_used 13
+   loop 0x6370-0x63e0: instructions 28, fma 4, fma_mem_operand 4, broadcast 2, vec_load 2, branch 5, ymm_registers_used 5
+   loop 0x54e0-0x556b: instructions 31, fma 12, broadcast 6, vec_load 8, branch 1, ymm_registers_used 15
+== void tk_detail::row<6, 1, false>(RowCall const&)
+   total: instructions 1425, fma 378, fma_mem_operand 54, broadcast 189, vec_load 303, vec_store 42, vec_reg_move 33, call 1, branch 80, ymm_registers_used 16
+   loop 0x7e44-0x7e60: instructions 7, fma 2, fma_mem_operand 2, broadcast 1, vec_load 1, branch 1, ymm_registers_used 3
+   loop 0x80b1-0x80ef: instructions 13, fma 4, fma_mem_operand 4, broadcast 2, vec_load 2, branch 1, ymm_registers_used 5
+   loop 0x7e33-0x7e7a: instructions 19, fma 2, fma_mem_operand 2, broadcast 1, vec_load 1, branch 4, ymm_registers_used 3
+   loop 0x8432-0x8489: instructions 19, fma 6, broadcast 3, vec_load 5, branch 1, ymm_registers_used 9
+   loop 0x88ce-0x8938: instructions 23, fma 8, broadcast 4, vec_load 6, branch 1, ymm_registers_used 11
+   loop 0x7cd6-0x7d53: instructions 27, fma 10, broadcast 5, vec_load 7, branch 1, ymm_registers_used 13
+   loop 0x808e-0x8103: instructions 28, fma 4, fma_mem_operand 4, broadcast 2, vec_load 2, branch 5, ymm_registers_used 5
+   loop 0x7198-0x7223: instructions 31, fma 12, broadcast 6, vec_load 8, branch 1, ymm_registers_used 15
+== void tk_detail::row<5, 1, false>(RowCall const&)
+   total: instructions 1388, fma 360, fma_mem_operand 54, broadcast 180, vec_load 292, vec_store 40, vec_reg_move 31, call 1, branch 80, ymm_registers_used 16
+   loop 0x9ad4-0x9af0: instructions 7, fma 2, fma_mem_operand 2, broadcast 1, vec_load 1, branch 1, ymm_registers_used 3
+   loop 0x9d50-0x9d89: instructions 13, fma 4, fma_mem_operand 4, broadcast 2, vec_load 2, branch 1, ymm_registers_used 5
+   loop 0x9ac3-0x9b0a: instructions 19, fma 2, fma_mem_operand 2, broadcast 1, vec_load 1, branch 4, ymm_registers_used 3
+   loop 0xa0e6-0xa138: instructions 19, fma 6, broadcast 3, vec_load 5, branch 1, ymm_registers_used 9
+   loop 0xa586-0xa5eb: instructions 23, fma 8, broadcast 4, vec_load 6, branch 1, ymm_registers_used 11
+   loop 0x8ed0-0x8f48: instructions 27, fma 10, broadcast 5, vec_load 7, branch 1, ymm_registers_used 13
+   loop 0x9966-0x99de: instructions 27, fma 10, broadcast 5, vec_load 7, branch 1, ymm_registers_used 13
+   loop 0x9d32-0x9d9d: instructions 27, fma 4, fma_mem_operand 4, broadcast 2, vec_load 2, branch 5, ymm_registers_used 5
+== void silu_group<true, 8>(float*, float const*, float const*)
+   total: instructions 185, fma 80, fma_mem_operand 31, vec_load 13, vec_store 20, vec_reg_move 15, vrcpps 8, vmulps 8, vpmaxsd 8, vpminsd 8, vpslld 8, arith_mem_operand 16, ymm_spill_store 12, ymm_stack_operand 15, ymm_registers_used 16
+== void tk_pool::row<true>(PoolState&, float const*, float*)
+   total: instructions 183, vec_load 25, vec_store 24, vec_reg_move 7, vmaxps 32, branch 8, ymm_registers_used 8
+   loop 0xb060-0xb0a4: instructions 17, vec_load 3, vec_store 4, vmaxps 3, branch 1, ymm_registers_used 4
+   loop 0xae30-0xaee4: instructions 41, vec_load 8, vec_store 8, vec_reg_move 2, vmaxps 12, branch 1, ymm_registers_used 8
+   loop 0xaf21-0xb035: instructions 67, vec_load 10, vec_store 12, vec_reg_move 2, vmaxps 16, branch 1, ymm_registers_used 8
+   loop 0xaf08-0xb0cb: instructions 112, vec_load 15, vec_store 16, vec_reg_move 4, vmaxps 19, branch 5, ymm_registers_used 8
+== void tk_pool::row<false>(PoolState&, float const*, float*) [clone .isra.0]
+   total: instructions 148, vec_load 19, vec_store 18, vec_reg_move 7, vmaxps 26, branch 9, ymm_registers_used 8
+   loop 0xb2d8-0xb308: instructions 13, vec_load 2, vec_store 3, vmaxps 2, branch 1, ymm_registers_used 4
+   loop 0xb248-0xb2bb: instructions 29, vec_load 3, vec_store 3, vec_reg_move 2, vmaxps 5, branch 2, ymm_registers_used 7
+   loop 0xb120-0xb1aa: instructions 33, vec_load 6, vec_store 6, vec_reg_move 2, vmaxps 10, branch 1, ymm_registers_used 8
+   loop 0xb245-0xb30a: instructions 50, vec_load 6, vec_store 6, vec_reg_move 2, vmaxps 7, branch 4, ymm_registers_used 7
+   loop 0xb1df-0xb2ad: instructions 51, vec_load 7, vec_store 9, vec_reg_move 2, vmaxps 13, branch 1, ymm_registers_used 7
+   loop 0xb1ca-0xb328: instructions 89, vec_load 11, vec_store 12, vec_reg_move 4, vmaxps 15, branch 6, ymm_registers_used 7
+== void silu_group<false, 8>(float*, float const*, float const*) [clone .isra.1]
+   total: instructions 184, fma 72, fma_mem_operand 23, vec_load 13, vec_store 20, vec_reg_move 15, vrcpps 8, vmulps 16, vpmaxsd 8, vpminsd 8, vpslld 8, arith_mem_operand 16, ymm_spill_store 12, ymm_stack_operand 15, ymm_registers_used 16
+== void silu_group<false, 4>(float*, float const*, float const*) [clone .isra.5]
+   total: instructions 93, fma 36, fma_mem_operand 8, vec_load 13, vec_store 4, vec_reg_move 9, vrcpps 4, vmulps 8, vpmaxsd 4, vpminsd 4, vpslld 4, arith_mem_operand 4, ymm_registers_used 13
+== void tk_detail::row<5, 2, true>(RowCall const&)
+   total: instructions 1434, fma 360, fma_mem_operand 54, broadcast 180, vec_load 292, vec_store 40, vec_reg_move 31, prefetcht0 2, call 1, branch 80, ymm_registers_used 16
+   loop 0xc6a7-0xc6c4: instructions 7, fma 2, fma_mem_operand 2, broadcast 1, vec_load 1, branch 1, ymm_registers_used 3
+   loop 0xc906-0xc940: instructions 13, fma 4, fma_mem_operand 4, broadcast 2, vec_load 2, branch 1, ymm_registers_used 5
+   loop 0xc692-0xc6de: instructions 19, fma 2, fma_mem_operand 2, broadcast 1, vec_load 1, branch 4, ymm_registers_used 3
+   loop 0xcc9c-0xccee: instructions 19, fma 6, broadcast 3, vec_load 5, branch 1, ymm_registers_used 9
+   loop 0xd112-0xd177: instructions 23, fma 8, broadcast 4, vec_load 6, branch 1, ymm_registers_used 11
+   loop 0xbb10-0xbb88: instructions 27, fma 10, broadcast 5, vec_load 7, branch 1, ymm_registers_used 13
+   loop 0xc55e-0xc5d6: instructions 27, fma 10, broadcast 5, vec_load 7, branch 1, ymm_registers_used 13
+   loop 0xc8e8-0xc954: instructions 27, fma 4, fma_mem_operand 4, broadcast 2, vec_load 2, branch 5, ymm_registers_used 5
+== void tk_detail::row<5, 1, true>(RowCall const&)
+   total: instructions 1392, fma 360, fma_mem_operand 54, broadcast 180, vec_load 292, vec_store 40, vec_reg_move 31, prefetcht0 2, call 1, branch 80, ymm_registers_used 16
+   loop 0xe314-0xe330: instructions 7, fma 2, fma_mem_operand 2, broadcast 1, vec_load 1, branch 1, ymm_registers_used 3
+   loop 0xe590-0xe5c9: instructions 13, fma 4, fma_mem_operand 4, broadcast 2, vec_load 2, branch 1, ymm_registers_used 5
+   loop 0xe303-0xe34a: instructions 19, fma 2, fma_mem_operand 2, broadcast 1, vec_load 1, branch 4, ymm_registers_used 3
+   loop 0xe926-0xe978: instructions 19, fma 6, broadcast 3, vec_load 5, branch 1, ymm_registers_used 9
+   loop 0xedc6-0xee2b: instructions 23, fma 8, broadcast 4, vec_load 6, branch 1, ymm_registers_used 11
+   loop 0xd710-0xd788: instructions 27, fma 10, broadcast 5, vec_load 7, branch 1, ymm_registers_used 13
+   loop 0xe1a6-0xe21e: instructions 27, fma 10, broadcast 5, vec_load 7, branch 1, ymm_registers_used 13
+   loop 0xe572-0xe5dd: instructions 27, fma 4, fma_mem_operand 4, broadcast 2, vec_load 2, branch 5, ymm_registers_used 5
+== void tk_detail::row<6, 0, true>(RowCall const&)
+   total: instructions 1410, fma 378, fma_mem_operand 54, broadcast 189, vec_load 273, vec_store 42, vec_reg_move 83, prefetcht0 2, call 1, branch 85, ymm_registers_used 16
+   loop 0xffb6-0xffd2: instructions 7, fma 2, fma_mem_operand 2, broadcast 1, vec_load 1, branch 1, ymm_registers_used 3
+   loop 0x101ee-0x1022a: instructions 13, fma 4, fma_mem_operand 4, broadcast 2, vec_load 2, branch 1, ymm_registers_used 5
+   loop 0xffa5-0xffec: instructions 19, fma 2, fma_mem_operand 2, broadcast 1, vec_load 1, branch 4, ymm_registers_used 3
+   loop 0x10529-0x1057d: instructions 19, fma 6, broadcast 3, vec_load 5, branch 1, ymm_registers_used 9
+   loop 0x10974-0x109db: instructions 23, fma 8, broadcast 4, vec_load 6, branch 1, ymm_registers_used 11
+   loop 0xfe76-0xfef0: instructions 27, fma 10, broadcast 5, vec_load 7, branch 1, ymm_registers_used 13
+   loop 0x101ce-0x1023e: instructions 28, fma 4, fma_mem_operand 4, broadcast 2, vec_load 2, branch 5, ymm_registers_used 5
+   loop 0xf390-0xf41b: instructions 31, fma 12, broadcast 6, vec_load 8, branch 1, ymm_registers_used 15
+== void tk_detail::row<5, 0, true>(RowCall const&)
+   total: instructions 1378, fma 360, fma_mem_operand 54, broadcast 180, vec_load 264, vec_store 40, vec_reg_move 79, prefetcht0 2, call 1, branch 85, ymm_registers_used 15
+   loop 0x11acd-0x11aea: instructions 7, fma 2, fma_mem_operand 2, broadcast 1, vec_load 1, branch 1, ymm_registers_used 3
+   loop 0x11d0b-0x11d45: instructions 13, fma 4, fma_mem_operand 4, broadcast 2, vec_load 2, branch 1, ymm_registers_used 5
+   loop 0x11abc-0x11b04: instructions 19, fma 2, fma_mem_operand 2, broadcast 1, vec_load 1, branch 4, ymm_registers_used 3
+   loop 0x1206b-0x120bd: instructions 19, fma 6, broadcast 3, vec_load 5, branch 1, ymm_registers_used 9
+   loop 0x124b1-0x12516: instructions 23, fma 8, broadcast 4, vec_load 6, branch 1, ymm_registers_used 11
+   loop 0x10f70-0x10fe8: instructions 27, fma 10, broadcast 5, vec_load 7, branch 1, ymm_registers_used 13
+   loop 0x11995-0x11a0d: instructions 27, fma 10, broadcast 5, vec_load 7, branch 1, ymm_registers_used 13
+   loop 0x11ced-0x11d59: instructions 27, fma 4, fma_mem_operand 4, broadcast 2, vec_load 2, branch 5, ymm_registers_used 5
+== void tk_detail::row<6, 1, true>(RowCall const&)
+   total: instructions 1428, fma 378, fma_mem_operand 54, broadcast 189, vec_load 303, vec_store 42, vec_reg_move 33, prefetcht0 2, call 1, branch 80, ymm_registers_used 16
+   loop 0x137d4-0x137f0: instructions 7, fma 2, fma_mem_operand 2, broadcast 1, vec_load 1, branch 1, ymm_registers_used 3
+   loop 0x13a41-0x13a7f: instructions 13, fma 4, fma_mem_operand 4, broadcast 2, vec_load 2, branch 1, ymm_registers_used 5
+   loop 0x137c3-0x1380a: instructions 19, fma 2, fma_mem_operand 2, broadcast 1, vec_load 1, branch 4, ymm_registers_used 3
+   loop 0x13dc2-0x13e19: instructions 19, fma 6, broadcast 3, vec_load 5, branch 1, ymm_registers_used 9
+   loop 0x1425e-0x142c8: instructions 23, fma 8, broadcast 4, vec_load 6, branch 1, ymm_registers_used 11
+   loop 0x13666-0x136e3: instructions 27, fma 10, broadcast 5, vec_load 7, branch 1, ymm_registers_used 13
+   loop 0x13a1e-0x13a93: instructions 28, fma 4, fma_mem_operand 4, broadcast 2, vec_load 2, branch 5, ymm_registers_used 5
+   loop 0x12b28-0x12bb3: instructions 31, fma 12, broadcast 6, vec_load 8, branch 1, ymm_registers_used 15
+== void tk_detail::row<6, 2, true>(RowCall const&)
+   total: instructions 1475, fma 378, fma_mem_operand 54, broadcast 189, vec_load 303, vec_store 42, vec_reg_move 33, prefetcht0 2, call 1, branch 80, ymm_registers_used 16
+   loop 0x154d4-0x154f0: instructions 7, fma 2, fma_mem_operand 2, broadcast 1, vec_load 1, branch 1, ymm_registers_used 3
+   loop 0x15728-0x15764: instructions 13, fma 4, fma_mem_operand 4, broadcast 2, vec_load 2, branch 1, ymm_registers_used 5
+   loop 0x154c3-0x1550a: instructions 19, fma 2, fma_mem_operand 2, broadcast 1, vec_load 1, branch 4, ymm_registers_used 3
+   loop 0x15a91-0x15ae5: instructions 19, fma 6, broadcast 3, vec_load 5, branch 1, ymm_registers_used 9
+   loop 0x15f10-0x15f77: instructions 23, fma 8, broadcast 4, vec_load 6, branch 1, ymm_registers_used 11
+   loop 0x15387-0x15401: instructions 27, fma 10, broadcast 5, vec_load 7, branch 1, ymm_registers_used 13
+   loop 0x15708-0x15778: instructions 28, fma 4, fma_mem_operand 4, broadcast 2, vec_load 2, branch 5, ymm_registers_used 5
+   loop 0x14878-0x14903: instructions 31, fma 12, broadcast 6, vec_load 8, branch 1, ymm_registers_used 15
+== probe_silu_g8
+   total: instructions 252, fma 72, fma_mem_operand 16, vec_load 13, vec_store 8, vec_reg_move 22, vrcpps 8, vmulps 16, vpmaxsd 8, vpminsd 8, vpslld 8, arith_mem_operand 8, call 1, branch 11, ymm_registers_used 16
+   loop 0x163bd-0x167ca: instructions 228, fma 72, fma_mem_operand 16, vec_load 13, vec_store 8, vec_reg_move 22, vrcpps 8, vmulps 16, vpmaxsd 8, vpminsd 8, vpslld 8, arith_mem_operand 8, branch 9, ymm_registers_used 16
+== probe_silu_g4
+   total: instructions 148, fma 36, fma_mem_operand 8, vec_load 13, vec_store 4, vec_reg_move 10, vrcpps 4, vmulps 8, vpmaxsd 4, vpminsd 4, vpslld 4, arith_mem_operand 4, call 1, branch 7, ymm_registers_used 16
+   loop 0x16828-0x16a62: instructions 124, fma 36, fma_mem_operand 8, vec_load 13, vec_store 4, vec_reg_move 10, vrcpps 4, vmulps 8, vpmaxsd 4, vpminsd 4, vpslld 4, arith_mem_operand 4, branch 5, ymm_registers_used 16
+== probe_silu_g1
+   total: instructions 48, fma 9, fma_mem_operand 2, vec_load 13, vec_store 1, vec_reg_move 3, vrcpps 1, vmulps 2, vpmaxsd 1, vpminsd 1, vpslld 1, arith_mem_operand 1, branch 2, ymm_registers_used 16
+   loop 0x16af0-0x16b5d: instructions 25, fma 9, fma_mem_operand 2, vec_store 1, vec_reg_move 3, vrcpps 1, vmulps 2, vpmaxsd 1, vpminsd 1, vpslld 1, arith_mem_operand 1, branch 1, ymm_registers_used 16
+== probe_silu_shortcut_g8
+   total: instructions 267, fma 80, fma_mem_operand 24, vec_load 13, vec_store 8, vec_reg_move 22, vrcpps 8, vmulps 8, vpmaxsd 8, vpminsd 8, vpslld 8, arith_mem_operand 8, call 1, branch 11, ymm_registers_used 16
+   loop 0x16bdf-0x17012: instructions 236, fma 80, fma_mem_operand 24, vec_load 13, vec_store 8, vec_reg_move 22, vrcpps 8, vmulps 8, vpmaxsd 8, vpminsd 8, vpslld 8, arith_mem_operand 8, branch 9, ymm_registers_used 16
+== probe_conv_layer
+   total: instructions 2332, fma 608, fma_mem_operand 268, vec_load 188, vec_store 138, vec_reg_move 138, vrcpps 64, vmulps 96, vpmaxsd 64, vpminsd 64, vpslld 64, arith_mem_operand 113, ymm_spill_store 74, ymm_reload 46, ymm_stack_operand 77, call 19, branch 113, ymm_registers_used 16
+   loop 0x183b0-0x188e6: instructions 183, fma 72, fma_mem_operand 58, vec_load 30, vec_store 16, vec_reg_move 5, vrcpps 8, vmulps 16, vpmaxsd 8, vpminsd 8, vpslld 8, arith_mem_operand 25, ymm_spill_store 8, ymm_reload 5, ymm_stack_operand 19, branch 1, ymm_registers_used 16
+   loop 0x18f48-0x193f6: instructions 187, fma 80, fma_mem_operand 37, vec_load 17, vec_store 18, vec_reg_move 19, vrcpps 8, vmulps 8, vpmaxsd 8, vpminsd 8, vpslld 8, arith_mem_operand 15, ymm_spill_store 10, ymm_reload 17, ymm_stack_operand 20, branch 1, ymm_registers_used 16
+   loop 0x17660-0x17b1a: instructions 188, fma 80, fma_mem_operand 35, vec_load 19, vec_store 22, vec_reg_move 14, vrcpps 8, vmulps 8, vpmaxsd 8, vpminsd 8, vpslld 8, arith_mem_operand 16, ymm_spill_store 14, ymm_reload 19, ymm_stack_operand 19, branch 1, ymm_registers_used 16
+   loop 0x198b0-0x19e22: instructions 191, fma 72, fma_mem_operand 58, vec_load 36, vec_store 16, vec_reg_move 7, vrcpps 8, vmulps 16, vpmaxsd 8, vpminsd 8, vpslld 8, arith_mem_operand 25, ymm_spill_store 8, ymm_reload 5, ymm_stack_operand 19, branch 1, ymm_registers_used 16
+   loop 0x1982d-0x19e33: instructions 217, fma 72, fma_mem_operand 58, vec_load 40, vec_store 20, vec_reg_move 7, vrcpps 8, vmulps 16, vpmaxsd 8, vpminsd 8, vpslld 8, arith_mem_operand 25, ymm_spill_store 12, ymm_reload 5, ymm_stack_operand 19, branch 5, ymm_registers_used 16
+   loop 0x188f4-0x18d12: instructions 232, fma 72, fma_mem_operand 16, vec_load 13, vec_store 8, vec_reg_move 24, vrcpps 8, vmulps 16, vpmaxsd 8, vpminsd 8, vpslld 8, arith_mem_operand 8, branch 10, ymm_registers_used 16
+   loop 0x19e30-0x1a252: instructions 233, fma 72, fma_mem_operand 16, vec_load 13, vec_store 8, vec_reg_move 22, vrcpps 8, vmulps 16, vpmaxsd 8, vpminsd 8, vpslld 8, arith_mem_operand 8, branch 11, ymm_registers_used 16
+   loop 0x1982d-0x19f11: instructions 257, fma 81, fma_mem_operand 60, vec_load 53, vec_store 21, vec_reg_move 10, vrcpps 9, vmulps 18, vpmaxsd 9, vpminsd 9, vpslld 9, arith_mem_operand 26, ymm_spill_store 12, ymm_reload 5, ymm_stack_operand 19, branch 6, ymm_registers_used 16
+== probe_upconv_layer
+   total: instructions 1258, fma 304, fma_mem_operand 304, vec_load 128, vec_store 48, vrcpps 32, vmulps 48, vpmaxsd 32, vpminsd 32, vpslld 32, arith_mem_operand 128, ymm_spill_store 16, ymm_reload 16, call 20, branch 79, ymm_registers_used 16
+   loop 0x1b5d8-0x1bb65: instructions 186, fma 72, fma_mem_operand 72, vec_load 38, vec_store 16, vrcpps 8, vmulps 16, vpmaxsd 8, vpminsd 8, vpslld 8, arith_mem_operand 32, ymm_spill_store 8, ymm_reload 8, branch 1, ymm_registers_used 16
+   loop 0x1a960-0x1af24: instructions 189, fma 80, fma_mem_operand 80, vec_load 40, vec_store 16, vrcpps 8, vmulps 8, vpmaxsd 8, vpminsd 8, vpslld 8, arith_mem_operand 32, ymm_spill_store 8, ymm_reload 8, branch 1, ymm_registers_used 16
+   loop 0x1bb73-0x1c0d2: instructions 223, fma 72, fma_mem_operand 72, vec_load 25, vec_store 8, vrcpps 8, vmulps 16, vpmaxsd 8, vpminsd 8, vpslld 8, arith_mem_operand 32, branch 11, ymm_registers_used 4
+   loop 0x1b4a2-0x1bb75: instructions 258, fma 72, fma_mem_operand 72, vec_load 38, vec_store 16, vrcpps 8, vmulps 16, vpmaxsd 8, vpminsd 8, vpslld 8, arith_mem_operand 32, ymm_spill_store 8, ymm_reload 8, call 10, branch 20, ymm_registers_used 16
+   loop 0x1b4a2-0x1bc25: instructions 286, fma 81, fma_mem_operand 81, vec_load 42, vec_store 17, vrcpps 9, vmulps 18, vpmaxsd 9, vpminsd 9, vpslld 9, arith_mem_operand 36, ymm_spill_store 8, ymm_reload 8, call 10, branch 21, ymm_registers_used 16
+   loop 0x1b4a2-0x1bccd: instructions 313, fma 90, fma_mem_operand 90, vec_load 45, vec_store 18, vrcpps 10, vmulps 20, vpmaxsd 10, vpminsd 10, vpslld 10, arith_mem_operand 40, ymm_spill_store 8, ymm_reload 8, call 10, branch 22, ymm_registers_used 16
+   loop 0x1b4a2-0x1bd75: instructions 340, fma 99, fma_mem_operand 99, vec_load 48, vec_store 19, vrcpps 11, vmulps 22, vpmaxsd 11, vpminsd 11, vpslld 11, arith_mem_operand 44, ymm_spill_store 8, ymm_reload 8, call 10, branch 23, ymm_registers_used 16
+   loop 0x1b4a2-0x1be1d: instructions 367, fma 108, fma_mem_operand 108, vec_load 51, vec_store 20, vrcpps 12, vmulps 24, vpmaxsd 12, vpminsd 12, vpslld 12, arith_mem_operand 48, ymm_spill_store 8, ymm_reload 8, call 10, branch 24, ymm_registers_used 16
+
+Counts only; manual review required (nested loops overlap; counts are not cycles).

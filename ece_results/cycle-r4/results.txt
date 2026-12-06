@@ -1,0 +1,16 @@
+PASS  asm: 1x1 candidate.cpp
+PASS  asm: 1x1 pointwise_omp.cpp
+PASS  asm: team kernels
+PASS  build: 1x1 guard
+PASS  build: 1x1 check_all
+PASS  build: 1x1 check_all ASan+UBSan
+PASS  build: team tests
+PASS  build: team bench
+PASS  build: slides bench
+PASS  build: team tests ASan+UBSan
+PASS  test: 1x1 sequential guard
+PASS  test: 1x1 OpenMP bitwise
+PASS  test: 1x1 OpenMP ASan+UBSan
+PASS  test: team kernels --full
+PASS  test: team kernels ASan+UBSan
+PASS  bench: slides 5 and 7

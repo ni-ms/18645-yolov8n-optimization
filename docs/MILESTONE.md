@@ -17,6 +17,6 @@ The retained primary kernel is **block-major input, variant 1 (`nt_block_major`)
 | Calculations (25 pages) | [calculations.tex](../report/calculations.tex) | [calculations.pdf](../resources/supporting/calculations.pdf) |
 | Milestone presentation | [create_deck_content.py](../report/create_deck_content.py), [build_slides.mjs](../report/build_slides.mjs) | [presentation.pptx](../resources/submission/presentation.pptx) |
 
-The LaTeX sources include figures, tables and exact code listings from `report/generated/{current91,latest,succinct}/`; those are tracked. [findings.md](../report/findings.md) holds every scientific finding with its evidence. Presentation reconciliation, rehearsal and hand-in were still open at the last milestone update; [status.md](../status.md) is the full timeline.
+The LaTeX sources include figures, tables and exact code listings from `report/generated/{current91,latest,succinct}/`; those are tracked. [findings.md](findings.md) holds every scientific finding with its evidence. Presentation reconciliation, rehearsal and hand-in were still open at the last milestone update; [status.md](../status.md) is the full timeline.
 
 Earlier experiments, raw results and rejected candidates are kept in the local `archives/` folder and are not in Git (see [WORKSPACE.md](WORKSPACE.md)).

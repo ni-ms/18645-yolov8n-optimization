@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+"""Generate the 1x1 row kernel in x86-64 assembly (AT&T syntax, SysV ABI),
+in several schedule variants for the per-layer search.
+
+Run on ece006 only (AGENTS.md rule 10: assembly is generated and inspected
+on ECE):   python3 gen_rowk.py > rowk_gen.S
+
+Reconstruction of the team report's generated row kernel (Sec. III-A,
+Listing 1) for one tap: a tile of NW pixels (5 or 6) x 16 output channels,
+sums in ymm0..ymm(2NW-1), the 16 weights of one input channel in two
+registers (one 64-byte line), broadcast inputs in rotating registers, the
+loops over the tiles of a row and over the 8-channel blocks inside.
+
+Variant switches (r6):
+  unroll  1 or 2 blocks per loop iteration (fewer loop instructions)
+  wpipe   5-wide only: alternate two weight-register pairs (ymm12/13,
+          ymm10/11), so the next channel's weights can load while this
+          channel's FMAs still read the current pair
+  brot    broadcast registers in rotation: 2 (ymm14/15) or 4 (5-wide only,
+          ymm10/11/14/15; not with wpipe)
+Every variant executes, per output, the same FMAs in the same order
+(vfmadd231ps acc = w*x + acc; bias or stored sum, then block by block,
+channel by channel), so all variants give the same bits as rowk.h; the
+tests check this.
+
+C interface (gen_rowk.h): tables tk_gen_rowk1_<NW>_<bias|acc>[v],
+tk_gen_nvar_<NW>, tk_gen_desc_<NW>[v]. Full tiles only; complete blocks.
+"""
+
+ARGS = dict(input=0, w=8, out0=16, out1=24, init0=32, init1=40, nb=48, in_bs=56, ntiles=64)
+
+
+def variants(nw):
+    out = []
+    for unroll in (1, 2):
+        out.append(dict(unroll=unroll, wpipe=False, brot=2))
+        if nw == 5:
+            out.append(dict(unroll=unroll, wpipe=False, brot=4))
+            out.append(dict(unroll=unroll, wpipe=True, brot=2))
+    return out
+
+
+def desc(v):
+    return f"unroll{v['unroll']}_{'wpipe' if v['wpipe'] else 'w1'}_b{v['brot']}"
+
+
+def block(e, nw, v, wbase):
+    """One 8-channel block: weights at wbase(%r10), input at (%rax)."""
+    bregs = [14, 15] if v["brot"] == 2 else [14, 15, 10, 11]
+    k = 0  # rotating broadcast index across the whole block
+    for cc in range(8):
+        wa, wb = (12, 13) if (not v["wpipe"] or cc % 2 == 0) else (10, 11)
+        e(f"    vmovaps {wbase + 64 * cc}(%r10), %ymm{wa}")
+        e(f"    vmovaps {wbase + 64 * cc + 32}(%r10), %ymm{wb}")
+        for i in range(nw):
+            b = bregs[k % len(bregs)]
+            k += 1
+            e(f"    vbroadcastss {32 * i + 4 * cc}(%rax), %ymm{b}")
+            e(f"    vfmadd231ps %ymm{b}, %ymm{wa}, %ymm{2 * i}")
+            e(f"    vfmadd231ps %ymm{b}, %ymm{wb}, %ymm{2 * i + 1}")
+
+
+def kernel(nw, init, vi, v):
+    name = f"tk_gen_rowk1_{nw}_{init}_v{vi}"
+    o = []
+    e = o.append
+    e(f"    .globl {name}")
+    e(f"    .type {name}, @function")
+    e("    .p2align 5")
+    e(f"{name}:")
+    # %rdi args. r8 tile input, rdx/rcx outputs, r9 tiles left, rsi block
+    # stride (bytes), rax block input, r10 weights, r11 blocks left.
+    e(f"    movq {ARGS['input']}(%rdi), %r8")
+    e(f"    movq {ARGS['out0']}(%rdi), %rdx")
+    e(f"    movq {ARGS['out1']}(%rdi), %rcx")
+    e(f"    movq {ARGS['ntiles']}(%rdi), %r9")
+    e(f"    movq {ARGS['in_bs']}(%rdi), %rsi")
+    lt, lb, ll, ld = (f".L{name}_{s}" for s in ("tile", "blk", "last", "done"))
+    e(f"{lt}:")
+    if init == "bias":
+        e(f"    movq {ARGS['init0']}(%rdi), %rax")
+        e(f"    movq {ARGS['init1']}(%rdi), %r10")
+        for i in range(nw):
+            e(f"    vmovaps (%rax), %ymm{2 * i}")
+            e(f"    vmovaps (%r10), %ymm{2 * i + 1}")
+    else:
+        for i in range(nw):
+            e(f"    vmovaps {32 * i}(%rdx), %ymm{2 * i}")
+            e(f"    vmovaps {32 * i}(%rcx), %ymm{2 * i + 1}")
+    e("    movq %r8, %rax")
+    e(f"    movq {ARGS['w']}(%rdi), %r10")
+    e(f"    movq {ARGS['nb']}(%rdi), %r11")
+    if v["unroll"] == 1:
+        e("    .p2align 4")
+        e(f"{lb}:")
+        block(e, nw, v, 0)
+        e("    addq $512, %r10")
+        e("    addq %rsi, %rax")
+        e("    decq %r11")
+        e(f"    jnz {lb}")
+    else:
+        e("    cmpq $2, %r11")
+        e(f"    jb {ll}")
+        e("    .p2align 4")
+        e(f"{lb}:")
+        block(e, nw, v, 0)
+        e("    addq %rsi, %rax")
+        block(e, nw, v, 512)
+        e("    addq $1024, %r10")
+        e("    addq %rsi, %rax")
+        e("    subq $2, %r11")
+        e("    cmpq $2, %r11")
+        e(f"    jae {lb}")
+        e(f"{ll}:")
+        e("    testq %r11, %r11")
+        e(f"    jz {ld}")
+        block(e, nw, v, 0)
+        e(f"{ld}:")
+    for i in range(nw):
+        e(f"    vmovaps %ymm{2 * i}, {32 * i}(%rdx)")
+        e(f"    vmovaps %ymm{2 * i + 1}, {32 * i}(%rcx)")
+    e(f"    addq ${32 * nw}, %r8")
+    e(f"    addq ${32 * nw}, %rdx")
+    e(f"    addq ${32 * nw}, %rcx")
+    e("    decq %r9")
+    e(f"    jnz {lt}")
+    e("    vzeroupper")
+    e("    ret")
+    e(f"    .size {name}, .-{name}")
+    return "\n".join(o)
+
+
+def main():
+    print("# Generated by gen_rowk.py (team-kernel reconstruction). Do not edit.")
+    print("    .text")
+    for nw in (5, 6):
+        for init in ("bias", "acc"):
+            for vi, v in enumerate(variants(nw)):
+                print(kernel(nw, init, vi, v))
+                print()
+    print("    .section .data.rel.ro,\"aw\"")  # pointer tables: relocatable (PIE)
+    print("    .p2align 3")
+    for nw in (5, 6):
+        vs = variants(nw)
+        for init in ("bias", "acc"):
+            print(f"    .globl tk_gen_rowk1_{nw}_{init}")
+            print(f"tk_gen_rowk1_{nw}_{init}:")
+            for vi in range(len(vs)):
+                print(f"    .quad tk_gen_rowk1_{nw}_{init}_v{vi}")
+        print(f"    .globl tk_gen_nvar_{nw}")
+        print(f"tk_gen_nvar_{nw}:")
+        print(f"    .quad {len(vs)}")
+        print(f"    .globl tk_gen_desc_{nw}")
+        print(f"tk_gen_desc_{nw}:")
+        for vi in range(len(vs)):
+            print(f"    .quad .Ltk_desc_{nw}_{vi}")
+        for vi, v in enumerate(vs):
+            print(f".Ltk_desc_{nw}_{vi}:")
+            print(f'    .asciz "{desc(v)}"')
+        print("    .p2align 3")
+    print('    .section .note.GNU-stack,"",@progbits')
+
+
+if __name__ == "__main__":
+    main()

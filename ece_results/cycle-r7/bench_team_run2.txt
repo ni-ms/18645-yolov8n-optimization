@@ -1,0 +1,73 @@
+team kernels alone, data in L1 (AVX2/FMA, core cycles from perf)
+FMA chains on this core now (latency 5, 2 per cycle expected -> 10+ chains reach 32)
+   1 chains: 4.956 cycles per FMA  ->  3.23 flops/cycle (peak 32)
+   2 chains: 2.607 cycles per FMA  ->  6.14 flops/cycle (peak 32)
+   4 chains: 1.577 cycles per FMA  -> 10.14 flops/cycle (peak 32)
+   6 chains: 1.111 cycles per FMA  -> 14.41 flops/cycle (peak 32)
+   8 chains: 0.749 cycles per FMA  -> 21.35 flops/cycle (peak 32)
+  10 chains: 0.780 cycles per FMA  -> 20.51 flops/cycle (peak 32)
+  12 chains: 0.607 cycles per FMA  -> 26.35 flops/cycle (peak 32)
+convolution row kernel (Table II: peak 32 flops/cycle)
+  3x3 C=8    W=20  5-wide    intrinsics               1791.7 cyc/row  25.72 flops/cycle
+  3x3 C=16   W=20  5-wide    intrinsics               3557.0 cyc/row  25.91 flops/cycle
+  3x3 C=32   W=20  5-wide    intrinsics               7061.5 cyc/row  26.10 flops/cycle
+  3x3 C=8    W=20  6-wide    intrinsics               1874.4 cyc/row  24.58 flops/cycle
+  3x3 C=16   W=20  6-wide    intrinsics               3670.2 cyc/row  25.11 flops/cycle
+  3x3 C=32   W=20  6-wide    intrinsics               7341.8 cyc/row  25.11 flops/cycle
+  3x3 C=8    W=20  5-wide pf intrinsics               1803.2 cyc/row  25.55 flops/cycle
+  3x3 C=16   W=20  5-wide pf intrinsics               3561.1 cyc/row  25.88 flops/cycle
+  3x3 C=32   W=20  5-wide pf intrinsics               7129.0 cyc/row  25.85 flops/cycle
+  1x1 C=32   W=20  5-wide    intrinsics                747.6 cyc/row  27.40 flops/cycle
+  1x1 C=64   W=20  5-wide    intrinsics               1451.4 cyc/row  28.22 flops/cycle
+  1x1 C=128  W=20  5-wide    intrinsics               2829.0 cyc/row  28.96 flops/cycle
+  1x1 C=32   W=20  6-wide    intrinsics                797.1 cyc/row  25.69 flops/cycle
+  1x1 C=64   W=20  6-wide    intrinsics               1532.1 cyc/row  26.73 flops/cycle
+  1x1 C=128  W=20  6-wide    intrinsics               3013.5 cyc/row  27.18 flops/cycle
+generated 1x1 row kernel, every schedule variant (Table II, team: 28.8 / 30.2 / 30.9 at C = 32/64/128, 5 wide; C = 256/512: input+weights exceed L1)
+  1x1 C=32   W=20  5-wide    unroll1_w1_b2             735.5 cyc/row  27.84 flops/cycle
+  1x1 C=64   W=20  5-wide    unroll1_w1_b2            1390.3 cyc/row  29.46 flops/cycle
+  1x1 C=128  W=20  5-wide    unroll1_w1_b2            2696.7 cyc/row  30.38 flops/cycle
+  1x1 C=256  W=20  5-wide    unroll1_w1_b2            5545.0 cyc/row  29.55 flops/cycle
+  1x1 C=512  W=20  5-wide    unroll1_w1_b2           13432.7 cyc/row  24.39 flops/cycle
+  1x1 C=32   W=20  5-wide    unroll1_w1_b4             748.0 cyc/row  27.38 flops/cycle
+  1x1 C=64   W=20  5-wide    unroll1_w1_b4            1365.9 cyc/row  29.99 flops/cycle
+  1x1 C=128  W=20  5-wide    unroll1_w1_b4            2668.2 cyc/row  30.70 flops/cycle
+  1x1 C=256  W=20  5-wide    unroll1_w1_b4            5528.7 cyc/row  29.63 flops/cycle
+  1x1 C=512  W=20  5-wide    unroll1_w1_b4           12869.1 cyc/row  25.46 flops/cycle
+  1x1 C=32   W=20  5-wide    unroll1_wpipe_b2          748.0 cyc/row  27.38 flops/cycle
+  1x1 C=64   W=20  5-wide    unroll1_wpipe_b2         1364.6 cyc/row  30.02 flops/cycle
+  1x1 C=128  W=20  5-wide    unroll1_wpipe_b2         2681.5 cyc/row  30.55 flops/cycle
+  1x1 C=256  W=20  5-wide    unroll1_wpipe_b2         5545.2 cyc/row  29.55 flops/cycle
+  1x1 C=512  W=20  5-wide    unroll1_wpipe_b2        12868.0 cyc/row  25.46 flops/cycle
+  1x1 C=32   W=20  5-wide    unroll2_w1_b2             744.8 cyc/row  27.50 flops/cycle
+  1x1 C=64   W=20  5-wide    unroll2_w1_b2            1367.2 cyc/row  29.96 flops/cycle
+  1x1 C=128  W=20  5-wide    unroll2_w1_b2            2665.2 cyc/row  30.74 flops/cycle
+  1x1 C=256  W=20  5-wide    unroll2_w1_b2            5514.2 cyc/row  29.71 flops/cycle
+  1x1 C=512  W=20  5-wide    unroll2_w1_b2           13185.7 cyc/row  24.85 flops/cycle
+  1x1 C=32   W=20  5-wide    unroll2_w1_b4             744.8 cyc/row  27.50 flops/cycle
+  1x1 C=64   W=20  5-wide    unroll2_w1_b4            1365.0 cyc/row  30.01 flops/cycle
+  1x1 C=128  W=20  5-wide    unroll2_w1_b4            2664.1 cyc/row  30.75 flops/cycle
+  1x1 C=256  W=20  5-wide    unroll2_w1_b4            5515.4 cyc/row  29.71 flops/cycle
+  1x1 C=512  W=20  5-wide    unroll2_w1_b4           13174.0 cyc/row  24.87 flops/cycle
+  1x1 C=32   W=20  5-wide    unroll2_wpipe_b2          744.7 cyc/row  27.50 flops/cycle
+  1x1 C=64   W=20  5-wide    unroll2_wpipe_b2         1371.4 cyc/row  29.87 flops/cycle
+  1x1 C=128  W=20  5-wide    unroll2_wpipe_b2         2666.6 cyc/row  30.72 flops/cycle
+  1x1 C=256  W=20  5-wide    unroll2_wpipe_b2         5510.2 cyc/row  29.73 flops/cycle
+  1x1 C=512  W=20  5-wide    unroll2_wpipe_b2        13005.2 cyc/row  25.20 flops/cycle
+  1x1 C=32   W=20  6-wide    unroll1_w1_b2             851.2 cyc/row  24.06 flops/cycle
+  1x1 C=64   W=20  6-wide    unroll1_w1_b2            1561.9 cyc/row  26.22 flops/cycle
+  1x1 C=128  W=20  6-wide    unroll1_w1_b2            3044.3 cyc/row  26.91 flops/cycle
+  1x1 C=256  W=20  6-wide    unroll1_w1_b2            6146.1 cyc/row  26.66 flops/cycle
+  1x1 C=512  W=20  6-wide    unroll1_w1_b2           13923.3 cyc/row  23.53 flops/cycle
+  1x1 C=32   W=20  6-wide    unroll2_w1_b2             853.2 cyc/row  24.00 flops/cycle
+  1x1 C=64   W=20  6-wide    unroll2_w1_b2            1563.8 cyc/row  26.19 flops/cycle
+  1x1 C=128  W=20  6-wide    unroll2_w1_b2            3042.2 cyc/row  26.93 flops/cycle
+  1x1 C=256  W=20  6-wide    unroll2_w1_b2            6217.4 cyc/row  26.35 flops/cycle
+  1x1 C=512  W=20  6-wide    unroll2_w1_b2           14042.3 cyc/row  23.34 flops/cycle
+SiLU kernel (Table III)
+  silu 160 vectors, 1 in step: 16.30 cycles per output vector (team: 11.66 in step, 10.24 final)
+  silu 160 vectors, 4 in step: 13.26 cycles per output vector (team: 11.66 in step, 10.24 final)
+  silu 160 vectors, 8 in step: 11.53 cycles per output vector (team: 11.66 in step, 10.24 final)
+max-pool row kernel (Fig. 1)
+  pool row W=20: 1.01 vmaxps per cycle (6 per output vector; port-1 peak 1.00)
+  pool row W=80: 0.99 vmaxps per cycle (6 per output vector; port-1 peak 1.00)

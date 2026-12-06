@@ -1,0 +1,125 @@
+slide,layer,C,K,H,mflop,version,cycles,flops_per_cycle,detail
+5,b2.C2f.cv1,32,32,160,52.429,row_best,2065079,25.388,nw=6 chunk_blocks=0 rows_outer=1
+5,b2.C2f.cv1,32,32,160,52.429,row_default,2189582,23.945,nw=5 all-channels groups-outer
+5,b2.C2f.cv1,32,32,160,52.429,tile,2851134,18.389,p5_run variant 1 on NCHW incl. its packing
+5,b2.C2f.cv1,32,32,160,52.429,tile_plus_layout,4909725,10.679,layout->NCHW + p5_run + NCHW->layout
+5,b2.C2f.cv1,32,32,160,52.429,layout_only,2051752,,both conversions; max_rel_diff_tile_vs_row=0
+5,b2.C2f.cv2,48,32,160,78.643,row_best,2877819,27.327,nw=6 chunk_blocks=0 rows_outer=0
+5,b2.C2f.cv2,48,32,160,78.643,row_default,2990848,26.295,nw=5 all-channels groups-outer
+5,b2.C2f.cv2,48,32,160,78.643,tile,4037767,19.477,p5_run variant 1 on NCHW incl. its packing
+5,b2.C2f.cv2,48,32,160,78.643,tile_plus_layout,6754797,11.643,layout->NCHW + p5_run + NCHW->layout
+5,b2.C2f.cv2,48,32,160,78.643,layout_only,2714423,,both conversions; max_rel_diff_tile_vs_row=0
+5,b4.C2f.cv1,64,64,80,52.429,row_best,1870156,28.034,nw=6 chunk_blocks=0 rows_outer=0
+5,b4.C2f.cv1,64,64,80,52.429,row_default,1925608,27.227,nw=5 all-channels groups-outer
+5,b4.C2f.cv1,64,64,80,52.429,tile,2203747,23.791,p5_run variant 1 on NCHW incl. its packing
+5,b4.C2f.cv1,64,64,80,52.429,tile_plus_layout,2953113,17.754,layout->NCHW + p5_run + NCHW->layout
+5,b4.C2f.cv1,64,64,80,52.429,layout_only,747423,,both conversions; max_rel_diff_tile_vs_row=0
+5,b4.C2f.cv2,128,64,80,104.858,row_best,3613686,29.017,nw=6 chunk_blocks=0 rows_outer=0
+5,b4.C2f.cv2,128,64,80,104.858,row_default,3745537,27.995,nw=5 all-channels groups-outer
+5,b4.C2f.cv2,128,64,80,104.858,tile,4172673,25.130,p5_run variant 1 on NCHW incl. its packing
+5,b4.C2f.cv2,128,64,80,104.858,tile_plus_layout,5731031,18.296,layout->NCHW + p5_run + NCHW->layout
+5,b4.C2f.cv2,128,64,80,104.858,layout_only,1552394,,both conversions; max_rel_diff_tile_vs_row=0
+5,b6.C2f.cv1,128,128,40,52.429,row_best,1810056,28.965,nw=6 chunk_blocks=0 rows_outer=0
+5,b6.C2f.cv1,128,128,40,52.429,row_default,1892802,27.699,nw=5 all-channels groups-outer
+5,b6.C2f.cv1,128,128,40,52.429,tile,1950980,26.873,p5_run variant 1 on NCHW incl. its packing
+5,b6.C2f.cv1,128,128,40,52.429,tile_plus_layout,2444777,21.445,layout->NCHW + p5_run + NCHW->layout
+5,b6.C2f.cv1,128,128,40,52.429,layout_only,483552,,both conversions; max_rel_diff_tile_vs_row=0
+5,b6.C2f.cv2,256,128,40,104.858,row_best,3716726,28.212,nw=6 chunk_blocks=0 rows_outer=1
+5,b6.C2f.cv2,256,128,40,104.858,row_default,6641343,15.789,nw=5 all-channels groups-outer
+5,b6.C2f.cv2,256,128,40,104.858,tile,3934019,26.654,p5_run variant 1 on NCHW incl. its packing
+5,b6.C2f.cv2,256,128,40,104.858,tile_plus_layout,4505974,23.271,layout->NCHW + p5_run + NCHW->layout
+5,b6.C2f.cv2,256,128,40,104.858,layout_only,570576,,both conversions; max_rel_diff_tile_vs_row=0
+5,b8.C2f.cv1,256,256,20,52.429,row_best,2007285,26.119,nw=5 chunk_blocks=0 rows_outer=1
+5,b8.C2f.cv1,256,256,20,52.429,row_default,3384585,15.490,nw=5 all-channels groups-outer
+5,b8.C2f.cv1,256,256,20,52.429,tile,1804548,29.054,p5_run variant 1 on NCHW incl. its packing
+5,b8.C2f.cv1,256,256,20,52.429,tile_plus_layout,2123044,24.695,layout->NCHW + p5_run + NCHW->layout
+5,b8.C2f.cv1,256,256,20,52.429,layout_only,249621,,both conversions; max_rel_diff_tile_vs_row=0
+5,b8.C2f.cv2,384,256,20,78.643,row_best,3105979,25.320,nw=5 chunk_blocks=32 rows_outer=1
+5,b8.C2f.cv2,384,256,20,78.643,row_default,5228018,15.043,nw=5 all-channels groups-outer
+5,b8.C2f.cv2,384,256,20,78.643,tile,3146892,24.991,p5_run variant 1 on NCHW incl. its packing
+5,b8.C2f.cv2,384,256,20,78.643,tile_plus_layout,3477708,22.614,layout->NCHW + p5_run + NCHW->layout
+5,b8.C2f.cv2,384,256,20,78.643,layout_only,328343,,both conversions; max_rel_diff_tile_vs_row=0
+5,b9.SPPF.cv1,256,128,20,26.214,row_best,1003181,26.131,nw=5 chunk_blocks=0 rows_outer=1
+5,b9.SPPF.cv1,256,128,20,26.214,row_default,1387228,18.897,nw=5 all-channels groups-outer
+5,b9.SPPF.cv1,256,128,20,26.214,tile,1018177,25.746,p5_run variant 1 on NCHW incl. its packing
+5,b9.SPPF.cv1,256,128,20,26.214,tile_plus_layout,1217106,21.538,layout->NCHW + p5_run + NCHW->layout
+5,b9.SPPF.cv1,256,128,20,26.214,layout_only,202154,,both conversions; max_rel_diff_tile_vs_row=0
+5,b9.SPPF.cv2,512,256,20,104.858,row_best,4109342,25.517,nw=5 chunk_blocks=32 rows_outer=1
+5,b9.SPPF.cv2,512,256,20,104.858,row_default,6890559,15.218,nw=5 all-channels groups-outer
+5,b9.SPPF.cv2,512,256,20,104.858,tile,3932385,26.665,p5_run variant 1 on NCHW incl. its packing
+5,b9.SPPF.cv2,512,256,20,104.858,tile_plus_layout,4340924,24.156,layout->NCHW + p5_run + NCHW->layout
+5,b9.SPPF.cv2,512,256,20,104.858,layout_only,412804,,both conversions; max_rel_diff_tile_vs_row=0
+5,h12.C2f.cv2,192,128,40,78.643,row_best,2767623,28.415,nw=6 chunk_blocks=0 rows_outer=0
+5,h12.C2f.cv2,192,128,40,78.643,row_default,2887247,27.238,nw=5 all-channels groups-outer
+5,h12.C2f.cv2,192,128,40,78.643,tile,2961942,26.551,p5_run variant 1 on NCHW incl. its packing
+5,h12.C2f.cv2,192,128,40,78.643,tile_plus_layout,3445723,22.823,layout->NCHW + p5_run + NCHW->layout
+5,h12.C2f.cv2,192,128,40,78.643,layout_only,482671,,both conversions; max_rel_diff_tile_vs_row=0
+5,h15.C2f.cv2,96,64,80,78.643,row_best,2746660,28.632,nw=6 chunk_blocks=0 rows_outer=0
+5,h15.C2f.cv2,96,64,80,78.643,row_default,2841063,27.681,nw=5 all-channels groups-outer
+5,h15.C2f.cv2,96,64,80,78.643,tile,3162447,24.868,p5_run variant 1 on NCHW incl. its packing
+5,h15.C2f.cv2,96,64,80,78.643,tile_plus_layout,4118310,19.096,layout->NCHW + p5_run + NCHW->layout
+5,h15.C2f.cv2,96,64,80,78.643,layout_only,951856,,both conversions; max_rel_diff_tile_vs_row=0
+5,h18.C2f.cv1,192,128,40,78.643,row_best,2751202,28.585,nw=6 chunk_blocks=0 rows_outer=0
+5,h18.C2f.cv1,192,128,40,78.643,row_default,2859150,27.506,nw=5 all-channels groups-outer
+5,h18.C2f.cv1,192,128,40,78.643,tile,2961990,26.551,p5_run variant 1 on NCHW incl. its packing
+5,h18.C2f.cv1,192,128,40,78.643,tile_plus_layout,3444617,22.831,layout->NCHW + p5_run + NCHW->layout
+5,h18.C2f.cv1,192,128,40,78.643,layout_only,481516,,both conversions; max_rel_diff_tile_vs_row=0
+5,h18.C2f.cv2,192,128,40,78.643,row_best,2750881,28.588,nw=6 chunk_blocks=0 rows_outer=0
+5,h18.C2f.cv2,192,128,40,78.643,row_default,2869312,27.408,nw=5 all-channels groups-outer
+5,h18.C2f.cv2,192,128,40,78.643,tile,2959438,26.574,p5_run variant 1 on NCHW incl. its packing
+5,h18.C2f.cv2,192,128,40,78.643,tile_plus_layout,3424384,22.966,layout->NCHW + p5_run + NCHW->layout
+5,h18.C2f.cv2,192,128,40,78.643,layout_only,482449,,both conversions; max_rel_diff_tile_vs_row=0
+5,h21.C2f.cv1,384,256,20,78.643,row_best,3096408,25.398,nw=5 chunk_blocks=32 rows_outer=1
+5,h21.C2f.cv1,384,256,20,78.643,row_default,5229475,15.038,nw=5 all-channels groups-outer
+5,h21.C2f.cv1,384,256,20,78.643,tile,3148152,24.981,p5_run variant 1 on NCHW incl. its packing
+5,h21.C2f.cv1,384,256,20,78.643,tile_plus_layout,3484601,22.569,layout->NCHW + p5_run + NCHW->layout
+5,h21.C2f.cv1,384,256,20,78.643,layout_only,333485,,both conversions; max_rel_diff_tile_vs_row=0
+5,h21.C2f.cv2,384,256,20,78.643,row_best,3111989,25.271,nw=5 chunk_blocks=32 rows_outer=1
+5,h21.C2f.cv2,384,256,20,78.643,row_default,5249690,14.981,nw=5 all-channels groups-outer
+5,h21.C2f.cv2,384,256,20,78.643,tile,3151530,24.954,p5_run variant 1 on NCHW incl. its packing
+5,h21.C2f.cv2,384,256,20,78.643,tile_plus_layout,3490836,22.528,layout->NCHW + p5_run + NCHW->layout
+5,h21.C2f.cv2,384,256,20,78.643,layout_only,333068,,both conversions; max_rel_diff_tile_vs_row=0
+5,d.box.P3,64,64,80,52.429,row_best,1877430,27.926,nw=6 chunk_blocks=0 rows_outer=0
+5,d.box.P3,64,64,80,52.429,row_default,1927980,27.194,nw=5 all-channels groups-outer
+5,d.box.P3,64,64,80,52.429,tile,2159801,24.275,p5_run variant 1 on NCHW incl. its packing
+5,d.box.P3,64,64,80,52.429,tile_plus_layout,2915329,17.984,layout->NCHW + p5_run + NCHW->layout
+5,d.box.P3,64,64,80,52.429,layout_only,759781,,both conversions; max_rel_diff_tile_vs_row=0
+5,d.cls.P3,80,80,80,81.920,row_best,2891260,28.334,nw=6 chunk_blocks=0 rows_outer=0
+5,d.cls.P3,80,80,80,81.920,row_default,2977543,27.513,nw=5 all-channels groups-outer
+5,d.cls.P3,80,80,80,81.920,tile,3386743,24.188,p5_run variant 1 on NCHW incl. its packing
+5,d.cls.P3,80,80,80,81.920,tile_plus_layout,4329709,18.920,layout->NCHW + p5_run + NCHW->layout
+5,d.cls.P3,80,80,80,81.920,layout_only,949204,,both conversions; max_rel_diff_tile_vs_row=0
+5,d.box.P4,64,64,40,13.107,row_best,465048,28.185,nw=6 chunk_blocks=0 rows_outer=1
+5,d.box.P4,64,64,40,13.107,row_default,489873,26.756,nw=5 all-channels groups-outer
+5,d.box.P4,64,64,40,13.107,tile,561005,23.364,p5_run variant 1 on NCHW incl. its packing
+5,d.box.P4,64,64,40,13.107,tile_plus_layout,752092,17.428,layout->NCHW + p5_run + NCHW->layout
+5,d.box.P4,64,64,40,13.107,layout_only,192522,,both conversions; max_rel_diff_tile_vs_row=0
+5,d.cls.P4,80,80,40,20.480,row_best,724799,28.256,nw=6 chunk_blocks=0 rows_outer=0
+5,d.cls.P4,80,80,40,20.480,row_default,759361,26.970,nw=5 all-channels groups-outer
+5,d.cls.P4,80,80,40,20.480,tile,822916,24.887,p5_run variant 1 on NCHW incl. its packing
+5,d.cls.P4,80,80,40,20.480,tile_plus_layout,1128998,18.140,layout->NCHW + p5_run + NCHW->layout
+5,d.cls.P4,80,80,40,20.480,layout_only,306694,,both conversions; max_rel_diff_tile_vs_row=0
+5,d.box.P5,64,64,20,3.277,row_best,122321,26.789,nw=5 chunk_blocks=0 rows_outer=0
+5,d.box.P5,64,64,20,3.277,row_default,122321,26.789,nw=5 all-channels groups-outer
+5,d.box.P5,64,64,20,3.277,tile,137677,23.801,p5_run variant 1 on NCHW incl. its packing
+5,d.box.P5,64,64,20,3.277,tile_plus_layout,202098,16.214,layout->NCHW + p5_run + NCHW->layout
+5,d.box.P5,64,64,20,3.277,layout_only,62716,,both conversions; max_rel_diff_tile_vs_row=0
+5,d.cls.P5,80,80,20,5.120,row_best,188939,27.099,nw=5 chunk_blocks=0 rows_outer=0
+5,d.cls.P5,80,80,20,5.120,row_default,188939,27.099,nw=5 all-channels groups-outer
+5,d.cls.P5,80,80,20,5.120,tile,189858,26.968,p5_run variant 1 on NCHW incl. its packing
+5,d.cls.P5,80,80,20,5.120,tile_plus_layout,269342,19.009,layout->NCHW + p5_run + NCHW->layout
+5,d.cls.P5,80,80,20,5.120,layout_only,79724,,both conversions; max_rel_diff_tile_vs_row=0
+5,TOTAL22,,,,,row_best,49673868,,
+5,TOTAL22,,,,,row_default,64678064,,
+5,TOTAL22,,,,,tile,54655821,,
+5,TOTAL22,,,,,tile_plus_layout,69464238,,
+5,TOTAL22,,,,,layout_only,14728727,,
+7,h12.C2f.cv1,384,128,40,157.286,separate,11320990,13.893,upsample copy 291000 + conv
+7,h12.C2f.cv1,384,128,40,157.286,direct,6838453,23.000,reads up at (y/2 x/2)
+7,h12.C2f.cv1,384,128,40,78.643,shared,4177634,18.825,flops executed
+7,h15.C2f.cv1,192,64,80,157.286,separate,7043492,22.331,upsample copy 564129 + conv
+7,h15.C2f.cv1,192,64,80,157.286,direct,6663975,23.602,reads up at (y/2 x/2)
+7,h15.C2f.cv1,192,64,80,78.643,shared,3682703,21.355,flops executed
+7,TOTAL2,,,,,separate,18364482,,
+7,TOTAL2,,,,,direct,13502428,,
+7,TOTAL2,,,,,shared,7860337,,
