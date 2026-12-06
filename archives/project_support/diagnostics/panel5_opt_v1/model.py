@@ -1,0 +1,47 @@
+"""Preparation-only schedule model; no native code or performance simulation."""
+
+
+def rectangles(C, S, O, variant):
+    panel, chunk = variant['panel'], variant['KC'] or C
+    for start in range(0, S, panel):
+        end = min(S, start + panel)
+        for kb in range(0, C, chunk):
+            ke = min(C, kb + chunk)
+            o = 0
+            while o + 5 <= O:
+                s = start
+                while s + 16 <= end:
+                    yield o, o + 5, s, s + 16, kb, ke
+                    s += 16
+                if variant['vector_tails'] and s + 8 <= end:
+                    yield o, o + 5, s, s + 8, kb, ke
+                    s += 8
+                if s < end: yield o, o + 5, s, end, kb, ke
+                o += 5
+            if variant['vector_tails'] and o < O:
+                s = start
+                while s + 16 <= end:
+                    yield o, O, s, s + 16, kb, ke
+                    s += 16
+                if s + 8 <= end:
+                    yield o, O, s, s + 8, kb, ke
+                    s += 8
+                if s < end: yield o, O, s, end, kb, ke
+            else:
+                for channel in range(o, O):
+                    s = start
+                    while s + 8 <= end:
+                        yield channel, channel + 1, s, s + 8, kb, ke
+                        s += 8
+                    if s < end: yield channel, channel + 1, s, end, kb, ke
+
+
+def verify(C, S, O, variant):
+    next_channel = [[0] * S for _ in range(O)]
+    for o0, o1, s0, s1, kb, ke in rectangles(C, S, O, variant):
+        assert 0 <= o0 < o1 <= O and 0 <= s0 < s1 <= S and 0 <= kb < ke <= C
+        for o in range(o0, o1):
+            for position in range(s0, s1):
+                assert next_channel[o][position] == kb
+                next_channel[o][position] = ke
+    assert all(k == C for row in next_channel for k in row)

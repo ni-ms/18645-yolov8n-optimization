@@ -1,0 +1,124 @@
+"""Refresh hand-in copies and source packages without changing scientific status."""
+from pathlib import Path
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+import hashlib
+import json
+import shutil
+
+R = Path(__file__).resolve().parents[1]
+DEST = R / 'resources'
+latest = json.loads((R / 'docs/optimization_20261030_summary.json').read_text())
+primary = latest['cases'][0]
+primary_range = '–'.join(f"{100*x:.2f}" for x in primary['peak_fraction_range']) + '%'
+covered = sum(case['all_six_above80'] for case in latest['cases'])
+inventory_count = latest['optimization_inventory_rows']
+target_note = f"Primary 90% {'met' if latest['primary90'] else 'unmet'}, 95% {'met' if latest['primary95'] else 'unmet'}; all five >80% {'met' if latest['all_five_above80'] else 'unmet'}."
+SPEC = [
+    ('report/generated/pdf/report.pdf', 'submission/report.pdf', 'Four-page primary LaTeX report; newer full-matrix and diagnostic findings still need reconciliation.'),
+    ('report/generated/slides/presentation.pptx', 'submission/presentation.pptx', 'Presentation; newer evidence still needs reconciliation.'),
+    ('evidence/handout.pdf', 'assignment/project2_handout.pdf', 'Official problem statement and submission requirements.'),
+    ('evidence/proposal.docx', 'assignment/proposal.docx', 'Original project proposal/reference.'),
+    ('report/generated/pdf/calculations.pdf', 'supporting/calculations.pdf', 'Separate eight-page calculation supplement; evidence-scope reconciliation remains pending.'),
+    ('report/generated/pdf/technical_report.pdf', 'supporting/technical_report_with_full_matrix.pdf', 'Alternate technical report including the full matrix; the primary LaTeX report remains the requested deliverable.'),
+    ('report/speaker_notes.txt', 'supporting/speaker_notes.txt', 'Presentation notes; reconcile with the report and updated slide scope.'),
+    ('report/generated/latex_sources.zip', 'sources/latex_project.zip', 'Current report.tex, calculations.tex, cycle data and figure, with build instructions.'),
+]
+
+
+def sha(path):
+    h = hashlib.sha256()
+    with path.open('rb') as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b''):
+            h.update(block)
+    return h.hexdigest()
+
+
+def package(path, files, extra=None):
+    """Stable ZIP metadata makes unchanged sources produce unchanged packages."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with ZipFile(path, 'w', compression=ZIP_DEFLATED) as archive:
+        contents = {name: source.read_bytes() for source, name in files}
+        contents.update(extra or {})
+        for name, data in sorted(contents.items()):
+            entry = ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+            entry.compress_type = ZIP_DEFLATED
+            entry.external_attr = 0o100644 << 16
+            archive.writestr(entry, data)
+
+
+tex_files = [
+    (R / 'report' / name, name)
+    for name in ['report.tex', 'calculations.tex', 'cycle_computations.json', 'generated/figures/cycles.png']
+]
+tex_readme = b'''LaTeX report sources
+
+report.tex is the primary report; calculations.tex is a separate supplement.
+From this extracted folder, with LaTeX installed:
+
+mkdir -p generated/pdf
+pdflatex -interaction=nonstopmode -halt-on-error -output-directory=generated/pdf report.tex
+pdflatex -interaction=nonstopmode -halt-on-error -output-directory=generated/pdf report.tex
+pdflatex -interaction=nonstopmode -halt-on-error -output-directory=generated/pdf calculations.tex
+
+The full matrix and returned diagnostic are complete. The primary documents
+still need evidence-scope reconciliation; this package is not submission-ready.
+'''
+# Validate all inputs before replacing any exported copy.
+for source, _, _ in SPEC:
+    if source != 'report/generated/latex_sources.zip' and not (R / source).is_file():
+        raise FileNotFoundError(R / source)
+for source, _ in tex_files:
+    if not source.is_file():
+        raise FileNotFoundError(source)
+package(R / 'report/generated/latex_sources.zip', tex_files, {'README.txt': tex_readme})
+
+entries = []
+for source, target, note in SPEC:
+    original, exported = R / source, DEST / target
+    exported.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(original, exported)
+    source_hash, export_hash = sha(original), sha(exported)
+    assert source_hash == export_hash, target
+    entries.append(dict(file=target, source=source, source_sha256=source_hash, sha256=export_hash, note=note))
+
+source_files = []
+for folder in ['src', 'include', 'configs', 'tools', 'docs', 'archives/experiments/04_alignment_smoke/preparation/recovery']:
+    for source in sorted((R / folder).rglob('*')):
+        if source.is_file() and not source.is_symlink() and '__pycache__' not in source.parts and source.suffix != '.pyc':
+            source_files.append((source, str(source.relative_to(R))))
+for name in ['requirements-target.txt', 'README.md', 'status.md', 'AGENTS.md']:
+    source_files.append((R / name, name))
+kernel_package = DEST / 'sources/kernel_sources.zip'
+package(kernel_package, source_files)
+entries.append(dict(
+    file='sources/kernel_sources.zip',
+    source='src/, include/, configs/, tools/, docs/, preserved recovery helpers, root guidance',
+    source_files=[dict(file=name, sha256=sha(source)) for source, name in source_files],
+    sha256=sha(kernel_package),
+    note='Kernel/tool/documentation snapshot; frozen datasets, dependencies and experiment bundles remain in the project.',
+))
+
+manifest = dict(
+    updated='2026-10-30',
+    submission_ready=False,
+    reason='Full matrix and optimization follow-ups reviewed; primary LaTeX/slides still need reconciliation, followed by document checks and rehearsal.',
+    files=entries,
+)
+(DEST / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
+lines = [
+    '# Submission resources', '',
+    'Updated: 30 October 2026. [Project guide](../README.md) · [Progress and remaining tasks](../status.md)', '',
+    '## Readiness', '',
+    '**Not yet marked submission-ready.** The full matrix, three-case diagnostic and whole-backing diagnostic are complete and reviewed. The primary LaTeX report, calculation supplement and slides still need reconciliation with the newer evidence. Rehearsal and actual hand-in are separate tasks; no submission is recorded.', '',
+    'Edit [report.tex](../report/report.tex), [calculations.tex](../report/calculations.tex) and the [presentation source](../report/create_deck_content.py). Read [consolidated findings](../report/findings.md) when updating results. These files are exported copies; keep source edits in `report/`.', '',
+    f'The [{inventory_count}-row optimization inventory](../docs/design.md#complete-optimization-inventory) records tested techniques and negative outcomes. The [latest independently verified optimization outcome](../report/findings.md#optimization95-followup-outcome) reaches {primary_range} on the primary case; {covered}/5 shapes exceed 80% in all six aligned process/backing medians of that one matched study. {target_note} All native gates precede timing; every failure/sample remains. Assembly and target execution stayed on ECE. Original policy/official estimates remain unchanged; no new production-policy replay. 95% feasibility remains unproven; unsuccessful trials do not establish impossibility.', '',
+    '## Files', '',
+    '| File | Purpose / scope |', '|---|---|',
+]
+lines += [f"| [{entry['file']}]({entry['file']}) | {entry['note']} |" for entry in entries]
+lines += [
+    '', 'The handout requests an individual 3–4-page PDF and a 20-minute presentation. Keep the calculation supplement separate unless an appendix is permitted. Assignment/proposal files are references.', '',
+    'After checking source changes and exports, run `python3 tools/refresh_resources.py` from the project root. [manifest.json](manifest.json) records source and copied-file SHA-256 hashes; source package entries also identify their inputs. The LaTeX ZIP is rebuilt from the current sources, not copied from an old package.', '',
+]
+(DEST / 'README.md').write_text('\n'.join(lines))
+print(f'Resources refreshed and source/export hashes matched: {len(entries)} files.')

@@ -1,0 +1,1 @@
+../../../archives/project_support/diagnostics/prepare_block_major_input.py
