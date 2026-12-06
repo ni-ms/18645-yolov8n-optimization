@@ -14,6 +14,7 @@
 !/PROJECT4_STATUS.md
 !/docs/
 !/docs/*.md
+!/docs/experiment_review_20261205.json
 !/resources/
 !/resources/README.md
 # Milestone hand-in exports (report/*.pdf are links to these).
@@ -81,6 +82,22 @@
 !/code/openmp/run_all_ece.sh
 !/code/openmp/ZIP_README.md
 !/code/openmp/package_zip.sh
+# Reconstruction of the team report's row kernel, SiLU, pool and fused passes (Step 157).
+!/code/team_kernels/
+!/code/team_kernels/README.md
+!/code/team_kernels/Makefile
+!/code/team_kernels/*.h
+!/code/team_kernels/test_kernels.cpp
+!/code/team_kernels/bench_kernels.cpp
+!/code/team_kernels/asm_probe.cpp
+!/code/team_kernels/asm_summary.py
+!/code/team_kernels/ece_cycle.sh
+!/code/team_kernels/cpu_busy.py
+!/code/team_kernels/ROUNDS.md
+!/code/team_kernels/bench_slides.cpp
+!/code/team_kernels/layers.h
+!/code/team_kernels/gen_rowk.py
+!/code/team_kernels/gen_rowk.h
 
 # Project 4 final report for the 1x1 part: source, built PDF, figures and notes.
 !/report/
@@ -126,6 +143,9 @@
 !/ece_results/**/*.txt
 !/ece_results/**/*.pdf
 !/ece_results/**/*.png
+# Inspect-change-retest rounds: source hashes and ECE-produced instruction counts.
+!/ece_results/cycle-*/sources.sha256
+!/ece_results/cycle-*/asm_*.json
 
 # Never track OS or Python caches, even inside allowed folders.
 .DS_Store
