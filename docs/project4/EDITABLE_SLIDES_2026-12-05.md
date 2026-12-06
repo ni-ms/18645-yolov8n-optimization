@@ -6,8 +6,8 @@ The user supplied a thirteen-slide PowerPoint in which each slide was one full-s
 
 ## Result
 
-- [Editable PowerPoint](/Users/nikms/.bb/thread-storage/thr_5pkxr3sgna/deck_rebuild/output/YOLOv8n-editable.pptx): thirteen slides, eight native charts with embedded Excel data and source notes, two native tables, editable text and the shared-sums diagram.
-- [Reconstruction source](/Users/nikms/.bb/thread-storage/thr_5pkxr3sgna/deck_rebuild/rebuild.py), [source/output hashes and complete chart values](/Users/nikms/.bb/thread-storage/thr_5pkxr3sgna/deck_rebuild/reconstruction.json), [package/data checks](/Users/nikms/.bb/thread-storage/thr_5pkxr3sgna/deck_rebuild/verification.json).
+- [Editable PowerPoint](../../../../../../.bb/thread-storage/thr_5pkxr3sgna/deck_rebuild/output/YOLOv8n-editable.pptx): thirteen slides, eight native charts with embedded Excel data and source notes, two native tables, editable text and the shared-sums diagram.
+- [Reconstruction source](../../../../../../.bb/thread-storage/thr_5pkxr3sgna/deck_rebuild/rebuild.py), [source/output hashes and complete chart values](../../../../../../.bb/thread-storage/thr_5pkxr3sgna/deck_rebuild/reconstruction.json), [package/data checks](../../../../../../.bb/thread-storage/thr_5pkxr3sgna/deck_rebuild/verification.json).
 - The user explicitly authorized approximate reconstruction of unlabelled line-chart points on slides 11–12. The charts, embedded workbooks and notes disclose this. Printed chart values were retained; slide 12's printed 26.4 remains separate from slide 11's approximate corresponding point.
 - The supplied code exhibit on slide 3 remains a picture. It was not transcribed, compiled, disassembled or analyzed as part of this conversion. No target kernel was run.
 - The typography, some chart spacing and alignment differ from the source. Narrative text and supplementary callouts are separate editable text boxes and do not automatically refresh when chart data changes.

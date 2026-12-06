@@ -1,6 +1,6 @@
 # Project 4 status: 1×1 convolution, OpenMP final phase
 
-Snapshot from 29 November 2026, updated 5 December 2026 (Step 150). The detailed record is `status.md`, Steps 138–150. The plan is `PROJECT4_PLAN.md`; the requirements are `project4.pdf` (IEEE report of at most 10 pages per team, code zip with README, and an 8–10 minute team video).
+Snapshot from 29 November 2026, updated 5 December 2026 (Step 150). The detailed record is `status.md`, Steps 138–150. The plan is [PROJECT4_PLAN.md](PROJECT4_PLAN.md); the requirements are `project4.pdf` (IEEE report of at most 10 pages per team, code zip with README, and an 8–10 minute team video).
 
 ## Summary
 
@@ -55,6 +55,6 @@ The repeatable cell is the planner at 20 threads: it differs by at most 4.3% bet
 0. ECE006 (Step 150): build `bench`, regenerate the run C figures with `--seq-label spread`, copy them to `report/project4_final/figures/`, recompile the report.
 1. ECE006: `bash code/openmp/package_zip.sh`, unzip into an empty folder, `bash code/openmp/run_all_ece.sh`; expect three PASS lines.
 2. Send `PROJECT4_TEAM_MESSAGE.md` to Haining and Junhao; agree on the peak definition and page budget.
-3. Merge `report/project4_final/final_1x1.tex` into the team report after fixing the issues in `report/project4_final/REVIEW_2026-12-03.md`.
+3. Merge `report/project4_final/final_1x1.tex` into the team report after fixing the issues in [project4/REVIEW_2026-12-03.md](project4/REVIEW_2026-12-03.md).
 4. **Phase 5:** a 2–3 minute video segment (script, slides, recording).
 5. **Phase 7:** individual Canvas submission of the PDF and the zip; the team submits the video. Record it in `status.md` only after confirmation.

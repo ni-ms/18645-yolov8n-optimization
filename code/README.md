@@ -15,7 +15,7 @@ The retained primary is variant **1, `nt_block_major`**, source SHA256 `993a3f92
 - [Original retained run and verification](../archives/experiments/38_block_major_input_packing/).
 - [User-authorized baseline promotion](../archives/experiments/39_working_baseline_promotion/).
 - [Latest separate remeasurement](../archives/experiments/54_scratch_halfline_phase/).
-- [Full findings and rejected alternatives](../report/findings.md).
+- [Full findings and rejected alternatives](../docs/findings.md).
 - [Design and optimization inventory](../archives/project_support/docs/design.md).
 
 Run `python3 code/tools/refresh_resources.py` from the project root to refresh resources. Run `python3 code/tools/verify_project_layout.py` to check preservation and current source/export identities.

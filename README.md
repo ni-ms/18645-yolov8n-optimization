@@ -2,7 +2,9 @@
 
 18-645 course project. An FP32 AVX2/FMA 1×1 convolution (Conv+bias) for five YOLOv8n workloads: a sequential kernel at about 91% of peak (milestone), then parallelized with OpenMP (Project 4).
 
-**Open:** [Project 4 report (1×1 sections)](report/project4_final/final_1x1.pdf) · [milestone report](resources/submission/report.pdf) · [OpenMP code](code/openmp/) · [status](PROJECT4_STATUS.md)
+**Open:** [Project 4 report (1×1 sections)](report/project4_final/final_1x1.pdf) · [milestone report](resources/submission/report.pdf) · [OpenMP code](code/openmp/) · [status](docs/PROJECT4_STATUS.md)
+
+**All documentation:** [docs/INDEX.md](docs/INDEX.md).
 
 ## Contents
 

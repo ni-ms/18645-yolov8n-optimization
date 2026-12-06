@@ -10,10 +10,10 @@
 !/README.md
 !/AGENTS.md
 !/status.md
-!/PROJECT4_PLAN.md
-!/PROJECT4_STATUS.md
 !/docs/
 !/docs/*.md
+!/docs/project4/
+!/docs/project4/*.md
 !/docs/experiment_review_20261205.json
 !/resources/
 !/resources/README.md
@@ -93,7 +93,6 @@
 !/code/team_kernels/asm_summary.py
 !/code/team_kernels/ece_cycle.sh
 !/code/team_kernels/cpu_busy.py
-!/code/team_kernels/ROUNDS.md
 !/code/team_kernels/bench_slides.cpp
 !/code/team_kernels/layers.h
 !/code/team_kernels/gen_rowk.py
@@ -118,6 +117,7 @@
 !/report/*.json
 !/report/*.txt
 !/report/findings.md
+# report/findings.md is a compatibility symlink to docs/findings.md (frozen records and the supplement cite the old path).
 !/report/report.pdf
 !/report/report_detailed.pdf
 !/report/calculations.pdf

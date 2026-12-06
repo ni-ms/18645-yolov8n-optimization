@@ -18,7 +18,7 @@ Machine: commit `6b283c9`, GCC 8.5.0, Clang 20.1.8. The load average was 3.2 at 
 
 ### Assembly counts
 
-**Your retained kernel (`candidate.cpp`)** has the same innermost FMA loops as the frozen retained build ([ECE_native_loop_summary.json](../../archives/experiments/38_block_major_input_packing/ECE_native_loop_summary.json)). The comparison key per loop is (instructions, FMAs, broadcasts, stack use):
+**Your retained kernel (`candidate.cpp`)** has the same innermost FMA loops as the frozen retained build ([ECE_native_loop_summary.json](../archives/experiments/38_block_major_input_packing/ECE_native_loop_summary.json)). The comparison key per loop is (instructions, FMAs, broadcasts, stack use):
 
 | Function | Frozen | r0 innermost | Match |
 |---|---|---|---|

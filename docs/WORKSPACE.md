@@ -7,7 +7,7 @@
 - **Code:** `code/openmp/` (Project 4), the retained sequential kernel (`code/optimized/` and its target under `code/.workspace/diagnostics/block_major_input_v1/`), `code/reference/` (original API, implementation and Python requirements) and `code/configs/`.
 - **Run data:** `ece_results/` (Project 4 ECE006 runs: CSVs, logs, machine records, plots, and the Phase 1 analyses).
 - **Reports:** `report/project4_final/` (source, PDF, figures and review notes), the milestone LaTeX sources, build scripts and `report/generated/` inputs, and the milestone PDFs and slides in `resources/`.
-- **Guides:** `README.md`, `docs/`, `AGENTS.md`, `status.md`, `PROJECT4_PLAN.md`, `PROJECT4_STATUS.md`, and the folder READMEs.
+- **Guides:** `README.md`, `docs/`, `AGENTS.md`, `status.md`, and the folder READMEs. All other guides, plans, reviews and findings are in `docs/`; [INDEX.md](INDEX.md) lists every document and README.
 
 Kept local only: `archives/`, datasets, course handouts (`project4.pdf`, `resources/assignment/`), teammates' files (`teammate_slides/`), source ZIPs, QA page renders, `code/tools/`, `code/experiments/`, build products, caches and editor settings. Links to those paths in the guides and in `status.md` work only in the full local workspace. Ignore rules do not remove a file that is already tracked.
 
