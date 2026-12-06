@@ -1,0 +1,162 @@
+{
+  "generated_for": "Step 97: retained 91% baseline and 12x8 explanation",
+  "studies": [
+    {
+      "label": "Original block-major study",
+      "run": "block-major-input-v1-run-20261031T071830Z-3842696-c58af10f",
+      "csv": "archives/experiments/38_block_major_input_packing/block-major-input-v1-summary-export-20261031T072707Z/analysis/block-major-input-v1-run-20261031T071830Z-3842696-c58af10f/offline-review/condition_medians.csv",
+      "verification": "archives/experiments/38_block_major_input_packing/block-major-input-v1-summary-export-20261031T072707Z/verification.json"
+    },
+    {
+      "label": "Latest baseline remeasurement",
+      "run": "scratch-halfline-phase-v1-run-20261031T213535Z-4132496-d10734cd",
+      "csv": "archives/experiments/54_scratch_halfline_phase/scratch-halfline-phase-v1-summary-export-20261031T214437Z/analysis/scratch-halfline-phase-v1-run-20261031T213535Z-4132496-d10734cd/offline-review/condition_medians.csv",
+      "verification": "archives/experiments/54_scratch_halfline_phase/scratch-halfline-phase-v1-summary-export-20261031T214437Z/verification.json"
+    }
+  ],
+  "source_files": [
+    {
+      "source": "diagnostics/block_major_input_v1/candidate.cpp",
+      "sha256": "993a3f9209fa7476f4b08459bd569e6567f20f0dee2ccc4a08950f5161f307f6"
+    },
+    {
+      "source": "diagnostics/block_major_input_v1/fixed_tiles.h",
+      "sha256": "7ab1a6bd48a84bf27420a9228c2b31df72c0e54b2ff06573d4e54a92b0a9e135"
+    },
+    {
+      "source": "diagnostics/block_major_input_v1/pack_tiles.h",
+      "sha256": "aff2bd063ee91d9cd68a6ede872e0e2f49d347980edd663f1de4a7bd3cea81fe"
+    }
+  ],
+  "kernel_listing_lines": [
+    184,
+    220
+  ],
+  "driver_listing_lines": [
+    197,
+    211
+  ],
+  "selected_points_checked": 60,
+  "latest_opencv_pairs_checked": 30,
+  "checked_87_instruction_U4_loops": 4,
+  "calculations": {
+    "useful_flop": 52428800,
+    "arithmetic_floor_cycles": 1638400.0,
+    "cycles_for_95_percent": 1724631.5789473685,
+    "latest_primary_cycles_range": [
+      1800072.5,
+      1803315.331168831
+    ],
+    "latest_primary_peak_percent_range": [
+      90.85488110047065,
+      91.01855619704207
+    ],
+    "latest_primary_opencv_elapsed_speedup_range": [
+      1.2583049714155055,
+      1.29440955728845
+    ],
+    "required_cycle_reduction_for_95_range": [
+      0.04190993476797833,
+      0.043632830521361576
+    ],
+    "direct12_ideal": {
+      "reads": 13,
+      "cycles": 6.5,
+      "flop_per_cycle": 29.53846153846154,
+      "peak_percent": 92.3076923076923
+    },
+    "direct12_reviewed": {
+      "reads": 15,
+      "cycles": 7.5,
+      "flop_per_cycle": 25.6,
+      "peak_percent": 80.0
+    },
+    "packed12_reviewed": {
+      "reads": 14,
+      "cycles": 7.0,
+      "flop_per_cycle": 27.428571428571427,
+      "peak_percent": 85.71428571428571
+    },
+    "twelve_bounds_scope": "Conditional bounds for preserved original loops; no newly optimized 12x8/full-call comparison."
+  },
+  "copied_evidence": [
+    {
+      "source": "configs/research_baseline.json",
+      "source_sha256": "d7f735500759eddca8539b61fede80bb0d549c2e33462cad24fa41cb65ddfd06",
+      "export": "baseline.json"
+    },
+    {
+      "source": "archives/experiments/38_block_major_input_packing/primary_layout_pair.json",
+      "source_sha256": "3e0a1e7c3a0c46c2798fbccbc2304816c79ec3177b06abcd05d87a4c117457cd",
+      "export": "initial_primary_pairs.json"
+    },
+    {
+      "source": "archives/experiments/54_scratch_halfline_phase/primary_phase_pair.json",
+      "source_sha256": "0377e3e748107dddb46567b5dd84df15e62cd0aefbc056126eaff7bc86abe4c2",
+      "export": "latest_primary_pairs.json"
+    },
+    {
+      "source": "archives/experiments/54_scratch_halfline_phase/predeclared_goal_frame.json",
+      "source_sha256": "83a611c9e7dd6ce89bc67cd97ca1c9b59a2ad46230550fc0cdc9a22a8077c574",
+      "export": "latest_fixed_control_frame.json"
+    },
+    {
+      "source": "archives/experiments/38_block_major_input_packing/ECE_native_loop_summary.json",
+      "source_sha256": "8e5783f43c9fcacb912eed880515b2ffd829d6626a6a601a8af624932f7c048d",
+      "export": "ECE_loop_summary.json"
+    },
+    {
+      "source": "archives/experiments/38_block_major_input_packing/matched_five_shape_synthesis.json",
+      "source_sha256": "057e6e0f8e9d32601771dd36948697302e7f0f4a87397feb88169b47f4fb7707",
+      "export": "initial_synthesis.json"
+    },
+    {
+      "source": "archives/experiments/38_block_major_input_packing/block-major-input-v1-summary-export-20261031T072707Z/verification.json",
+      "source_sha256": "204c2f0e8f5ec5ede27932971835816eb98f644f8665b4c92574f17ff3c24dad",
+      "export": "initial_verification.json"
+    },
+    {
+      "source": "archives/experiments/38_block_major_input_packing/block-major-input-v1-summary-export-20261031T072707Z/analysis/block-major-input-v1-run-20261031T071830Z-3842696-c58af10f/offline-review/condition_medians.csv",
+      "source_sha256": "e95666b812a2beb4a8696456a45c222d3fdf361f92f9f639340d429970992f0c",
+      "export": "initial_condition_medians.csv"
+    },
+    {
+      "source": "archives/experiments/54_scratch_halfline_phase/matched_five_shape_synthesis.json",
+      "source_sha256": "df4c1de39961d533d6fc864f3638745cc41c52e57940b68271ef7b10fa7708aa",
+      "export": "latest_synthesis.json"
+    },
+    {
+      "source": "archives/experiments/54_scratch_halfline_phase/scratch-halfline-phase-v1-summary-export-20261031T214437Z/verification.json",
+      "source_sha256": "04f58942d21f58cdfeaca4e7f9e45fa50e16104c4a280426049dd19f3f6ad407",
+      "export": "latest_verification.json"
+    },
+    {
+      "source": "archives/experiments/54_scratch_halfline_phase/scratch-halfline-phase-v1-summary-export-20261031T214437Z/analysis/scratch-halfline-phase-v1-run-20261031T213535Z-4132496-d10734cd/offline-review/condition_medians.csv",
+      "source_sha256": "1637f5c9194be5742119cb27f4bda0cd7c5a373b81afffd71d576b9f7d276e7e",
+      "export": "latest_condition_medians.csv"
+    }
+  ],
+  "input_sha256": {
+    "archives/experiments/38_block_major_input_packing/matched_five_shape_synthesis.json": "057e6e0f8e9d32601771dd36948697302e7f0f4a87397feb88169b47f4fb7707",
+    "archives/experiments/38_block_major_input_packing/block-major-input-v1-summary-export-20261031T072707Z/verification.json": "204c2f0e8f5ec5ede27932971835816eb98f644f8665b4c92574f17ff3c24dad",
+    "archives/experiments/38_block_major_input_packing/block-major-input-v1-summary-export-20261031T072707Z/analysis/block-major-input-v1-run-20261031T071830Z-3842696-c58af10f/offline-review/condition_medians.csv": "e95666b812a2beb4a8696456a45c222d3fdf361f92f9f639340d429970992f0c",
+    "archives/experiments/54_scratch_halfline_phase/matched_five_shape_synthesis.json": "df4c1de39961d533d6fc864f3638745cc41c52e57940b68271ef7b10fa7708aa",
+    "archives/experiments/54_scratch_halfline_phase/scratch-halfline-phase-v1-summary-export-20261031T214437Z/verification.json": "04f58942d21f58cdfeaca4e7f9e45fa50e16104c4a280426049dd19f3f6ad407",
+    "archives/experiments/54_scratch_halfline_phase/scratch-halfline-phase-v1-summary-export-20261031T214437Z/analysis/scratch-halfline-phase-v1-run-20261031T213535Z-4132496-d10734cd/offline-review/condition_medians.csv": "1637f5c9194be5742119cb27f4bda0cd7c5a373b81afffd71d576b9f7d276e7e",
+    "configs/research_baseline.json": "d7f735500759eddca8539b61fede80bb0d549c2e33462cad24fa41cb65ddfd06",
+    "archives/experiments/38_block_major_input_packing/primary_layout_pair.json": "3e0a1e7c3a0c46c2798fbccbc2304816c79ec3177b06abcd05d87a4c117457cd",
+    "archives/experiments/54_scratch_halfline_phase/primary_phase_pair.json": "0377e3e748107dddb46567b5dd84df15e62cd0aefbc056126eaff7bc86abe4c2",
+    "diagnostics/block_major_input_v1/manifest.json": "06a5c0777bc2337f0f4f3a287256b59ce3c143861e61bacf626a7fd152029d32",
+    "diagnostics/block_major_input_v1/candidate.cpp": "993a3f9209fa7476f4b08459bd569e6567f20f0dee2ccc4a08950f5161f307f6",
+    "diagnostics/block_major_input_v1/fixed_tiles.h": "7ab1a6bd48a84bf27420a9228c2b31df72c0e54b2ff06573d4e54a92b0a9e135",
+    "diagnostics/block_major_input_v1/pack_tiles.h": "aff2bd063ee91d9cd68a6ede872e0e2f49d347980edd663f1de4a7bd3cea81fe",
+    "archives/experiments/38_block_major_input_packing/ECE_native_loop_summary.json": "8e5783f43c9fcacb912eed880515b2ffd829d6626a6a601a8af624932f7c048d",
+    "results/processed/native_assembly_review.csv": "bfb77870ef16ceb91c76715f5184645e63173a4252b3c7428686c2132555c2be",
+    "results/processed/performance_recomputed.csv": "36c940f53e1f5dd2c49ad46a779bb08f931e6a43decf76535773e84c462f6d51",
+    "results/processed/selection.json": "fe72859dd7ca2042cafa238ede2f3e87af1fd70305b22167e7977b0c1ae0572b",
+    "archives/experiments/54_scratch_halfline_phase/predeclared_goal_frame.json": "83a611c9e7dd6ce89bc67cd97ca1c9b59a2ad46230550fc0cdc9a22a8077c574"
+  },
+  "no_cross_run_pooling": true,
+  "no_target_execution": true,
+  "no_assembly_read_or_generated": true
+}

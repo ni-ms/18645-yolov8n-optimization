@@ -1,0 +1,40 @@
+{
+  "useful_flop": 52428800,
+  "arithmetic_floor_cycles": 1638400.0,
+  "cycles_for_95_percent": 1724631.5789473685,
+  "latest_primary_cycles_range": [
+    1800072.5,
+    1803315.331168831
+  ],
+  "latest_primary_peak_percent_range": [
+    90.85488110047065,
+    91.01855619704207
+  ],
+  "latest_primary_opencv_elapsed_speedup_range": [
+    1.2583049714155055,
+    1.29440955728845
+  ],
+  "required_cycle_reduction_for_95_range": [
+    0.04190993476797833,
+    0.043632830521361576
+  ],
+  "direct12_ideal": {
+    "reads": 13,
+    "cycles": 6.5,
+    "flop_per_cycle": 29.53846153846154,
+    "peak_percent": 92.3076923076923
+  },
+  "direct12_reviewed": {
+    "reads": 15,
+    "cycles": 7.5,
+    "flop_per_cycle": 25.6,
+    "peak_percent": 80.0
+  },
+  "packed12_reviewed": {
+    "reads": 14,
+    "cycles": 7.0,
+    "flop_per_cycle": 27.428571428571427,
+    "peak_percent": 85.71428571428571
+  },
+  "twelve_bounds_scope": "Conditional bounds for preserved original loops; no newly optimized 12x8/full-call comparison."
+}

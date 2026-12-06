@@ -1,0 +1,1742 @@
+{
+  "schema": 1,
+  "parent_run": "suite-target-20261029T024716Z",
+  "parent_archive_sha256": "fcbe5ea233d85784aa50d3bda81ee239ad902ec9a0cc6b2b2ddcb4a13876405c",
+  "selection_rule": "Any public operation has (max process median - min process median)/median > 10% in the original run. Keep all 44 operations on every selected shape.",
+  "selection_threshold": 0.1,
+  "case_count": 16,
+  "cases": [
+    {
+      "case_id": "s320-i001-n006",
+      "shape_id": "1x32x80x80x32",
+      "representative_index": 0,
+      "triggers": [
+        {
+          "variant": "direct_4x24",
+          "original_relative_process_range": 0.12347644748524822
+        }
+      ]
+    },
+    {
+      "case_id": "s320-i001-n103",
+      "shape_id": "1x384x20x20x128",
+      "representative_index": 10,
+      "triggers": [
+        {
+          "variant": "direct_10x8",
+          "original_relative_process_range": 0.2292593551066861
+        },
+        {
+          "variant": "direct_11x8",
+          "original_relative_process_range": 0.2329129656947974
+        },
+        {
+          "variant": "direct_12x8",
+          "original_relative_process_range": 0.23339477180734688
+        },
+        {
+          "variant": "direct_13x8",
+          "original_relative_process_range": 0.2630664168327516
+        },
+        {
+          "variant": "direct_14x8",
+          "original_relative_process_range": 0.12568924429673523
+        },
+        {
+          "variant": "direct_1x16",
+          "original_relative_process_range": 0.2871577791909349
+        },
+        {
+          "variant": "direct_1x24",
+          "original_relative_process_range": 0.22384892507082665
+        },
+        {
+          "variant": "direct_1x32",
+          "original_relative_process_range": 0.13188999282547584
+        },
+        {
+          "variant": "direct_1x40",
+          "original_relative_process_range": 0.19560839458356377
+        },
+        {
+          "variant": "direct_1x8",
+          "original_relative_process_range": 0.49003897494783094
+        },
+        {
+          "variant": "direct_2x16",
+          "original_relative_process_range": 0.2770454684502172
+        },
+        {
+          "variant": "direct_2x24",
+          "original_relative_process_range": 0.2466239598563203
+        },
+        {
+          "variant": "direct_2x32",
+          "original_relative_process_range": 0.13306258204297258
+        },
+        {
+          "variant": "direct_2x40",
+          "original_relative_process_range": 0.2863322087732295
+        },
+        {
+          "variant": "direct_2x8",
+          "original_relative_process_range": 0.5629748974099826
+        },
+        {
+          "variant": "direct_3x16",
+          "original_relative_process_range": 0.29381309356491203
+        },
+        {
+          "variant": "direct_3x24",
+          "original_relative_process_range": 0.2829495015629908
+        },
+        {
+          "variant": "direct_3x8",
+          "original_relative_process_range": 0.4215328497281416
+        },
+        {
+          "variant": "direct_4x8",
+          "original_relative_process_range": 0.41648239885708044
+        },
+        {
+          "variant": "direct_5x8",
+          "original_relative_process_range": 0.38231585313749306
+        },
+        {
+          "variant": "direct_6x8",
+          "original_relative_process_range": 0.32680248198454687
+        },
+        {
+          "variant": "direct_7x8",
+          "original_relative_process_range": 0.25694117465115524
+        },
+        {
+          "variant": "direct_8x8",
+          "original_relative_process_range": 0.17827892182346047
+        },
+        {
+          "variant": "direct_9x8",
+          "original_relative_process_range": 0.17589108045347926
+        },
+        {
+          "variant": "nofma_4x24",
+          "original_relative_process_range": 0.16054054919164976
+        },
+        {
+          "variant": "pressure_3x32",
+          "original_relative_process_range": 0.17547723595192932
+        },
+        {
+          "variant": "pressure_5x24",
+          "original_relative_process_range": 0.2907521750180251
+        }
+      ]
+    },
+    {
+      "case_id": "s320-i001-n114",
+      "shape_id": "1x192x20x20x128",
+      "representative_index": 11,
+      "triggers": [
+        {
+          "variant": "direct_10x8",
+          "original_relative_process_range": 0.3457486350535062
+        },
+        {
+          "variant": "direct_11x8",
+          "original_relative_process_range": 0.31280089273653183
+        },
+        {
+          "variant": "direct_12x8",
+          "original_relative_process_range": 0.3142057184882155
+        },
+        {
+          "variant": "direct_13x8",
+          "original_relative_process_range": 0.38690599308965773
+        },
+        {
+          "variant": "direct_14x8",
+          "original_relative_process_range": 0.17009272760807376
+        },
+        {
+          "variant": "direct_1x16",
+          "original_relative_process_range": 0.18281864526219296
+        },
+        {
+          "variant": "direct_1x24",
+          "original_relative_process_range": 0.13294276430726296
+        },
+        {
+          "variant": "direct_1x40",
+          "original_relative_process_range": 0.30827177934909544
+        },
+        {
+          "variant": "direct_1x56",
+          "original_relative_process_range": 0.11558186007760249
+        },
+        {
+          "variant": "direct_1x8",
+          "original_relative_process_range": 0.9356602910492353
+        },
+        {
+          "variant": "direct_2x16",
+          "original_relative_process_range": 0.4592766050565764
+        },
+        {
+          "variant": "direct_2x24",
+          "original_relative_process_range": 0.39092665429181767
+        },
+        {
+          "variant": "direct_2x32",
+          "original_relative_process_range": 0.2406789597061673
+        },
+        {
+          "variant": "direct_2x40",
+          "original_relative_process_range": 0.5325893059393285
+        },
+        {
+          "variant": "direct_2x8",
+          "original_relative_process_range": 1.392365307549684
+        },
+        {
+          "variant": "direct_3x16",
+          "original_relative_process_range": 0.4512369770903797
+        },
+        {
+          "variant": "direct_3x24",
+          "original_relative_process_range": 0.4028475841551492
+        },
+        {
+          "variant": "direct_3x8",
+          "original_relative_process_range": 1.4967907910787435
+        },
+        {
+          "variant": "direct_4x8",
+          "original_relative_process_range": 0.6600836686501095
+        },
+        {
+          "variant": "direct_5x16",
+          "original_relative_process_range": 0.12583481419892545
+        },
+        {
+          "variant": "direct_5x16_panel256",
+          "original_relative_process_range": 0.22654916400877564
+        },
+        {
+          "variant": "direct_5x16_panel64",
+          "original_relative_process_range": 0.19718486781244832
+        },
+        {
+          "variant": "direct_5x8",
+          "original_relative_process_range": 0.5928305265029917
+        },
+        {
+          "variant": "direct_6x8",
+          "original_relative_process_range": 0.46726378180662964
+        },
+        {
+          "variant": "direct_7x8",
+          "original_relative_process_range": 0.37486593730598805
+        },
+        {
+          "variant": "direct_8x8",
+          "original_relative_process_range": 0.2582715545197559
+        },
+        {
+          "variant": "direct_9x8",
+          "original_relative_process_range": 0.24504235044264455
+        },
+        {
+          "variant": "nofma_4x24",
+          "original_relative_process_range": 0.15089655220654125
+        },
+        {
+          "variant": "pressure_3x32",
+          "original_relative_process_range": 0.287787600880721
+        },
+        {
+          "variant": "pressure_5x24",
+          "original_relative_process_range": 0.39963577981039905
+        }
+      ]
+    },
+    {
+      "case_id": "s320-i001-n121",
+      "shape_id": "1x192x40x40x64",
+      "representative_index": 12,
+      "triggers": [
+        {
+          "variant": "direct_10x8",
+          "original_relative_process_range": 0.5147164489448531
+        },
+        {
+          "variant": "direct_11x8",
+          "original_relative_process_range": 0.6265699252755232
+        },
+        {
+          "variant": "direct_12x8",
+          "original_relative_process_range": 0.4569455037330432
+        },
+        {
+          "variant": "direct_13x8",
+          "original_relative_process_range": 0.6541961602599375
+        },
+        {
+          "variant": "direct_14x8",
+          "original_relative_process_range": 0.5573725922655903
+        },
+        {
+          "variant": "direct_1x16",
+          "original_relative_process_range": 0.950719311706934
+        },
+        {
+          "variant": "direct_1x24",
+          "original_relative_process_range": 0.4037944790874231
+        },
+        {
+          "variant": "direct_1x32",
+          "original_relative_process_range": 0.3654659329701222
+        },
+        {
+          "variant": "direct_1x40",
+          "original_relative_process_range": 0.26080433359423033
+        },
+        {
+          "variant": "direct_1x48",
+          "original_relative_process_range": 0.2586701734685262
+        },
+        {
+          "variant": "direct_1x56",
+          "original_relative_process_range": 0.1652169707575565
+        },
+        {
+          "variant": "direct_1x8",
+          "original_relative_process_range": 0.9562047386711149
+        },
+        {
+          "variant": "direct_2x16",
+          "original_relative_process_range": 0.6639560552155205
+        },
+        {
+          "variant": "direct_2x24",
+          "original_relative_process_range": 0.6443373311892956
+        },
+        {
+          "variant": "direct_2x32",
+          "original_relative_process_range": 0.5977275822309495
+        },
+        {
+          "variant": "direct_2x40",
+          "original_relative_process_range": 0.516375227528352
+        },
+        {
+          "variant": "direct_2x8",
+          "original_relative_process_range": 1.498711934953172
+        },
+        {
+          "variant": "direct_3x16",
+          "original_relative_process_range": 0.806312458735854
+        },
+        {
+          "variant": "direct_3x24",
+          "original_relative_process_range": 0.6068645370735891
+        },
+        {
+          "variant": "direct_3x8",
+          "original_relative_process_range": 0.9296581534451002
+        },
+        {
+          "variant": "direct_4x16",
+          "original_relative_process_range": 0.7793462428668241
+        },
+        {
+          "variant": "direct_4x24",
+          "original_relative_process_range": 0.28438387392837966
+        },
+        {
+          "variant": "direct_4x8",
+          "original_relative_process_range": 0.7967764259907896
+        },
+        {
+          "variant": "direct_5x16",
+          "original_relative_process_range": 0.6873404222752038
+        },
+        {
+          "variant": "direct_5x16_panel256",
+          "original_relative_process_range": 0.9354185224765201
+        },
+        {
+          "variant": "direct_5x16_panel64",
+          "original_relative_process_range": 0.7217680229268348
+        },
+        {
+          "variant": "direct_5x8",
+          "original_relative_process_range": 0.7611375839498196
+        },
+        {
+          "variant": "direct_6x16",
+          "original_relative_process_range": 0.5980284931415322
+        },
+        {
+          "variant": "direct_6x8",
+          "original_relative_process_range": 0.6700564550228059
+        },
+        {
+          "variant": "direct_7x8",
+          "original_relative_process_range": 0.5625106764970964
+        },
+        {
+          "variant": "direct_8x8",
+          "original_relative_process_range": 0.44680150380772166
+        },
+        {
+          "variant": "direct_9x8",
+          "original_relative_process_range": 0.4311120014631664
+        },
+        {
+          "variant": "nofma_4x24",
+          "original_relative_process_range": 0.4696710403293824
+        },
+        {
+          "variant": "nofma_5x16",
+          "original_relative_process_range": 0.4924480942680262
+        },
+        {
+          "variant": "pressure_3x32",
+          "original_relative_process_range": 0.8594824991461694
+        },
+        {
+          "variant": "pressure_5x24",
+          "original_relative_process_range": 0.7966583294133811
+        }
+      ]
+    },
+    {
+      "case_id": "s320-i001-n132",
+      "shape_id": "1x96x40x40x64",
+      "representative_index": 13,
+      "triggers": [
+        {
+          "variant": "direct_10x8",
+          "original_relative_process_range": 0.11228900747896564
+        },
+        {
+          "variant": "direct_11x8",
+          "original_relative_process_range": 0.11434743551296452
+        },
+        {
+          "variant": "direct_12x8",
+          "original_relative_process_range": 0.10139217460480775
+        },
+        {
+          "variant": "direct_2x16",
+          "original_relative_process_range": 0.11687258822473999
+        },
+        {
+          "variant": "direct_2x32",
+          "original_relative_process_range": 0.1354202565445331
+        },
+        {
+          "variant": "direct_3x16",
+          "original_relative_process_range": 0.12979278844391842
+        },
+        {
+          "variant": "direct_3x24",
+          "original_relative_process_range": 0.11604985451977787
+        },
+        {
+          "variant": "direct_3x8",
+          "original_relative_process_range": 0.1853324468247501
+        },
+        {
+          "variant": "direct_4x16",
+          "original_relative_process_range": 0.13027626289921765
+        },
+        {
+          "variant": "direct_5x16",
+          "original_relative_process_range": 0.11695603238709659
+        },
+        {
+          "variant": "direct_5x16_panel256",
+          "original_relative_process_range": 0.2479038522779003
+        },
+        {
+          "variant": "direct_5x16_panel64",
+          "original_relative_process_range": 0.15834217145837726
+        },
+        {
+          "variant": "direct_6x16",
+          "original_relative_process_range": 0.11361519503313158
+        },
+        {
+          "variant": "direct_7x8",
+          "original_relative_process_range": 0.11555601922268219
+        },
+        {
+          "variant": "direct_8x8",
+          "original_relative_process_range": 0.10110304417144618
+        },
+        {
+          "variant": "direct_9x8",
+          "original_relative_process_range": 0.11472268467278648
+        },
+        {
+          "variant": "nofma_5x16",
+          "original_relative_process_range": 0.1707555515424209
+        },
+        {
+          "variant": "pressure_3x32",
+          "original_relative_process_range": 0.12021473213454512
+        },
+        {
+          "variant": "pressure_5x24",
+          "original_relative_process_range": 0.1388922788219448
+        }
+      ]
+    },
+    {
+      "case_id": "s320-i001-n184",
+      "shape_id": "1x80x40x40x80",
+      "representative_index": 14,
+      "triggers": [
+        {
+          "variant": "direct_11x8",
+          "original_relative_process_range": 0.1055652298547207
+        },
+        {
+          "variant": "direct_13x8",
+          "original_relative_process_range": 0.12167895375763924
+        },
+        {
+          "variant": "direct_14x8",
+          "original_relative_process_range": 0.1429815599307709
+        },
+        {
+          "variant": "direct_1x8",
+          "original_relative_process_range": 0.1186240584723512
+        }
+      ]
+    },
+    {
+      "case_id": "s320-i001-n192",
+      "shape_id": "1x64x20x20x64",
+      "representative_index": 15,
+      "triggers": [
+        {
+          "variant": "direct_3x16",
+          "original_relative_process_range": 0.10328663944623293
+        },
+        {
+          "variant": "direct_9x8",
+          "original_relative_process_range": 0.11072141106568652
+        }
+      ]
+    },
+    {
+      "case_id": "s320-i001-n229",
+      "shape_id": "1x16x4x2100x1",
+      "representative_index": 19,
+      "triggers": [
+        {
+          "variant": "direct_10x8",
+          "original_relative_process_range": 0.28867873891287493
+        },
+        {
+          "variant": "direct_11x8",
+          "original_relative_process_range": 0.2909939072050891
+        },
+        {
+          "variant": "direct_12x8",
+          "original_relative_process_range": 0.29091028147561093
+        },
+        {
+          "variant": "direct_13x8",
+          "original_relative_process_range": 0.2875631112610301
+        },
+        {
+          "variant": "direct_14x8",
+          "original_relative_process_range": 0.2887043027831942
+        },
+        {
+          "variant": "direct_1x16",
+          "original_relative_process_range": 0.12991292316440442
+        },
+        {
+          "variant": "direct_1x24",
+          "original_relative_process_range": 0.1725209669664344
+        },
+        {
+          "variant": "direct_1x8",
+          "original_relative_process_range": 0.28914874808336294
+        },
+        {
+          "variant": "direct_2x16",
+          "original_relative_process_range": 0.30013573532036286
+        },
+        {
+          "variant": "direct_2x24",
+          "original_relative_process_range": 0.2703603235724949
+        },
+        {
+          "variant": "direct_2x32",
+          "original_relative_process_range": 0.2911074444459874
+        },
+        {
+          "variant": "direct_2x40",
+          "original_relative_process_range": 0.29863105779379256
+        },
+        {
+          "variant": "direct_2x8",
+          "original_relative_process_range": 0.29769408893450333
+        },
+        {
+          "variant": "direct_3x16",
+          "original_relative_process_range": 0.30000213536730447
+        },
+        {
+          "variant": "direct_3x24",
+          "original_relative_process_range": 0.29664520283617496
+        },
+        {
+          "variant": "direct_3x8",
+          "original_relative_process_range": 0.29520280988488495
+        },
+        {
+          "variant": "direct_4x16",
+          "original_relative_process_range": 0.28490662783700216
+        },
+        {
+          "variant": "direct_4x24",
+          "original_relative_process_range": 0.28560745727081394
+        },
+        {
+          "variant": "direct_4x8",
+          "original_relative_process_range": 0.2852891071812824
+        },
+        {
+          "variant": "direct_5x16",
+          "original_relative_process_range": 0.2864706838815631
+        },
+        {
+          "variant": "direct_5x16_panel256",
+          "original_relative_process_range": 0.29080599599806967
+        },
+        {
+          "variant": "direct_5x16_panel64",
+          "original_relative_process_range": 0.290985622915514
+        },
+        {
+          "variant": "direct_5x8",
+          "original_relative_process_range": 0.2858430958840516
+        },
+        {
+          "variant": "direct_6x16",
+          "original_relative_process_range": 0.28421819107287843
+        },
+        {
+          "variant": "direct_6x8",
+          "original_relative_process_range": 0.2934295260791682
+        },
+        {
+          "variant": "direct_7x8",
+          "original_relative_process_range": 0.28816774778750676
+        },
+        {
+          "variant": "direct_8x8",
+          "original_relative_process_range": 0.2886050149970715
+        },
+        {
+          "variant": "direct_9x8",
+          "original_relative_process_range": 0.2930971369577563
+        },
+        {
+          "variant": "nofma_4x24",
+          "original_relative_process_range": 0.2992529871832813
+        },
+        {
+          "variant": "nofma_5x16",
+          "original_relative_process_range": 0.2974458100441949
+        },
+        {
+          "variant": "pressure_3x32",
+          "original_relative_process_range": 0.2889070235132602
+        },
+        {
+          "variant": "pressure_5x24",
+          "original_relative_process_range": 0.2944269612519277
+        }
+      ]
+    },
+    {
+      "case_id": "s640-i001-n068",
+      "shape_id": "1x256x40x40x128",
+      "representative_index": 25,
+      "triggers": [
+        {
+          "variant": "direct_10x8",
+          "original_relative_process_range": 0.32849335575718536
+        },
+        {
+          "variant": "direct_11x8",
+          "original_relative_process_range": 0.3091071133727705
+        },
+        {
+          "variant": "direct_12x8",
+          "original_relative_process_range": 0.2916179142466368
+        },
+        {
+          "variant": "direct_13x8",
+          "original_relative_process_range": 0.3141753148762132
+        },
+        {
+          "variant": "direct_14x8",
+          "original_relative_process_range": 0.19313883646819793
+        },
+        {
+          "variant": "direct_1x16",
+          "original_relative_process_range": 0.6124896900045486
+        },
+        {
+          "variant": "direct_1x24",
+          "original_relative_process_range": 0.2838369053904401
+        },
+        {
+          "variant": "direct_1x32",
+          "original_relative_process_range": 0.36168373918224106
+        },
+        {
+          "variant": "direct_1x40",
+          "original_relative_process_range": 0.20975551279871057
+        },
+        {
+          "variant": "direct_1x48",
+          "original_relative_process_range": 0.25847190123023034
+        },
+        {
+          "variant": "direct_1x56",
+          "original_relative_process_range": 0.13234390919796146
+        },
+        {
+          "variant": "direct_1x8",
+          "original_relative_process_range": 0.5017690533636824
+        },
+        {
+          "variant": "direct_2x16",
+          "original_relative_process_range": 0.46995223829115657
+        },
+        {
+          "variant": "direct_2x24",
+          "original_relative_process_range": 0.3865378622938912
+        },
+        {
+          "variant": "direct_2x32",
+          "original_relative_process_range": 0.34669064598484983
+        },
+        {
+          "variant": "direct_2x40",
+          "original_relative_process_range": 0.3237875617657864
+        },
+        {
+          "variant": "direct_2x8",
+          "original_relative_process_range": 0.6069625200015655
+        },
+        {
+          "variant": "direct_3x16",
+          "original_relative_process_range": 0.4853487980378503
+        },
+        {
+          "variant": "direct_3x24",
+          "original_relative_process_range": 0.37584329129687455
+        },
+        {
+          "variant": "direct_3x8",
+          "original_relative_process_range": 0.4826906887154262
+        },
+        {
+          "variant": "direct_4x16",
+          "original_relative_process_range": 0.387242409721019
+        },
+        {
+          "variant": "direct_4x24",
+          "original_relative_process_range": 0.1817530017238018
+        },
+        {
+          "variant": "direct_4x8",
+          "original_relative_process_range": 0.46038311347711264
+        },
+        {
+          "variant": "direct_5x16",
+          "original_relative_process_range": 0.31859194077299136
+        },
+        {
+          "variant": "direct_5x16_panel256",
+          "original_relative_process_range": 0.3485153882221196
+        },
+        {
+          "variant": "direct_5x16_panel64",
+          "original_relative_process_range": 0.4864970013540966
+        },
+        {
+          "variant": "direct_5x8",
+          "original_relative_process_range": 0.42747938541749936
+        },
+        {
+          "variant": "direct_6x16",
+          "original_relative_process_range": 0.2677220706733025
+        },
+        {
+          "variant": "direct_6x8",
+          "original_relative_process_range": 0.37329927734575197
+        },
+        {
+          "variant": "direct_7x8",
+          "original_relative_process_range": 0.3452709796525816
+        },
+        {
+          "variant": "direct_8x8",
+          "original_relative_process_range": 0.2919666481548446
+        },
+        {
+          "variant": "direct_9x8",
+          "original_relative_process_range": 0.2892370473595506
+        },
+        {
+          "variant": "nofma_4x24",
+          "original_relative_process_range": 0.3141309431234005
+        },
+        {
+          "variant": "pressure_3x32",
+          "original_relative_process_range": 0.42868557626140175
+        },
+        {
+          "variant": "pressure_5x24",
+          "original_relative_process_range": 0.44141463295705863
+        }
+      ]
+    },
+    {
+      "case_id": "s640-i001-n086",
+      "shape_id": "1x384x20x20x256",
+      "representative_index": 27,
+      "triggers": [
+        {
+          "variant": "direct_10x8",
+          "original_relative_process_range": 0.32283070225282506
+        },
+        {
+          "variant": "direct_11x8",
+          "original_relative_process_range": 0.2571107233937187
+        },
+        {
+          "variant": "direct_12x8",
+          "original_relative_process_range": 0.23802601391487133
+        },
+        {
+          "variant": "direct_13x8",
+          "original_relative_process_range": 0.29151031880974715
+        },
+        {
+          "variant": "direct_14x8",
+          "original_relative_process_range": 0.2197965403180834
+        },
+        {
+          "variant": "direct_1x16",
+          "original_relative_process_range": 1.102826372651914
+        },
+        {
+          "variant": "direct_1x24",
+          "original_relative_process_range": 0.28026691412223736
+        },
+        {
+          "variant": "direct_1x32",
+          "original_relative_process_range": 0.3205422681513059
+        },
+        {
+          "variant": "direct_1x40",
+          "original_relative_process_range": 0.22740637230668057
+        },
+        {
+          "variant": "direct_1x48",
+          "original_relative_process_range": 0.2161342383199461
+        },
+        {
+          "variant": "direct_1x8",
+          "original_relative_process_range": 0.9608094567861143
+        },
+        {
+          "variant": "direct_2x16",
+          "original_relative_process_range": 1.0823169946560263
+        },
+        {
+          "variant": "direct_2x24",
+          "original_relative_process_range": 0.3834219700002876
+        },
+        {
+          "variant": "direct_2x32",
+          "original_relative_process_range": 0.3746288258461563
+        },
+        {
+          "variant": "direct_2x40",
+          "original_relative_process_range": 0.4670329767166507
+        },
+        {
+          "variant": "direct_2x8",
+          "original_relative_process_range": 1.333747819651634
+        },
+        {
+          "variant": "direct_3x16",
+          "original_relative_process_range": 1.037872534436755
+        },
+        {
+          "variant": "direct_3x24",
+          "original_relative_process_range": 0.4511220208149295
+        },
+        {
+          "variant": "direct_3x8",
+          "original_relative_process_range": 1.1911467029859937
+        },
+        {
+          "variant": "direct_4x16",
+          "original_relative_process_range": 0.5733209459883113
+        },
+        {
+          "variant": "direct_4x24",
+          "original_relative_process_range": 0.11219198722941012
+        },
+        {
+          "variant": "direct_4x8",
+          "original_relative_process_range": 0.7911717611838675
+        },
+        {
+          "variant": "direct_5x16",
+          "original_relative_process_range": 0.42440057814765136
+        },
+        {
+          "variant": "direct_5x16_panel256",
+          "original_relative_process_range": 0.43297637008040823
+        },
+        {
+          "variant": "direct_5x16_panel64",
+          "original_relative_process_range": 0.5610737336419966
+        },
+        {
+          "variant": "direct_5x8",
+          "original_relative_process_range": 0.7035435619277854
+        },
+        {
+          "variant": "direct_6x16",
+          "original_relative_process_range": 0.3658018118199989
+        },
+        {
+          "variant": "direct_6x8",
+          "original_relative_process_range": 0.6114468792852773
+        },
+        {
+          "variant": "direct_7x8",
+          "original_relative_process_range": 0.4859157685822014
+        },
+        {
+          "variant": "direct_8x8",
+          "original_relative_process_range": 0.35638598447452163
+        },
+        {
+          "variant": "direct_9x8",
+          "original_relative_process_range": 0.3476742047385194
+        },
+        {
+          "variant": "nofma_4x24",
+          "original_relative_process_range": 0.20590320043504495
+        },
+        {
+          "variant": "nofma_5x16",
+          "original_relative_process_range": 0.22967757402050784
+        },
+        {
+          "variant": "pressure_3x32",
+          "original_relative_process_range": 0.44434106642479326
+        },
+        {
+          "variant": "pressure_5x24",
+          "original_relative_process_range": 0.44512237700036983
+        }
+      ]
+    },
+    {
+      "case_id": "s640-i001-n096",
+      "shape_id": "1x512x20x20x256",
+      "representative_index": 28,
+      "triggers": [
+        {
+          "variant": "direct_1x16",
+          "original_relative_process_range": 0.22391846497451495
+        },
+        {
+          "variant": "direct_1x32",
+          "original_relative_process_range": 0.10624369705560387
+        },
+        {
+          "variant": "direct_3x8",
+          "original_relative_process_range": 0.15406190327957717
+        },
+        {
+          "variant": "direct_4x16",
+          "original_relative_process_range": 0.13653044253207172
+        },
+        {
+          "variant": "direct_5x16",
+          "original_relative_process_range": 0.17427994972135977
+        },
+        {
+          "variant": "direct_5x16_panel256",
+          "original_relative_process_range": 0.1446486053416382
+        },
+        {
+          "variant": "direct_5x16_panel64",
+          "original_relative_process_range": 0.288227284130935
+        },
+        {
+          "variant": "direct_6x16",
+          "original_relative_process_range": 0.14053033650667965
+        },
+        {
+          "variant": "nofma_5x16",
+          "original_relative_process_range": 0.31552450859445674
+        }
+      ]
+    },
+    {
+      "case_id": "s640-i001-n103",
+      "shape_id": "1x384x40x40x128",
+      "representative_index": 29,
+      "triggers": [
+        {
+          "variant": "direct_10x8",
+          "original_relative_process_range": 0.10805097411490495
+        },
+        {
+          "variant": "direct_11x8",
+          "original_relative_process_range": 0.13212890548264639
+        },
+        {
+          "variant": "direct_12x8",
+          "original_relative_process_range": 0.10119893830396715
+        },
+        {
+          "variant": "direct_1x16",
+          "original_relative_process_range": 0.30973064471438216
+        },
+        {
+          "variant": "direct_1x32",
+          "original_relative_process_range": 0.1510100545970091
+        },
+        {
+          "variant": "direct_1x48",
+          "original_relative_process_range": 0.10107506513599368
+        },
+        {
+          "variant": "direct_2x8",
+          "original_relative_process_range": 0.11778091328895592
+        },
+        {
+          "variant": "direct_3x8",
+          "original_relative_process_range": 0.25273080776138646
+        },
+        {
+          "variant": "direct_4x16",
+          "original_relative_process_range": 0.16979595797352268
+        },
+        {
+          "variant": "direct_4x24",
+          "original_relative_process_range": 0.11020300194578968
+        },
+        {
+          "variant": "direct_5x16",
+          "original_relative_process_range": 0.2043476778907846
+        },
+        {
+          "variant": "direct_5x16_panel256",
+          "original_relative_process_range": 0.18221489674634944
+        },
+        {
+          "variant": "direct_5x16_panel64",
+          "original_relative_process_range": 0.15315536552099462
+        },
+        {
+          "variant": "direct_6x16",
+          "original_relative_process_range": 0.20549532318240213
+        },
+        {
+          "variant": "direct_7x8",
+          "original_relative_process_range": 0.12475147035609109
+        },
+        {
+          "variant": "direct_8x8",
+          "original_relative_process_range": 0.14018664660329674
+        },
+        {
+          "variant": "direct_9x8",
+          "original_relative_process_range": 0.14312206760351862
+        },
+        {
+          "variant": "nofma_5x16",
+          "original_relative_process_range": 0.2975974402115979
+        },
+        {
+          "variant": "pressure_3x32",
+          "original_relative_process_range": 0.10456043839516976
+        }
+      ]
+    },
+    {
+      "case_id": "s640-i001-n114",
+      "shape_id": "1x192x40x40x128",
+      "representative_index": 30,
+      "triggers": [
+        {
+          "variant": "direct_10x8",
+          "original_relative_process_range": 0.13300631970581886
+        },
+        {
+          "variant": "direct_11x8",
+          "original_relative_process_range": 0.16598783270677048
+        },
+        {
+          "variant": "direct_12x8",
+          "original_relative_process_range": 0.11630314844775405
+        },
+        {
+          "variant": "direct_1x16",
+          "original_relative_process_range": 0.26017814399189526
+        },
+        {
+          "variant": "direct_1x32",
+          "original_relative_process_range": 0.1724060577182043
+        },
+        {
+          "variant": "direct_2x16",
+          "original_relative_process_range": 0.17774749458189723
+        },
+        {
+          "variant": "direct_2x32",
+          "original_relative_process_range": 0.14639479299376618
+        },
+        {
+          "variant": "direct_2x40",
+          "original_relative_process_range": 0.11245987792306217
+        },
+        {
+          "variant": "direct_2x8",
+          "original_relative_process_range": 0.1344911016777504
+        },
+        {
+          "variant": "direct_3x16",
+          "original_relative_process_range": 0.19355334304596522
+        },
+        {
+          "variant": "direct_3x8",
+          "original_relative_process_range": 0.34479762199644587
+        },
+        {
+          "variant": "direct_4x16",
+          "original_relative_process_range": 0.11464335165329807
+        },
+        {
+          "variant": "direct_4x24",
+          "original_relative_process_range": 0.1036198082586691
+        },
+        {
+          "variant": "direct_5x16",
+          "original_relative_process_range": 0.1266722281098844
+        },
+        {
+          "variant": "direct_5x16_panel256",
+          "original_relative_process_range": 0.5147003745472639
+        },
+        {
+          "variant": "direct_5x16_panel64",
+          "original_relative_process_range": 0.28468827809696795
+        },
+        {
+          "variant": "direct_6x16",
+          "original_relative_process_range": 0.12178409121019261
+        },
+        {
+          "variant": "direct_6x8",
+          "original_relative_process_range": 0.10321505846428974
+        },
+        {
+          "variant": "direct_7x8",
+          "original_relative_process_range": 0.1361226156817711
+        },
+        {
+          "variant": "direct_8x8",
+          "original_relative_process_range": 0.1367812544425
+        },
+        {
+          "variant": "direct_9x8",
+          "original_relative_process_range": 0.14203543784009495
+        },
+        {
+          "variant": "nofma_4x24",
+          "original_relative_process_range": 0.11710329927094636
+        },
+        {
+          "variant": "nofma_5x16",
+          "original_relative_process_range": 0.2044146326340758
+        }
+      ]
+    },
+    {
+      "case_id": "s640-i001-n121",
+      "shape_id": "1x192x80x80x64",
+      "representative_index": 31,
+      "triggers": [
+        {
+          "variant": "direct_10x8",
+          "original_relative_process_range": 0.27758009816433055
+        },
+        {
+          "variant": "direct_11x8",
+          "original_relative_process_range": 0.35191522009360965
+        },
+        {
+          "variant": "direct_12x8",
+          "original_relative_process_range": 0.26105340425765655
+        },
+        {
+          "variant": "direct_13x8",
+          "original_relative_process_range": 0.37946763652589427
+        },
+        {
+          "variant": "direct_14x8",
+          "original_relative_process_range": 0.3195302284905034
+        },
+        {
+          "variant": "direct_1x24",
+          "original_relative_process_range": 0.336271124177042
+        },
+        {
+          "variant": "direct_1x40",
+          "original_relative_process_range": 0.2082884257334019
+        },
+        {
+          "variant": "direct_1x56",
+          "original_relative_process_range": 0.15327598157235062
+        },
+        {
+          "variant": "direct_1x8",
+          "original_relative_process_range": 0.5196616210319224
+        },
+        {
+          "variant": "direct_2x16",
+          "original_relative_process_range": 0.24875160440430566
+        },
+        {
+          "variant": "direct_2x24",
+          "original_relative_process_range": 0.3676146913096066
+        },
+        {
+          "variant": "direct_2x32",
+          "original_relative_process_range": 0.2332160757552254
+        },
+        {
+          "variant": "direct_2x40",
+          "original_relative_process_range": 0.2477766701112872
+        },
+        {
+          "variant": "direct_2x8",
+          "original_relative_process_range": 0.5496099275084498
+        },
+        {
+          "variant": "direct_3x16",
+          "original_relative_process_range": 0.30548466327807067
+        },
+        {
+          "variant": "direct_3x24",
+          "original_relative_process_range": 0.3416307355194616
+        },
+        {
+          "variant": "direct_3x8",
+          "original_relative_process_range": 0.3498375420165825
+        },
+        {
+          "variant": "direct_4x16",
+          "original_relative_process_range": 0.15320458060715067
+        },
+        {
+          "variant": "direct_4x24",
+          "original_relative_process_range": 0.19608288250564146
+        },
+        {
+          "variant": "direct_4x8",
+          "original_relative_process_range": 0.4291904249699737
+        },
+        {
+          "variant": "direct_5x16",
+          "original_relative_process_range": 0.2629173925057974
+        },
+        {
+          "variant": "direct_5x16_panel256",
+          "original_relative_process_range": 0.19719852954613223
+        },
+        {
+          "variant": "direct_5x16_panel64",
+          "original_relative_process_range": 0.1783472204432189
+        },
+        {
+          "variant": "direct_5x8",
+          "original_relative_process_range": 0.41296757196894945
+        },
+        {
+          "variant": "direct_6x16",
+          "original_relative_process_range": 0.25488652129475076
+        },
+        {
+          "variant": "direct_6x8",
+          "original_relative_process_range": 0.35008258562344063
+        },
+        {
+          "variant": "direct_7x8",
+          "original_relative_process_range": 0.279356457820561
+        },
+        {
+          "variant": "direct_8x8",
+          "original_relative_process_range": 0.2185146681886372
+        },
+        {
+          "variant": "direct_9x8",
+          "original_relative_process_range": 0.23288514269875202
+        },
+        {
+          "variant": "nofma_4x24",
+          "original_relative_process_range": 0.22293665403969218
+        },
+        {
+          "variant": "nofma_5x16",
+          "original_relative_process_range": 0.2675529645629133
+        },
+        {
+          "variant": "pressure_3x32",
+          "original_relative_process_range": 0.3405910348124345
+        },
+        {
+          "variant": "pressure_5x24",
+          "original_relative_process_range": 0.38365998433682025
+        }
+      ]
+    },
+    {
+      "case_id": "s640-i001-n132",
+      "shape_id": "1x96x80x80x64",
+      "representative_index": 32,
+      "triggers": [
+        {
+          "variant": "direct_10x8",
+          "original_relative_process_range": 0.22485511743307354
+        },
+        {
+          "variant": "direct_11x8",
+          "original_relative_process_range": 0.29490833973203895
+        },
+        {
+          "variant": "direct_12x8",
+          "original_relative_process_range": 0.21370948273597998
+        },
+        {
+          "variant": "direct_13x8",
+          "original_relative_process_range": 0.3356589259666114
+        },
+        {
+          "variant": "direct_14x8",
+          "original_relative_process_range": 0.27753190411282624
+        },
+        {
+          "variant": "direct_1x16",
+          "original_relative_process_range": 1.1737479561422124
+        },
+        {
+          "variant": "direct_1x24",
+          "original_relative_process_range": 0.32340952523794503
+        },
+        {
+          "variant": "direct_1x32",
+          "original_relative_process_range": 0.43398823055569824
+        },
+        {
+          "variant": "direct_1x40",
+          "original_relative_process_range": 0.2065522598192591
+        },
+        {
+          "variant": "direct_1x48",
+          "original_relative_process_range": 0.33169675386661224
+        },
+        {
+          "variant": "direct_1x56",
+          "original_relative_process_range": 0.15569073641389714
+        },
+        {
+          "variant": "direct_1x8",
+          "original_relative_process_range": 0.4694012480081916
+        },
+        {
+          "variant": "direct_2x16",
+          "original_relative_process_range": 0.5329507628804437
+        },
+        {
+          "variant": "direct_2x24",
+          "original_relative_process_range": 0.3960672946841939
+        },
+        {
+          "variant": "direct_2x32",
+          "original_relative_process_range": 0.31789310472057875
+        },
+        {
+          "variant": "direct_2x40",
+          "original_relative_process_range": 0.2621044303027531
+        },
+        {
+          "variant": "direct_2x8",
+          "original_relative_process_range": 0.5547909984752574
+        },
+        {
+          "variant": "direct_3x16",
+          "original_relative_process_range": 0.5330300437066499
+        },
+        {
+          "variant": "direct_3x24",
+          "original_relative_process_range": 0.3674057981090567
+        },
+        {
+          "variant": "direct_3x8",
+          "original_relative_process_range": 0.34583524377496927
+        },
+        {
+          "variant": "direct_4x16",
+          "original_relative_process_range": 0.41639233734326975
+        },
+        {
+          "variant": "direct_4x24",
+          "original_relative_process_range": 0.17303582670296314
+        },
+        {
+          "variant": "direct_4x8",
+          "original_relative_process_range": 0.41683833780852864
+        },
+        {
+          "variant": "direct_5x16",
+          "original_relative_process_range": 0.3052743754137245
+        },
+        {
+          "variant": "direct_5x16_panel256",
+          "original_relative_process_range": 0.29010922289658075
+        },
+        {
+          "variant": "direct_5x16_panel64",
+          "original_relative_process_range": 0.2746601157954053
+        },
+        {
+          "variant": "direct_5x8",
+          "original_relative_process_range": 0.381153182784331
+        },
+        {
+          "variant": "direct_6x16",
+          "original_relative_process_range": 0.2683488443573187
+        },
+        {
+          "variant": "direct_6x8",
+          "original_relative_process_range": 0.3358523907487273
+        },
+        {
+          "variant": "direct_7x8",
+          "original_relative_process_range": 0.2513284588947915
+        },
+        {
+          "variant": "direct_8x8",
+          "original_relative_process_range": 0.18129579531940607
+        },
+        {
+          "variant": "direct_9x8",
+          "original_relative_process_range": 0.18121143927108418
+        },
+        {
+          "variant": "nofma_4x24",
+          "original_relative_process_range": 0.329623665771903
+        },
+        {
+          "variant": "nofma_5x16",
+          "original_relative_process_range": 0.18463432596682824
+        },
+        {
+          "variant": "pressure_3x32",
+          "original_relative_process_range": 0.35888330343073443
+        },
+        {
+          "variant": "pressure_5x24",
+          "original_relative_process_range": 0.4486161815693197
+        }
+      ]
+    },
+    {
+      "case_id": "s640-i001-n184",
+      "shape_id": "1x80x80x80x80",
+      "representative_index": 33,
+      "triggers": [
+        {
+          "variant": "direct_10x8",
+          "original_relative_process_range": 0.14783341489018084
+        },
+        {
+          "variant": "direct_11x8",
+          "original_relative_process_range": 0.19530277362109733
+        },
+        {
+          "variant": "direct_12x8",
+          "original_relative_process_range": 0.3482698790539776
+        },
+        {
+          "variant": "direct_13x8",
+          "original_relative_process_range": 0.17554237061807568
+        },
+        {
+          "variant": "direct_14x8",
+          "original_relative_process_range": 0.4049578377356687
+        },
+        {
+          "variant": "direct_1x16",
+          "original_relative_process_range": 1.211256962821363
+        },
+        {
+          "variant": "direct_1x24",
+          "original_relative_process_range": 0.43768272230139094
+        },
+        {
+          "variant": "direct_1x32",
+          "original_relative_process_range": 0.5295288378806636
+        },
+        {
+          "variant": "direct_1x40",
+          "original_relative_process_range": 0.2631064037299883
+        },
+        {
+          "variant": "direct_1x48",
+          "original_relative_process_range": 0.32852487224738375
+        },
+        {
+          "variant": "direct_1x56",
+          "original_relative_process_range": 0.1608080750196253
+        },
+        {
+          "variant": "direct_1x8",
+          "original_relative_process_range": 0.8499093113983944
+        },
+        {
+          "variant": "direct_2x16",
+          "original_relative_process_range": 0.7761383613944237
+        },
+        {
+          "variant": "direct_2x24",
+          "original_relative_process_range": 0.6065224751540154
+        },
+        {
+          "variant": "direct_2x32",
+          "original_relative_process_range": 0.5141164242097372
+        },
+        {
+          "variant": "direct_2x40",
+          "original_relative_process_range": 0.3814803447170082
+        },
+        {
+          "variant": "direct_2x8",
+          "original_relative_process_range": 1.234213721331498
+        },
+        {
+          "variant": "direct_3x16",
+          "original_relative_process_range": 0.7602512197653898
+        },
+        {
+          "variant": "direct_3x24",
+          "original_relative_process_range": 0.6529984832499446
+        },
+        {
+          "variant": "direct_3x8",
+          "original_relative_process_range": 0.6190984880605904
+        },
+        {
+          "variant": "direct_4x16",
+          "original_relative_process_range": 0.5241495625803064
+        },
+        {
+          "variant": "direct_4x24",
+          "original_relative_process_range": 0.168963541884845
+        },
+        {
+          "variant": "direct_4x8",
+          "original_relative_process_range": 0.6602058317687083
+        },
+        {
+          "variant": "direct_5x16",
+          "original_relative_process_range": 0.2880225750598787
+        },
+        {
+          "variant": "direct_5x16_panel256",
+          "original_relative_process_range": 0.29119703198341185
+        },
+        {
+          "variant": "direct_5x16_panel64",
+          "original_relative_process_range": 0.28468161068084474
+        },
+        {
+          "variant": "direct_5x8",
+          "original_relative_process_range": 0.5500261132009857
+        },
+        {
+          "variant": "direct_6x16",
+          "original_relative_process_range": 0.24665883031672395
+        },
+        {
+          "variant": "direct_6x8",
+          "original_relative_process_range": 0.43330972514742905
+        },
+        {
+          "variant": "direct_7x8",
+          "original_relative_process_range": 0.3725817954671235
+        },
+        {
+          "variant": "direct_8x8",
+          "original_relative_process_range": 0.23151480632213578
+        },
+        {
+          "variant": "direct_9x8",
+          "original_relative_process_range": 0.38744449683040966
+        },
+        {
+          "variant": "nofma_4x24",
+          "original_relative_process_range": 0.4531998838868256
+        },
+        {
+          "variant": "pressure_3x32",
+          "original_relative_process_range": 0.6766589364993066
+        },
+        {
+          "variant": "pressure_5x24",
+          "original_relative_process_range": 0.778331565528458
+        }
+      ]
+    }
+  ],
+  "binary_sha256": "c580207a3ca581b5cf202fa23e94864662aeb9f28dece14fd04d008ee1b68662",
+  "build_identities": {
+    "build/libp2.so": "c580207a3ca581b5cf202fa23e94864662aeb9f28dece14fd04d008ee1b68662",
+    "build/p2.intel.s": "77da3e691d2a39d6418a1371dc83bacadaaca2f009f5f0eb22a87761ac024382",
+    "build/libp2.disassembly.txt": "0ec24686210bbf6f8e45c038dd33d6fbcafd63133d3292f48388c69d1a3aefb6",
+    "build/compiler.txt": "f4895a731c57603df3662adff9f5d69ae764d6147b226f4028f324c8f6088dd2",
+    "build/command.txt": "8d08dc4e069173c7140222aca09e26c514f525a781c293e6a978954c02517f80",
+    "build/guard_pages": "10ca3b27f3eb8236642bedd418dcd19b5f17722d5a6c723b703897c59aa186d6",
+    "build/guard_sanitized": "d711c28ff52b4247706197c73c011212c62f16e40fba501aa3b99f9a4987c77a"
+  },
+  "compiled_source_hashes": {
+    "src/dispatch_generated.inc": "1c1d5b0bfd444b02fffb56bfaaba3d7f37072c1b1351871c3a5f53d8c44c5a31",
+    "src/guard_pages.cpp": "ccc7d3b783c003ac036323d7dc27c81a9fe33e94aeb293be94a37331220f665f",
+    "src/p2.cpp": "acd2e799e613acf29cc26761dc8a97e0dc4654f99b232fc9c2355152125a5a38",
+    "src/perf_counter.cpp": "a273ce49baa01bf6bf312299f9a6f83367190e36d5a015a742bdbbc9ecd1b890",
+    "src/tiles_generated.h": "8e1fd3d8173dc3ad8031c9ab153725e6d920506fdd84ba2440e98417d4cb26f8",
+    "src/variant_count_generated.h": "406274983d27393320d6c30951b85782e6bf844c8f1c2d37bc75c8d114e0b915",
+    "src/variant_meta_generated.h": "e881eb3c5efdcabc024247021b870b7f8f18b998c9c6fc44d49498133b9938c3",
+    "src/vec8.h": "cd0ea7527ed7ce94e350c8ae051be6ea04036b113fe63015ed2be2f365e6208b",
+    "include/p2.h": "120c324649f1fb00ed0f5cc874695bb1ae0fe099c1c8449b056daa929777673c",
+    "configs/variants.json": "c949a39da5ac4e56e0fc2716acf2ebbd7be00d75554792e866fb30fabd34d63c",
+    "data/cases/cases.json": "559ff3c94961a01e8177f3b46078cf028e424e24aaabde4631f607ba44456392"
+  },
+  "baseline_library_hashes": {
+    ".venv-target/lib/python3.11/site-packages/cv2/python-3.11/cv2.cpython-311-x86_64-linux-gnu.so": "6bb90e01d661bba1acfdf15c063729577b5c8cc29617f7cfafdcf85fe109f3ec",
+    "build/opencv-reference/install/lib64/libopencv_core.so.4.12.0": "5083e2c612e6b306687ddc488e5808b5747dd5633c73feb02e89c1e0c99161cf",
+    "build/opencv-reference/install/lib64/libopencv_dnn.so.4.12.0": "4d6318c6b53dd3a7499c546e2e7c4ac2466126e4fa8ed85e2f4ecb469f362fc1",
+    "build/opencv-reference/install/lib64/libopencv_imgproc.so.4.12.0": "71b07a42df9efe8c560c0c05a8a09fc4007978e7c1bcf67cbfc254f75ed81697"
+  },
+  "input_hashes": {
+    "data/cases/s320-i001-n006/input.npy": "b799c334c0e32b6154ea36f04566ff203274c5e89bd5974443d137c6539794df",
+    "data/cases/s320-i001-n006/weights.npy": "29865a5105732c7ae7f4f9c65abc3c3e6e68fc5228daa87f95ae38bda6c25dc9",
+    "data/cases/s320-i001-n006/bias.npy": "f1c4952b2dac57477f9fc9e1261afff29cba6a117dfe7eab22b5d7aa353b45a1",
+    "data/cases/s320-i001-n006/conv_ref.npy": "0fb6d9a7fdded6486042b625409cf119599c7d5ac08a26c553b9aabe0913de74",
+    "data/cases/s320-i001-n103/input.npy": "626c05e5127efc1622e6bb9828dc36610aba52f71994df18d4d2b299ea294478",
+    "data/cases/s320-i001-n103/weights.npy": "c4f259bb64d7c2abf0967e22f0ba9e104e6489f2b7eecb224a95d050ff4556cf",
+    "data/cases/s320-i001-n103/bias.npy": "dc6ac8f1db096e892b5f43617519cf7934e50fccd41049e454a4ef2fb42f6848",
+    "data/cases/s320-i001-n103/conv_ref.npy": "3e8640dd06670bbb4a9f8d23c9647f588dd217946c657e475f670bbf11077ff2",
+    "data/cases/s320-i001-n114/input.npy": "97483ae6952d088e783effcdec45575f2ba66dc6ce97af3d0ca4e65ce5e7aba1",
+    "data/cases/s320-i001-n114/weights.npy": "80f66f0b260117a4875ef9f470f03328e6f544d666df315e98557f7ce9bf0307",
+    "data/cases/s320-i001-n114/bias.npy": "d977206d40ecae12ef5cab3e019f2227b007d9d4774d21a7ae0d07602eaa9c8d",
+    "data/cases/s320-i001-n114/conv_ref.npy": "e6a088000acf8cec9bb42f083e0a3e9324c1aaa157728e2fc82ac43e1d1f6e05",
+    "data/cases/s320-i001-n121/input.npy": "c0488eb7c18f5fcae4e978ce9c1688254a8827c23ec0adb9f7590d4ce207070b",
+    "data/cases/s320-i001-n121/weights.npy": "f66d4a84850393cf2ab80f9051e969fb6f57d6951839c13ccb8b21b8c7507e91",
+    "data/cases/s320-i001-n121/bias.npy": "85224df3b9543e91c7a923fa7a458415a60cf8ff22c268cd20647422204ccf60",
+    "data/cases/s320-i001-n121/conv_ref.npy": "5c1ea9be9b82cd1d92167ffea9bd627c2c984044032a3d25a4565fe4caa95ee5",
+    "data/cases/s320-i001-n132/input.npy": "049298964565ba50d90fff7b9c293e27f3fb2adabd9a08a3ad902ee6a92b2d3c",
+    "data/cases/s320-i001-n132/weights.npy": "5cd6b8da5e3b1d6781eff69d0595e09ffe79de000e8efbfc9035565d7fa4be66",
+    "data/cases/s320-i001-n132/bias.npy": "d583eee1b7118c6a9030c04cf0d373978124e85f32f642870e3f30533be847a0",
+    "data/cases/s320-i001-n132/conv_ref.npy": "9e353c288c3ed868846d40ed368f4a7370f31b2a0704ca81927ecc4b6458c9ee",
+    "data/cases/s320-i001-n184/input.npy": "d9a272559c0719bb2da5f853174833d5d5f94ae0144c203d8c5aefe0611f6dd3",
+    "data/cases/s320-i001-n184/weights.npy": "4b929a0e60b58e2a2307bc4e81d0ce92b2d057404c47ae24504362f509eb5ff8",
+    "data/cases/s320-i001-n184/bias.npy": "226d65af18d3a1ecc36e3f5ad35079f8dd6d330dcfc63f2e93fcfa3aed840508",
+    "data/cases/s320-i001-n184/conv_ref.npy": "af5b910ef740e053f31ff9d21ecf3124d399eed8bb43f32fdd60cd9201ee07a5",
+    "data/cases/s320-i001-n192/input.npy": "ed264a5d3694d77b7c24449b845e196184191ec66b8c5f8f8938e3fbc5ff70b0",
+    "data/cases/s320-i001-n192/weights.npy": "aaa6a567a648b898bdee0b127aa160c6e85023fd4e8a4b086abd7cd487911df8",
+    "data/cases/s320-i001-n192/bias.npy": "7ad1fdf022124fac6d2ee5de7344875c4d574646b56306468813aa0c8dd90fd3",
+    "data/cases/s320-i001-n192/conv_ref.npy": "f840ab6a85e1baa2f880481e8ae545e0b07d2d63431dcb77523bbc3ee56335de",
+    "data/cases/s320-i001-n229/input.npy": "10264d21dfa3d24446b0a75ccf7462cb4cb03150993d76bd7ac0cc471eeb4ab0",
+    "data/cases/s320-i001-n229/weights.npy": "f607faf0c2fc38409ae98a0ca08d242d808f2af06da55510a4311ab5f655630d",
+    "data/cases/s320-i001-n229/bias.npy": "579f4fc9e240b80aade6941d3fba86534d9e959a8520066318b52ed266243e65",
+    "data/cases/s320-i001-n229/conv_ref.npy": "45a753437207091b78df5d240d5b0ed9450ed76c40eb1f2af1c4a3a0ed40bbe9",
+    "data/cases/s640-i001-n068/input.npy": "c8dd505cc71934b81ae32a9b19c94f6f8b1d100644c4edeeb95b858edd644122",
+    "data/cases/s640-i001-n068/weights.npy": "df47c313904e7d3b63ce6bb6b873bc3835ba011d2d983583f00247f5b52e66b4",
+    "data/cases/s640-i001-n068/bias.npy": "2c76f08453acab13eb254021027dce0000261bcdea3d4be27151dee7b79ef9e7",
+    "data/cases/s640-i001-n068/conv_ref.npy": "40b90f38801141a3d5857feb9dfd39ee02d86618cdd53bf92bdc666432b9836a",
+    "data/cases/s640-i001-n086/input.npy": "7a1771a9635710547e95e724767b4d91382d9d1f6d726b925ee59af0b3af9de4",
+    "data/cases/s640-i001-n086/weights.npy": "03cf7dd6f5a4e7e31306fac68b7733ba1a16b54b6e4d218365d0c10ea5e9c016",
+    "data/cases/s640-i001-n086/bias.npy": "ca411e9139265f010e70c01f270fa9a589fc1feeaf16c6a4f647257556db9595",
+    "data/cases/s640-i001-n086/conv_ref.npy": "43e9f1b306b00855c3835d095478c9de73539bae2ec477322c6222ff07fd3c49",
+    "data/cases/s640-i001-n096/input.npy": "3bd26b6fdcf1fc9b1a34b543e34d75e373054b620864e05213645f4623feac76",
+    "data/cases/s640-i001-n096/weights.npy": "5f7d00a189066afc7572d6a5693c710522de9d8a02da1b27ee7e55fd5c15c48e",
+    "data/cases/s640-i001-n096/bias.npy": "fd17227898f61cdb6314bf3e40eded8f14ea6b97efb75eb50c96ef6e6a75b9be",
+    "data/cases/s640-i001-n096/conv_ref.npy": "521858871cd790b5c879aa13cf5167e656fd1fa35a6bd82859451693da37e243",
+    "data/cases/s640-i001-n103/input.npy": "576aaa9a9e39351efe408fa9a2a5f93ae5966c269f140023edbc8a187ad3cbd5",
+    "data/cases/s640-i001-n103/weights.npy": "c4f259bb64d7c2abf0967e22f0ba9e104e6489f2b7eecb224a95d050ff4556cf",
+    "data/cases/s640-i001-n103/bias.npy": "dc6ac8f1db096e892b5f43617519cf7934e50fccd41049e454a4ef2fb42f6848",
+    "data/cases/s640-i001-n103/conv_ref.npy": "9e1684e2e5255058c6b3f68406e49a9b4c764d69b6edd6db26d2728fdb1f3a51",
+    "data/cases/s640-i001-n114/input.npy": "a300b9a5e4ec13d267d2fb108001793280cbbb23e7b3bf5bfe7e13aa31f2cb60",
+    "data/cases/s640-i001-n114/weights.npy": "80f66f0b260117a4875ef9f470f03328e6f544d666df315e98557f7ce9bf0307",
+    "data/cases/s640-i001-n114/bias.npy": "d977206d40ecae12ef5cab3e019f2227b007d9d4774d21a7ae0d07602eaa9c8d",
+    "data/cases/s640-i001-n114/conv_ref.npy": "1b0fb55bf6fa86612c2b7fc55d9431c72be02fcb519e58cc8b75a6a28f807b13",
+    "data/cases/s640-i001-n121/input.npy": "6baafdceb03442a785b15e3740ada6ed83c90fd2d6ee8ff4aec8b3e086438b70",
+    "data/cases/s640-i001-n121/weights.npy": "f66d4a84850393cf2ab80f9051e969fb6f57d6951839c13ccb8b21b8c7507e91",
+    "data/cases/s640-i001-n121/bias.npy": "85224df3b9543e91c7a923fa7a458415a60cf8ff22c268cd20647422204ccf60",
+    "data/cases/s640-i001-n121/conv_ref.npy": "273f0c0a80f31142e88e8ca06e45be3f48cefd697ca1e43f231dd1c8aeee9e8e",
+    "data/cases/s640-i001-n132/input.npy": "7d1045ac280ad55eb43154dfc3b02cc8a89de1da113b1de05b619d3ebb5f7711",
+    "data/cases/s640-i001-n132/weights.npy": "5cd6b8da5e3b1d6781eff69d0595e09ffe79de000e8efbfc9035565d7fa4be66",
+    "data/cases/s640-i001-n132/bias.npy": "d583eee1b7118c6a9030c04cf0d373978124e85f32f642870e3f30533be847a0",
+    "data/cases/s640-i001-n132/conv_ref.npy": "13ab08e07c6d5c7903ee558f6210c774f32067d0fecc89fca192c0740862675f",
+    "data/cases/s640-i001-n184/input.npy": "6dbc172021a3510efdd15994bea3eeb68d60cf5ffb4a4af734ee8d4e7429229b",
+    "data/cases/s640-i001-n184/weights.npy": "4b929a0e60b58e2a2307bc4e81d0ce92b2d057404c47ae24504362f509eb5ff8",
+    "data/cases/s640-i001-n184/bias.npy": "226d65af18d3a1ecc36e3f5ad35079f8dd6d330dcfc63f2e93fcfa3aed840508",
+    "data/cases/s640-i001-n184/conv_ref.npy": "d74fac55dbd1a769cc849cc5087ba667a9c8cdbdb4407c7431ea410d5d45e7ae"
+  },
+  "protocol": {
+    "independent_processes": 5,
+    "batches": 7,
+    "minimum_measured_batch_seconds": 0.05,
+    "calibration_target_seconds": 0.075,
+    "warmup_calls_before_calibration": 5,
+    "warmup_calls_before_each_batch": 5,
+    "duration_retries_max": 4,
+    "quiet_window_seconds": 3,
+    "quiet_max_fraction": 0.1,
+    "quiet_wait_max_seconds": 60,
+    "worker_rotation": "(batch + original_representative_index + 11*(repeat-1)) % 44",
+    "variant_count": 44,
+    "scope": "separate amended follow-up, no replacement of original samples or selection policy"
+  },
+  "selection_source": "results/processed/performance_recomputed.csv (offline recheck of parent archive)",
+  "selection_source_sha256": "36c940f53e1f5dd2c49ad46a779bb08f931e6a43decf76535773e84c462f6d51",
+  "timing_helper_hashes": {
+    "tools/common.py": "32f867816bd1b5f69ba3caa5582b9193260fd96b4f4d5c74e1b897c6c3dde870",
+    "tools/benchmark.py": "e1d0c7c54cccd144a01b2992c9238c8792ae14b6d8ef7c868138ada49e8e7845"
+  }
+}

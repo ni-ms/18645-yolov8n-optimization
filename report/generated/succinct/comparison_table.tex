@@ -1,0 +1,9 @@
+\begin{tabular}{@{}lllll@{}}
+\toprule Shape C/S/O & Our implementation & OpenCV peak & Our peak & Time speedup\\\midrule
+256/400/256 & Block-major $6\times16$ & 71.66--71.94\% & 90.85--91.02\% & 1.258--1.294$\times$\\
+192/1600/64 & Compact control & 54.55--54.65\% & 83.66--84.02\% & 1.524--1.545$\times$\\
+512/400/256 & Compact control & 72.98--73.77\% & 85.44--85.92\% & 1.111--1.176$\times$\\
+80/400/80 & Layout control & 48.13--48.63\% & 82.90--83.44\% & 1.710--1.746$\times$\\
+384/100/256 & Earlier 90\% reference & 62.76--63.40\% & 80.36--82.17\% & 1.265--1.306$\times$\\
+\bottomrule
+\end{tabular}

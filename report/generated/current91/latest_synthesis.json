@@ -1,0 +1,374 @@
+{
+  "state": "descriptive_synthesis_of_one_independently_verified_run",
+  "run": "scratch-halfline-phase-v1-run-20261031T213535Z-4132496-d10734cd",
+  "verification": "archives/experiments/54_scratch_halfline_phase/scratch-halfline-phase-v1-summary-export-20261031T214437Z/verification.json",
+  "policy_adopted_or_replayed": false,
+  "no_cross_run_pooling": true,
+  "cases": [
+    {
+      "case_id": "s640-i001-n074",
+      "C": 256,
+      "S": 400,
+      "O": 256,
+      "selected_descriptive_variant": "frozen_working_baseline",
+      "exact_identity": {
+        "family": "tile",
+        "library": "results/raw/block-major-input-v1-run-20261031T071830Z-3842696-c58af10f/build/libpanel5_candidate.so",
+        "sha256": "533ab30d7c4b445e807a8ff0a6a9ed283512cc332b19fc326b574accc8c621c1",
+        "variant_id": 1
+      },
+      "six_peak_fractions": [
+        0.9101855619704207,
+        0.9091876899552132,
+        0.9085488110047065,
+        0.9090906372267654,
+        0.9094978636459178,
+        0.910043655451683
+      ],
+      "six_user_cycle_medians": [
+        1800072.5,
+        1802048.155844156,
+        1803315.331168831,
+        1802240.538961039,
+        1801433.5882352942,
+        1800353.1920529802
+      ],
+      "peak_fraction_range": [
+        0.9085488110047065,
+        0.9101855619704207
+      ],
+      "all_six_above80": true,
+      "all_six_at_least90": true,
+      "all_six_at_least95": false,
+      "calculated_additional_cycle_reduction_from_worst_median": {
+        "0.8": 0,
+        "0.9": 0,
+        "0.95": 0.043632830521361465
+      },
+      "cycle_reduction_vs_exact_matched_controls": {
+        "frozen_prefetch_previous": [
+          0.005810379853839254,
+          0.009639441657642744
+        ],
+        "frozen_layout_best": [
+          0.02234099965607439,
+          0.02358467738843817
+        ],
+        "frozen_working_baseline": [
+          0.0,
+          0.0
+        ],
+        "frozen_compact_best": [
+          0.03525046103808416,
+          0.03711288423390746
+        ],
+        "frozen_90_reference": [
+          0.009761017624067003,
+          0.010734845941659632
+        ]
+      },
+      "ranked_variants_by_minimum": [
+        "frozen_working_baseline",
+        "balanced_phase0_control",
+        "balanced_phase32",
+        "frozen_prefetch_previous",
+        "frozen_90_reference",
+        "frozen_layout_best",
+        "frozen_compact_best"
+      ]
+    },
+    {
+      "case_id": "s320-i001-n121",
+      "C": 192,
+      "S": 1600,
+      "O": 64,
+      "selected_descriptive_variant": "frozen_compact_best",
+      "exact_identity": {
+        "family": "compact",
+        "library": "results/raw/compact-block-v1-run-20261031T002003Z-3589972-4e019317/build/libpanel5_candidate.so",
+        "sha256": "d572662f6322601dba1265f4c996bf2734c075571f810ecc4c7477ffb531172c",
+        "variant_id": 3
+      },
+      "six_peak_fractions": [
+        0.840236237426505,
+        0.8379674366637037,
+        0.8366061230439152,
+        0.8372031837134483,
+        0.8371981295347793,
+        0.8379482542403741
+      ],
+      "six_user_cycle_medians": [
+        1462445.851851852,
+        1466405.430851064,
+        1468791.544973545,
+        1467744.0601092896,
+        1467752.920903955,
+        1466439.0
+      ],
+      "peak_fraction_range": [
+        0.8366061230439152,
+        0.840236237426505
+      ],
+      "all_six_above80": true,
+      "all_six_at_least90": false,
+      "all_six_at_least95": false,
+      "calculated_additional_cycle_reduction_from_worst_median": {
+        "0.8": 0,
+        "0.9": 0.07043764106231643,
+        "0.95": 0.11936197574324703
+      },
+      "cycle_reduction_vs_exact_matched_controls": {
+        "frozen_working_baseline": [
+          0.025093922877580832,
+          0.0293460040639556
+        ],
+        "frozen_layout_best": [
+          0.027477654307867194,
+          0.029587498045506866
+        ],
+        "frozen_prefetch_previous": [
+          0.0255316562963277,
+          0.02753127855039106
+        ],
+        "frozen_90_reference": [
+          0.029608637060353105,
+          0.03886558832154163
+        ],
+        "frozen_compact_best": [
+          0.0,
+          0.0
+        ]
+      },
+      "ranked_variants_by_minimum": [
+        "frozen_compact_best",
+        "frozen_working_baseline",
+        "frozen_prefetch_previous",
+        "frozen_layout_best",
+        "frozen_90_reference",
+        "balanced_phase0_control",
+        "balanced_phase32"
+      ]
+    },
+    {
+      "case_id": "s640-i001-n096",
+      "C": 512,
+      "S": 400,
+      "O": 256,
+      "selected_descriptive_variant": "frozen_compact_best",
+      "exact_identity": {
+        "family": "compact",
+        "library": "results/raw/compact-block-v1-run-20261031T002003Z-3589972-4e019317/build/libpanel5_candidate.so",
+        "sha256": "d572662f6322601dba1265f4c996bf2734c075571f810ecc4c7477ffb531172c",
+        "variant_id": 3
+      },
+      "six_peak_fractions": [
+        0.8591622627298618,
+        0.8575405188363262,
+        0.8543657166288233,
+        0.855409263230398,
+        0.8592016141523903,
+        0.8577448285868892
+      ],
+      "six_user_cycle_medians": [
+        3813947.7746478873,
+        3821160.5492957747,
+        3835359.888888889,
+        3830680.986111111,
+        3813773.095890411,
+        3820250.3714285716
+      ],
+      "peak_fraction_range": [
+        0.8543657166288233,
+        0.8592016141523903
+      ],
+      "all_six_above80": true,
+      "all_six_at_least90": false,
+      "all_six_at_least95": false,
+      "calculated_additional_cycle_reduction_from_worst_median": {
+        "0.8": 0,
+        "0.9": 0.05070475930130747,
+        "0.95": 0.10066766670650173
+      },
+      "cycle_reduction_vs_exact_matched_controls": {
+        "frozen_90_reference": [
+          0.008167173504892378,
+          0.02048088286429317
+        ],
+        "frozen_prefetch_previous": [
+          0.009453783924484482,
+          0.01449782445870873
+        ],
+        "frozen_layout_best": [
+          0.006079049454423502,
+          0.012788013313451252
+        ],
+        "frozen_working_baseline": [
+          0.006588453634657987,
+          0.023379293672855295
+        ],
+        "frozen_compact_best": [
+          0.0,
+          0.0
+        ]
+      },
+      "ranked_variants_by_minimum": [
+        "frozen_compact_best",
+        "frozen_layout_best",
+        "frozen_prefetch_previous",
+        "balanced_phase32",
+        "balanced_phase0_control",
+        "frozen_90_reference",
+        "frozen_working_baseline"
+      ]
+    },
+    {
+      "case_id": "s320-i001-n199",
+      "C": 80,
+      "S": 400,
+      "O": 80,
+      "selected_descriptive_variant": "frozen_layout_best",
+      "exact_identity": {
+        "family": "layout",
+        "library": "results/raw/panel6-layout-v1-run-20261030T230633Z-3555306-79d80aac/build/libpanel5_candidate.so",
+        "sha256": "ed46d3e686201c4441b9a2f21467b510f71fbf5d30e065cae3cec68407521ec6",
+        "variant_id": 3
+      },
+      "six_peak_fractions": [
+        0.8289905310268896,
+        0.8339641516642472,
+        0.8301258510412437,
+        0.8316529261560218,
+        0.8343783091607947,
+        0.8314828558927315
+      ],
+      "six_user_cycle_medians": [
+        193005.82336182336,
+        191854.769393512,
+        192741.8593208593,
+        192387.94810659185,
+        191759.539100346,
+        192427.2988505747
+      ],
+      "peak_fraction_range": [
+        0.8289905310268896,
+        0.8343783091607947
+      ],
+      "all_six_above80": true,
+      "all_six_at_least90": false,
+      "all_six_at_least95": false,
+      "calculated_additional_cycle_reduction_from_worst_median": {
+        "0.8": 0,
+        "0.9": 0.07889940997012268,
+        "0.95": 0.12737838839274773
+      },
+      "cycle_reduction_vs_exact_matched_controls": {
+        "frozen_prefetch_previous": [
+          0.02980893431376397,
+          0.035512722826588794
+        ],
+        "frozen_90_reference": [
+          0.03826591690992254,
+          0.04500539578525953
+        ],
+        "frozen_compact_best": [
+          0.008933327424816895,
+          0.01797747170407127
+        ],
+        "frozen_working_baseline": [
+          0.03393157728170082,
+          0.03931833566873488
+        ],
+        "frozen_layout_best": [
+          0.0,
+          0.0
+        ]
+      },
+      "ranked_variants_by_minimum": [
+        "frozen_layout_best",
+        "frozen_compact_best",
+        "balanced_phase32",
+        "frozen_prefetch_previous",
+        "balanced_phase0_control",
+        "frozen_working_baseline",
+        "frozen_90_reference"
+      ]
+    },
+    {
+      "case_id": "s320-i001-n086",
+      "C": 384,
+      "S": 100,
+      "O": 256,
+      "selected_descriptive_variant": "frozen_90_reference",
+      "exact_identity": {
+        "family": "tail",
+        "library": "results/raw/stall-store-v1-run-20261031T034414Z-3747871-8aff6a3f/build/libpanel5_candidate.so",
+        "sha256": "bd709f01c095dcdbab8bb42685f02139d1d419d0cbaeb23acdcfda839ef772fd",
+        "variant_id": 0
+      },
+      "six_peak_fractions": [
+        0.8035797227041779,
+        0.8042621967200988,
+        0.8214735371044508,
+        0.8216585760705225,
+        0.8198841922101021,
+        0.8168692235573346
+      ],
+      "six_user_cycle_medians": [
+        764578.775,
+        763929.9752066116,
+        747924.2754010695,
+        747755.8415300547,
+        749374.1260504202,
+        752139.9782016348
+      ],
+      "peak_fraction_range": [
+        0.8035797227041779,
+        0.8216585760705225
+      ],
+      "all_six_above80": true,
+      "all_six_at_least90": false,
+      "all_six_at_least95": false,
+      "calculated_additional_cycle_reduction_from_worst_median": {
+        "0.8": 0,
+        "0.9": 0.10713364143980242,
+        "0.95": 0.15412660767981268
+      },
+      "cycle_reduction_vs_exact_matched_controls": {
+        "frozen_90_reference": [
+          0.0,
+          0.0
+        ],
+        "frozen_prefetch_previous": [
+          -0.0008160050335004332,
+          0.04171473381368651
+        ],
+        "frozen_layout_best": [
+          0.0669789525285539,
+          0.07455542919126334
+        ],
+        "frozen_working_baseline": [
+          -0.0023833557180150677,
+          0.007155420961181491
+        ],
+        "frozen_compact_best": [
+          0.04418338707004932,
+          0.057069496071929016
+        ]
+      },
+      "ranked_variants_by_minimum": [
+        "frozen_90_reference",
+        "balanced_phase32",
+        "balanced_phase0_control",
+        "frozen_working_baseline",
+        "frozen_prefetch_previous",
+        "frozen_compact_best",
+        "frozen_layout_best"
+      ]
+    }
+  ],
+  "measured_case_count": 5,
+  "primary90": true,
+  "primary95": false,
+  "all_measured_cases_above80": true,
+  "all_five_above80": true
+}

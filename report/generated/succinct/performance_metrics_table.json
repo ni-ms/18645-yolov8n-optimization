@@ -1,0 +1,107 @@
+{
+  "study": "scratch-halfline-phase-v1-run-20261031T213535Z-4132496-d10734cd",
+  "scope": "Conv+bias complete public calls; named descriptive per-shape selections",
+  "aggregation": "Compute each condition's useful FLOP/cycle and peak first; independently take each column's median across six process/backing medians.",
+  "matched_pairs_checked": 30,
+  "peak_values_recomputed": 60,
+  "summary_metrics": 30,
+  "input_sha256": {
+    "report/generated/succinct/matched_points.csv": "a665a7292b431714269394a051f3efaba5ad1bf8e5c9650dbce005446a021277",
+    "report/generated/succinct/shape_summary.csv": "b5976af4a7e931ff69f816144813740cba49a5f2500b7b3b28acb89e84b056c4"
+  },
+  "table_sha256": "c4a88b1e8aee687411e8dc45d49c378b3671212c14c2c2e576a35b8575b0f3dd",
+  "rows": [
+    {
+      "case_id": "s640-i001-n074",
+      "C": "256",
+      "S": "400",
+      "O": "256",
+      "candidate": {
+        "million_core_cycles_per_call": 1.801740872039725,
+        "useful_flop_per_core_cycle": 29.098968857618097,
+        "peak_percent": 90.93427768005654
+      },
+      "candidate_label": "Main 6x16 (Block16)",
+      "source_candidate_label": "Block-major 6x16",
+      "opencv": {
+        "million_core_cycles_per_call": 2.27923749779584,
+        "useful_flop_per_core_cycle": 23.002780823211452,
+        "peak_percent": 71.88369007253579
+      }
+    },
+    {
+      "case_id": "s320-i001-n121",
+      "C": "192",
+      "S": "1600",
+      "O": "64",
+      "candidate": {
+        "million_core_cycles_per_call": 1.4670915300546448,
+        "useful_flop_per_core_cycle": 26.802423007261158,
+        "peak_percent": 83.75757189769112
+      },
+      "candidate_label": "Packed16 5x16",
+      "source_candidate_label": "Compact control",
+      "opencv": {
+        "million_core_cycles_per_call": 2.251704578646778,
+        "useful_flop_per_core_cycle": 17.463037078650697,
+        "peak_percent": 54.571990870783424
+      }
+    },
+    {
+      "case_id": "s640-i001-n096",
+      "C": "512",
+      "S": "400",
+      "O": "256",
+      "candidate": {
+        "million_core_cycles_per_call": 3.820705460362173,
+        "useful_flop_per_core_cycle": 27.444565558771444,
+        "peak_percent": 85.76426737116077
+      },
+      "candidate_label": "Packed16 5x16",
+      "source_candidate_label": "Compact control",
+      "opencv": {
+        "million_core_cycles_per_call": 4.454055893817205,
+        "useful_flop_per_core_cycle": 23.54204937056469,
+        "peak_percent": 73.56890428301466
+      }
+    },
+    {
+      "case_id": "s320-i001-n199",
+      "C": "80",
+      "S": "400",
+      "O": "80",
+      "candidate": {
+        "million_core_cycles_per_call": 0.19240762347858328,
+        "useful_flop_per_core_cycle": 26.610172512780053,
+        "peak_percent": 83.15678910243767
+      },
+      "candidate_label": "Direct 5x16",
+      "source_candidate_label": "Layout control",
+      "opencv": {
+        "million_core_cycles_per_call": 0.3295073527594784,
+        "useful_flop_per_core_cycle": 15.53835231399026,
+        "peak_percent": 48.55735098121956
+      }
+    },
+    {
+      "case_id": "s320-i001-n086",
+      "C": "384",
+      "S": "100",
+      "O": "256",
+      "candidate": {
+        "million_core_cycles_per_call": 0.7507570521260275,
+        "useful_flop_per_core_cycle": 26.188054652278986,
+        "peak_percent": 81.83767078837184
+      },
+      "candidate_label": "Padded64 5x16",
+      "source_candidate_label": "Earlier 90% reference",
+      "opencv": {
+        "million_core_cycles_per_call": 0.973561152088406,
+        "useful_flop_per_core_cycle": 20.19473235178993,
+        "peak_percent": 63.10853859934353
+      }
+    }
+  ],
+  "new_native_measurements": 0,
+  "figures_changed": false
+}

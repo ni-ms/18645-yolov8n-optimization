@@ -1,0 +1,666 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=0.70in,headheight=13pt,headsep=12pt,footskip=20pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,array,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem,graphicx,listings,xcolor}
+\setlength{\emergencystretch}{1em}
+\lstset{language=C++,basicstyle=\ttfamily\fontsize{7.6}{9.0}\selectfont,
+ numbers=left,numberstyle=\tiny\color{gray},numbersep=5pt,
+ breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false,
+ frame=single,rulecolor=\color{gray!45},xleftmargin=14pt,aboveskip=5pt,belowskip=6pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.10}
+\setlist{nosep,leftmargin=*}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Pointwise convolution: calculation supplement}
+\fancyhead[R]{\small Nikhil Sharma}
+\fancyfoot[L]{\small 31 October 2026}\fancyfoot[R]{\small S\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\itemhead}[1]{\par\noindent\textbf{#1}\enspace}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}{1.5ex plus .3ex}{.6ex plus .2ex}{\normalfont\large\bfseries}}
+\makeatother
+\hypersetup{pdftitle={Pointwise Convolution: Worked Calculations and Assembly Evidence},pdfauthor={Nikhil Sharma}}
+\begin{document}
+{\Large\bfseries Worked Calculations and Assembly Evidence\par}
+{\normalsize Companion to the four-page Project 2 report\par}
+
+\section*{S1. Numerical definitions and the complete derivation of 32}
+\itemhead{Three kinds of number.}
+Design values follow from operand sizes and resource assumptions. Assembly values are counted in the identified native binary. Performance values are computed from raw counters and call counts. A timing measurement cannot be established by an arithmetic model alone.
+
+\itemhead{Dimensions and storage.}
+Let $C$ be input channels, $O$ output channels, and $S=HW$ positions. Input, weights, bias, and output contain $CS$, $OC$, $O$, and $OS$ elements. FP32 is 32 bits $=4$ bytes. A direct $M\times N$ tile means $M$ output channels by $N$ spatial positions. The $1\times1$ filter does not set this output-tile size.
+\[
+Y[oS+s]=b[o]+\sum_{k=0}^{C-1}W[oC+k]X[kS+s].
+\]
+For fixed $k$, a column of $M$ weights and a row of $N$ input values form the outer product:
+\[
+A_{M\times N}\leftarrow A_{M\times N}
++w^{(k)}_{M\times1}x^{(k)}_{1\times N}.
+\]
+An update makes $MN$ multiplications and $MN$ additions:
+\[
+F_{\text{tile},k}=2MN,\qquad
+F_{\text{tile}}=2MNC,\qquad F_{\text{layer}}=2COS.
+\]
+Bias initialization and activation are excluded from useful FLOP. Padding may increase executed arithmetic without increasing useful FLOP.
+
+\itemhead{Eight lanes.}
+A YMM holds 256 bits:
+\[
+L=\frac{256\ \text{bits/register}}{32\ \text{bits/FP32}}=8\ \text{FP32/register},
+\qquad \text{bytes/YMM}=256/8=32.
+\]
+With $V$ spatial vectors per output channel, $N=8V$. A spatial width of 16 means two eight-value vectors, not 16 vector registers.
+
+\itemhead{Why peak is 32 FLOP/cycle.}
+The Broadwell register-register vector FMA has five-cycle accumulator dependence and reciprocal throughput 0.5 cycles/instruction. Hence
+\[
+1/0.5=2\ \text{FMA instructions/cycle},
+\]
+\[
+8\ \text{lanes}\times2\ \text{operations/lane}=16\ \text{FLOP/instruction},
+\]
+\[
+P_{\rm arithmetic}=2(16)=32\ \text{FP32 FLOP/core-cycle}.
+\]
+The two operations are multiplication and addition inside one FMA. This is not 32 scalar FMA instructions/cycle. At assumed 2.4 GHz,
+\[
+P_{\rm nominal}=32(2.4\times10^9)/10^9=76.8\ \text{GFLOP/s}.
+\]
+This is a nominal-frequency reference, not measured sustained AVX performance.
+
+\itemhead{Latency versus throughput.}
+An accumulator's next FMA must wait for its previous result. Filling two issue slots for five cycles before revisiting a chain requires
+\[
+A_{\min}=5\ \text{cycles}\times2\ \text{instructions/cycle}=10
+\]
+distinct vector accumulator chains. This addresses the arithmetic recurrence; memory, instruction delivery, and loop control must also supply the ideal rate.
+
+\itemhead{Primary source.}
+The archived instruction data are in the project evidence. The live primary entry is
+\href{https://uops.info/html-instr/VFMADD231PS_YMM_YMM_YMM.html}{uops.info: VFMADD231PS (YMM,YMM,YMM), Broadwell}. Memory-instruction latencies in the report are dependence-test upper bounds, not universal cache/DRAM access latencies.
+
+\newpage
+\section*{S2. Deriving 5 by 16, rather than assuming it}
+\itemhead{Register and load constraints.}
+The direct schedule retains $MV$ accumulators, $V$ input vectors, and one broadcast:
+\[
+A=MV,\qquad R=MV+V+1\leq16.
+\]
+Each reduction step issues $MV$ FMAs, $V$ input loads, and $M$ memory broadcasts. With two FMA slots and two load ports,
+\[
+T_k\geq\max\left(\frac{MV}{2},5,\frac{M+V}{2}\right),\qquad
+P\leq\frac{16MV}{T_k}.
+\]
+These resident-operand bounds exclude setup, stores, tails, cache effects, and additional native instructions.
+
+\itemhead{How 16 emerges.}
+Reaching the FMA issue ceiling requires $MV\geq10$ and
+\[
+(M+V)/2\leq MV/2\quad\Longleftrightarrow\quad M+V\leq MV.
+\]
+For $V=1$, this requires $M+1\leq M$, which is impossible. Try $V=2$:
+\[
+N=8(2)=16,\qquad 2M\geq10\Rightarrow M\geq5,
+\]
+\[
+R=2M+3\leq16\Rightarrow 2M\leq13\Rightarrow M\leq6.
+\]
+Thus the smallest width satisfying these source constraints yields $5\times16$ or $6\times16$. It is a shortlist, not a proof of a global optimum.
+
+\itemhead{All main 5-by-16 calculations.}
+\begin{center}\small
+\begin{tabular}{@{}p{.46\linewidth}p{.46\linewidth}@{}}
+\toprule Quantity & Calculation\\\midrule
+Output elements & $5(16)=80$\\
+Spatial vectors/channel & $16/8=2$\\
+Accumulator vectors & $5(2)=10$, holding $10(8)=80$ partial sums\\
+Live vector registers & $10+2+1=13$ of 16\\
+Named register payload & $13(32)=416$ bytes of $16(32)=512$ bytes\\
+Register headroom & $16-13=3$\\
+Vector FMAs per $k$ & $5(2)=10$\\
+Useful FLOP per $k$ & $10(8)(2)=160$\\
+FMA / recurrence bounds & $10/2=5$ / $5$ cycles\\
+Load-port bound & $(2+5)/2=3.5$ cycles\\
+Combined bound & $\max(5,5,3.5)=5$ cycles\\
+Modeled rate & $160/5=32$ FLOP/cycle\\
+Operand load bytes/$k$ & $2(32)+5(4)=84$ bytes\\
+Final store bytes/tile & $10(32)=320$ bytes, once after $C$ steps\\\bottomrule
+\end{tabular}
+\end{center}
+The 512 bytes describe architectural names, not the physical rename register file. The 84 bytes count load requests, not DRAM traffic.
+
+\itemhead{Ideal schedule without recurrence gaps.}
+Let $a_0,\ldots,a_9$ be accumulator vectors. Assume operands are ready:
+\begin{center}\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule Issue cycle & 0 & 1 & 2 & 3 & 4 & 5\\\midrule
+FMA slot 1 & $a_0$ & $a_2$ & $a_4$ & $a_6$ & $a_8$ & $a_0$, next $k$\\
+FMA slot 2 & $a_1$ & $a_3$ & $a_5$ & $a_7$ & $a_9$ & $a_1$, next $k$\\\bottomrule
+\end{tabular}
+\end{center}
+The first chain is revisited five issue cycles later. Twelve chains revisit after six cycles. Both can hide the five-cycle recurrence in this ideal schedule. This does not establish that the measured loop has no bubbles from other causes.
+
+\newpage
+\section*{S3. Increasing the shape: 6 by 16, 12 by 8, and 12 by 12}
+\itemhead{Six channels.}
+For $6\times16$, $V=2$, $A=6(2)=12$, and $R=12+2+1=15$. There are $6(16)=96$ outputs and $12(8)(2)=192$ FLOP per $k$:
+\[
+T_k\geq\max(12/2,5,(6+2)/2)=6,\qquad P\leq192/6=32.
+\]
+Operand bytes are $2(32)+6(4)=88$. Useful FLOP/load-byte are $160/84=1.90476$ for five channels and $192/88=2.18182$ for six. These indicate instruction-level reuse, not DRAM arithmetic intensity.
+\[
+5/80=6/96=1/16\quad\text{modeled cycles/output per }k.
+\]
+Six channels therefore do not have a higher arithmetic ceiling.
+
+\itemhead{Enumerating the finite direct search.}
+From $MV+V+1\leq16$, $M_{\max}=\lfloor(15-V)/V\rfloor$:
+\begin{center}\small
+\begin{tabular}{@{}rrrrl@{}}
+\toprule $V$ & $N=8V$ & $M_{\max}$ & Feasible $M$ count & Source candidates reaching 32\\\midrule
+1 & 8 & 14 & 14 & None: $M+1>M$\\
+2 & 16 & 6 & 6 & $5\times16,\ 6\times16$\\
+3 & 24 & 4 & 4 & $4\times24$\\
+4 & 32 & 2 & 2 & None: $MV\leq8<10$\\
+5 & 40 & 2 & 2 & $2\times40$\\
+6 & 48 & 1 & 1 & None: $MV\leq6<10$\\
+7 & 56 & 1 & 1 & None: $MV\leq7<10$\\\bottomrule
+\end{tabular}
+\end{center}
+The count is $14+6+4+2+2+1+1=30$. For $V\geq8$, even $M=1$ needs $2V+1>16$ registers. Assembly must refine the shortlist: native $2\times40$ reloads through memory-operand FMAs, with 12 reads/$k$, so $T_k\geq12/2=6$ and $P\leq160/6=26.67$.
+
+\itemhead{Two meanings of 12 by 8.}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule Name & Logical tile & Vector lanes\\\midrule
+\code{direct\_12\_8} & 12 channels $\times$ 8 positions & Spatial positions\\
+\code{packed\_12} / packed12$\times$8 & 12 positions $\times$ 8 channels & Output channels\\\bottomrule
+\end{tabular}
+\end{center}
+Both have 96 outputs, 12 accumulators, and $12+1+1=14$ YMM. Direct12 has one input load and 12 broadcasts: $13/2=6.5$ load cycles and $192/6.5=29.54$ FLOP/cycle before native refinements. Two scalar stack reloads raise its reads to 15, tightening the ceiling to $192/7.5=25.6$. Packed12 has one weight load, 12 broadcasts, and one scalar memory compare: $14/2=7$ load cycles and $192/7=27.43$. These are model bounds, not measured body rates.
+
+\itemhead{Why 12 by 12 cannot remain wholly register-resident.}
+It has $12(12)=144$ partial sums. Even perfect eight-lane packing needs $\lceil144/8\rceil=18$ accumulator registers, already exceeding 16 before operands. A natural 8-plus-4-lane implementation needs one YMM and one XMM accumulator per channel: $12(2)=24$ accumulator names, plus two input pieces and one broadcast, approximately 27 vector registers. XMM and YMM names alias the same architectural file.
+
+Computing separate channel/spatial pieces, changing the operand schedule, or storing partial sums is required. The current generator has no direct12$\times$12 implementation. There is no native spill or performance result to claim for that proposal.
+
+\newpage
+\section*{S4. ECE-produced assembly inspection summaries}
+\textbf{Scope and location.} Assembly generation, disassembly and instruction inspection are ECE-only. This supplement uses the preserved inspection summaries; it does not regenerate a Mac assembly preview. The previous document is preserved in the report-reconciliation archive. Exact C++ source listings appear later in this supplement.
+
+\itemhead{Original direct loops.}
+Original native library SHA256:\par
+{\small\code{c580207a3ca581b5cf202fa23e94864662aeb9f28dece14fd04d008ee1b68662}}\par The recorded reduction-loop addresses are 0x20e8--0x214a for 5-by16 and 0x3948--0x39ba for 6-by16. The preserved summary gives:
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}
+\toprule Per reduction step &5-by16&6-by16\\\midrule
+Input vector loads &2&2\\
+Scalar weight broadcasts &5&6\\
+Vector FMA instructions &10&12\\
+Integer address adds &2&2\\
+Compare / conditional branch &1 /1&1 /1\\
+Total instructions &21&24\\
+Accumulator registers &10&12\\
+Input / broadcast registers &2 /1&2 /1\\
+Total YMM registers &13&15\\
+Vector stack accesses / calls &0 /0&0 /0\\\bottomrule
+\end{tabular}
+\end{center}
+Ascending-$k$ order, explicit FMA and one-step unrolling are preserved. Each input vector serves five/six output channels; each weight broadcast serves two spatial vectors. These facts check the source schedule and register budget; they do not measure dynamic stalls.
+
+\itemhead{Conditional front-end and load bounds.}
+Assuming macro-fused compare/branch and four-wide delivery, the original instruction bounds are $(21-1)/4=5$ cycles/$k$ and$(24-1)/4=5.75$ cycles/$k$. The FMA issue bounds remain 5 and6. These estimates omit dynamic cache/translation/delivery effects and are not measured loop times.
+
+For direct12-by8, the summary counts one input load, 12 broadcasts and two scalar stack reloads:15 read operations/$k$, or at least $15/2=7.5$ load-port cycles. For packed12-by8, one weight-vector load, 12 broadcasts and one scalar reload give 14 read operations/$k$, or seven cycles. Useful work is 192 FLOP/$k$, producing conditional bounds 25.6 and27.43 FLOP/cycle. Scalar stack reloads are distinct from vector accumulator spills.
+
+\itemhead{Latest ordered-U4 comparison.}
+The separate overlap study's ECE summary reports 85 instructions/48 FMAs/16 YMM for the same-library U4 control and 87/48/16 for the overlap U4 bodies. Neither has vector-stack accesses or memory-source FMAs. These are four-step body counts and are not directly comparable with the original one-step totals above. Two extra static instructions do not establish the dynamic cause of the measured regression. Extra copy helpers, branches, scratch footprint and stores are accounted for by whole-call timing, not by subtracting static instruction totals.
+
+\itemhead{Provenance and limits.}
+Original counts are retained in\path{results/processed/native_assembly_review.csv} and the full-matrix findings. Later ECE-produced counts are in\path{archives/experiments/36_lean_copy_compute_overlap/ECE_copy_store_inspection.json}; their returned verification identifies the measured binary and ECE-retained native evidence. The report's current source excerpts are checked against source manifests independently of these binary inspections. No new target execution, assembly generation or disassembly/assembly inspection occurred on the Mac during document reconciliation.
+
+\newpage
+\section*{S5. Original-study cycles, frequency and aggregation}
+\textbf{Historical scope.} The worked raw examples and maxima in S5--S6 belong to the original native study. Later controlled full-matrix and five-shape evidence is separate in S9--S10; its statistics must not be pooled with these examples.
+\itemhead{Measured cycles first.}
+The benchmark records hardware \code{PERF\_COUNT\_HW\_CPU\_CYCLES} in user mode, elapsed nanoseconds, and calls per batch. It does not convert invariant timestamp-counter ticks into core cycles. For batch $b$:
+\[
+c_b=U_b/n_b\quad\text{cycles/call},\qquad
+t_b=E_b/n_b\quad\text{ns/call},
+\]
+\[
+P_b=n_bF/U_b=F/c_b,\qquad \eta_b=P_b/32.
+\]
+These include public-call overhead and native computation; packed public calls include recurring conversions. They are not isolated steady-reduction timings. User-mode counters exclude kernel-mode work.
+
+\itemhead{One raw batch, with every substitution.}
+Original \code{s320-i001-n199}, $C=80,S=400,O=80$, $5\times16$, repeat 1, batch 0:
+\[
+F=2(80)(400)(80)=5120000,\quad n=302,
+\]
+\[
+U=73322541,\qquad E=21694566\ {\rm ns}.
+\]
+Therefore
+\[
+c=73322541/302=242789.8709\ {\rm cycles/call},
+\]
+\[
+t=21694566/302=71836.3113\ {\rm ns/call},
+\]
+\[
+P=\frac{302(5120000)}{73322541}=21.0881944\ {\rm FLOP/cycle},
+\]
+\[
+\eta=21.0881944/32=65.9006075\%.
+\]
+
+\itemhead{Why nominal-frequency conversion is insufficient.}
+With matching measurement boundaries, time-to-cycle conversion is
+\[
+c_{\rm est}=t_{\rm seconds}f_{\rm Hz}=t_{\rm ns}f_{\rm GHz}.
+\]
+At nominal 2.4 GHz this gives $71836.3113(2.4)=172407.1470$ cycles, $(1-172407.1470/242789.8709)100=28.99\%$ below the hardware count. The ratio $U/E=3.3797653$ cycles/ns is a user-cycle/elapsed-time proxy over the public boundary, not an independently measured sustained AVX frequency. Exact actual-frequency conversion still requires a timing-matched frequency measurement. CPU-frequency snapshots do not supply it. The report uses counted cycles and labels nominal conversions as estimates.
+
+\itemhead{Aggregation matches the archived rates.}
+Three repetitions of seven batches give $3(7)=21$ samples:
+\[
+c_{\rm report}=\operatorname{median}_{b=1}^{21}(U_b/n_b).
+\]
+For constant positive $F$ and odd sample count, reciprocals reverse the ordering but preserve its middle element. Hence
+\[
+\operatorname{median}_b(F/c_b)=F/\operatorname{median}_b(c_b).
+\]
+This matches the archived useful-FLOP/user-cycle statistic. Elapsed time instead uses the median of three repetition medians. Switching cycles to a median of repetition medians would change some reported maxima; the report does not silently make that change.
+
+For time in nanoseconds, $F/t$ numerically equals GFLOP/s, since $10^9$ ns $=1$ s and $10^9$ FLOP $=1$ GFLOP. Peak fraction is $(F/c)/32$:
+\begin{center}\small
+\begin{tabular}{@{}llrl@{}}
+\toprule Variant & Shape $(C,S,O)$ & FLOP/cycle & Division by 32\\\midrule
+OpenCV & $(512,400,256)$ & 23.010683 & 71.91\%\\
+$5\times16$ & $(80,400,80)$ & 21.088194 & 65.90\%\\
+$6\times16$ & $(64,400,64)$ & 18.952696 & 59.23\%\\
+Panel64 & $(256,400,256)$ & 23.120848 & 72.25\%\\
+Packed12 public & $(384,100,256)$ & 15.874707 & 49.61\%\\\bottomrule
+\end{tabular}
+\end{center}
+
+\newpage
+\section*{S6. Worked shape comparisons: why the preferred tile changes}
+\itemhead{Five-channel win: $C=80,S=400,O=80$.}
+Work is $F=2(80)(400)(80)=5120000$ FLOP. The calculations below sum isolated-tile costs, assuming tiles do not overlap in execution; call-boundary overlap on the processor can weaken this serialized model. There are $400/16=25$ full spatial tiles, with no spatial remainder:
+\[
+Q_5=(80/5)(400/16)=16(25)=400,
+\]
+\[
+\widehat c_{5,\rm body}=400(80)(5)=160000.
+\]
+Six channels leave $80-6\lfloor80/6\rfloor=80-78=2$:
+\[
+Q_6=\lfloor80/6\rfloor(400/16)=13(25)=325,
+\quad \widehat c_{6,\rm full}=325(80)(6)=156000.
+\]
+The two remaining channels use $1\times8$ with one accumulator and at least five recurrence cycles/$k$:
+\[
+Q_{\rm tail}=2(400/8)=100,\quad
+\widehat c_{\rm tail}=100(80)(5)=40000.
+\]
+The resulting serialized body estimate is $156000+40000=196000$, versus 160000 for five channels. These exclude initialization, stores, calls, and cache effects; they are not exact whole-call predictions.
+
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}
+\toprule Original observation & $5\times16$ & $6\times16$\\\midrule
+Elapsed median, microseconds & 72.0706 & 80.4430\\
+Cycle median, cycles/call & 242789.87 & 271378.01\\
+Useful FLOP/cycle: $F/c$ & 21.08819 & 18.86667\\\bottomrule
+\end{tabular}
+\end{center}
+Six channels take $(80.4430/72.0706-1)100=11.62\%$ more elapsed time and $(271378.01/242789.87-1)100=11.77\%$ more cycles. Cleanup is consistent with the result, but its causal cost is not isolated.
+
+\itemhead{Six-channel win: $C=64,S=1600,O=64$.}
+Now $F=2(64)(1600)(64)=13107200$ and $S/16=100$. Both main tiles cover 60 channels and leave four:
+\[
+Q_5=12(100)=1200,\quad Q_6=10(100)=1000,
+\]
+\[
+1200(64)(5)=1000(64)(6)=384000.
+\]
+Each needs $4(1600/8)=800$ fallback tiles, costing $800(64)(5)=256000$ modeled cycles. Both total $384000+256000=640000$, but other work differs:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule Quantity & $5\times16$ & $6\times16$\\\midrule
+Total tile calls & $1200+800=2000$ & $1000+800=1800$\\
+Full-tile input loads & $1200(64)(2)=153600$ & $1000(64)(2)=128000$\\
+Full-tile FMAs & $1200(64)(10)=768000$ & $1000(64)(12)=768000$\\
+Measured cycles/call & 1827040.23 & 1652275.36\\\bottomrule
+\end{tabular}
+\end{center}
+Six channels reduce those input loads by $(1-128000/153600)100=16.67\%$. The measured cycle reduction is
+\[
+\left(1-\frac{1652275.36}{1827040.23}\right)100=9.57\%.
+\]
+This supports a reuse/overhead hypothesis, not an additive measured decomposition.
+
+\itemhead{Selection and remaining scope.}
+The original elapsed rule separates a result only if its ratio gap exceeds $\max(2\%,r_a,r_b)$, with $r=(\max p_i-\min p_i)/\operatorname{median}(p_i)$ over repetition medians. There are 12 six-channel wins, two five-channel wins, and $35-12-2=21$ ties. A longer 16-case follow-up leaves all focused comparisons tied; the earlier placement probe covered one shape. The subsequent full 35-shape matrix is complete (S9). Assembly and theory do not establish a universal winner.
+
+\newpage
+\section*{S7. Intermediate layout and memory-hierarchy computations}
+\itemhead{Why 1-by-1 needs no im2col.}
+NCHW gives
+\[
+(kH+h)W+w=kHW+hW+w=kS+s,\quad s=hW+w.
+\]
+No neighborhood is expanded: $W[O,C]$ multiplies existing $X[C,S]$. Eight spatial values are contiguous. Accumulators retain ascending-$k$ sums and store final $Y[O,S]$. Ownership copies of original-order weights do not change representation.
+
+\itemhead{Packed format.}
+Packed4 and packed12 use the same format with different spatial tile sizes. Define $O_p=8\lceil O/8\rceil$:
+\[
+X_p[sC+k]=X[kS+s],
+\]
+\[
+W_p[(qC+k)8+\ell]=W[(8q+\ell)C+k],\quad \ell=0,\ldots,7,
+\]
+\[
+Y_p[sO_p+o]\longrightarrow Y[oS+s].
+\]
+Invalid weight/bias lanes are zero. Weights pack once; current input packing and valid-output unpacking recur on every public call. Prepared-kernel rates exclude those conversions.
+
+\itemhead{Logical storage.}
+\[
+B_{\rm direct}=4(CS+OC+OS+O),
+\]
+\[
+B_{\rm packed,extra}=4(SC+SO_p+O_pC+O_p).
+\]
+At $C=512,O=256,S=400$:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule Direct component & Bytes & KiB, dividing by 1024\\\midrule
+Input & $4(512)(400)=819200$ & 800\\
+Weights & $4(256)(512)=524288$ & 512\\
+Output & $4(256)(400)=409600$ & 400\\
+Bias & $4(256)=1024$ & 1\\\midrule
+Total & 1754112 & $800+512+400+1=1713$\\\bottomrule
+\end{tabular}
+\end{center}
+This exceeds private L2, motivating reuse-aware traversal rather than complete residency.
+
+\itemhead{Panel capacity.}
+At $C=512$,
+\[
+B_{\rm input,64}=4(512)(64)=131072\text{ B}=128\text{ KiB},
+\]
+\[
+B_{\rm input,256}=4(512)(256)=524288\text{ B}=512\text{ KiB}.
+\]
+The first input region is below 256 KiB L2; the second is above it. The entire computation need not fit: including all 512 KiB of weights, 64 KiB of panel output for $O=256$, and 1 KiB of bias gives $128+512+64+1=705$ KiB. Paneling trades input reuse across channel groups against weight traversal. A capacity model does not establish cache misses or explain all timing variation.
+
+\itemhead{Passing packed output to a compatible consumer.}
+Reading and writing $CS$ FP32 elements costs $2(4)CS=8CS$ logical bytes for input packing. Output unpacking costs $8OS$. A compatible following pointwise kernel with $C_{\rm next}=O$ could retain packed output and avoid both conversions:
+\[
+B_{\rm saved}=8OS+8OS=16OS.
+\]
+For $O=32,S=6400$, $16(32)(6400)=3276800$ B $=3.125$ MiB. The consumer must agree on stride, padding, ownership, and semantics. A packed row has $O_p$, not necessarily $O$, floats. The current public API returns NCHW and does not implement this handoff.
+
+\newpage
+\section*{S8. YOLOv8 fusion and memory-passing opportunities}
+\itemhead{Observed graph.}
+The saved eligible pointwise nodes comprise 18 feeding Sigmoid/Mul activation, six detection-head nodes feeding Concat, and one DFL node: $18+6+1=25$. DFL has $C=16,O=1,S=8400$, following a transpose and feeding a reshape; SiLU fusion does not apply to it.
+
+\itemhead{Already implemented or folded.}
+The candidate uses vector FMA and initializes accumulators with bias. The saved ONNX graph has no BatchNormalization nodes; captures mark BN as folded. General inference folding precomputes
+\[
+\alpha_o=\gamma_o/\sqrt{\sigma_o^2+\epsilon},\quad
+W'_o=\alpha_oW_o,\quad b'_o=\beta_o+\alpha_o(b_o-\mu_o).
+\]
+This is already present in the captured model, not a remaining pass to remove.
+
+\itemhead{Conv plus SiLU epilogue.}
+The saved \code{/model.2/cv1/conv/Conv} output feeds Sigmoid and Mul, giving $z\,\mathrm{sigmoid}(z)$. With $T=OS$ and separate materialization:
+\[
+\text{Conv store}=4T,\quad
+\text{Sigmoid read/write}=8T,\quad
+\text{Mul two reads/write}=12T.
+\]
+Total is $24T$. A register epilogue storing only final output needs $4T$, saving $20T$. With $O=32,S=6400$,
+\[
+T=32(6400)=204800,\quad 20T=4096000\text{ B}=3.90625\text{ MiB}.
+\]
+If SiLU is already one read/write pass, the saving is $8T=1638400$ B $=1.5625$ MiB. The graph alone does not establish actual backend traffic.
+
+After reduction, inputs/broadcast are dead. Ten accumulators leave $16-10=6$ vector registers for a five-channel epilogue; twelve leave $16-12=4$ for six channels. A concrete vector sigmoid needs its own register/instruction analysis, accuracy checks, and timing. Reduced traffic alone does not determine speed.
+
+\itemhead{Direct output into Concat slices.}
+The first detection-head Concat joins $[1,64,40,40]$ and $[1,80,40,40]$ pointwise outputs, each consumed only by that Concat:
+\[
+S=40(40)=1600,\quad T=(64+80)1600=230400,
+\]
+\[
+B_{\rm Concat}=8T=1843200\text{ B}=1.7578125\text{ MiB}.
+\]
+Allocate final $[1,144,40,40]$ NCHW output and give kernels output pointers \code{base} and \code{base}$+64(1600)$ floats. The second offset is $4(64)(1600)=409600$ bytes. Existing direct stores match the channel slices; graph orchestration and ownership validation remain unimplemented.
+
+\itemhead{Consuming input Concat segments.}
+Saved \code{/model.14/Concat} feeds a pointwise operation with $C=192,S=1600$. Avoiding that copy could save $8CS=8(192)(1600)=2457600$ B $=2.34375$ MiB. A segmented reduction must retain accumulators across segments, preserve channel order, and add bias once; two complete ordinary public calls would not implement this.
+
+\itemhead{Next design iteration.}
+Derive register/issue/load bounds, shortlist tiles, inspect the binary, include actual remainders, and compare counted cycles at controlled layouts/placements. When larger tiles add addressing loads or exceed registers, examine traversal and these explicit operator boundaries. No proposed fusion, layout propagation, or detector-level speedup has been measured here.
+
+{\scriptsize\raggedright\textbf{Sources.}
+Frozen graph: \path{evidence/graph_neighbors.json}, captured cases, saved ONNX model. Native counts: \path{results/processed/native_assembly_review.csv} and preserved \path{build/libp2.disassembly.txt}. Cycles: original \path{repeat-*/samples.jsonl}. Primary references: \href{https://uops.info/html-instr/VFMADD231PS_YMM_YMM_YMM.html}{uops.info Broadwell FMA}; \href{https://docs.ultralytics.com/reference/nn/modules/conv/}{Ultralytics Conv/activation and folded-forward definitions}. Traffic calculations are logical reads/writes, excluding cache effects, write allocation, and measured bandwidth.\par}
+
+\newpage
+\section*{S9. Completed alignment matrix and repeatability}
+\textbf{Study identity:} \path{alignment-rerun-full-20261029T174515Z-1883027}. Unchanged native library \code{c580207a\ldots}; archive SHA256 \code{8f14fcf8a4d99365\ldots}. Full identities are retained in the figure manifest and original review.
+
+The complete grid is $35$ shapes $\times47$ operations $\times2$ input placements $\times7$ batches $\times3$ processes $=69{,}090$ accepted batches, with 19,320 passing output checks. Input offsets are 0/16 modulo64; output is fixed at0. One short attempt was retained and retried. The earlier independent input/output probe on C192/S1600/O64 remains an earlier one-shape experiment.
+
+\includegraphics[width=\linewidth]{generated/latest/alignment_results.pdf}
+
+Elapsed comparisons use medians of three process medians, each from seven qualified batches. Separation requires ratio gap $>\max(2\%,r_a,r_b)$, with $r=(\max p_i-\min p_i)/\operatorname{median}p_i$. Counts are descriptive decisions, not significance tests. Original-study 5/6/tie counts 2/12/21 are a separate frame. All 33 separated full-matrix focused comparisons keep their direction in all three processes; no raw variant is in every shape's tie set at either tested placement.
+
+Input+16/input 0 median per-shape time ratios are1.359/1.301/1.396 for5/6/panel64. Input0 separates on 28/29/28 of35 shapes; none favor16. The six S100 shapes retain ties:400-byte row stride rotates starting phases, giving modeled25\% line splits at both placements. For the 29 shapes with64-byte-divisible row strides, the full16-position model predicts 0\% versus 50\% split loads. These are address calculations, not measured split-load event counts or exact latency attribution.
+
+\textbf{Repeatability is separate from integrity.} 305/3,010 public cells have $>10\%$ process range (maxima35.19\%/56.81\% by placement).127 of those have $<10\%$ within-process batch ranges throughout. Three processes are three independent process launches, not69,090 independent repeats per comparison. No accepted sample was trimmed. Precise claims from unresolved cells need targeted validation.
+
+\newpage
+\section*{S10. Later backing, optimization and proof evidence}
+\itemhead{Backing intervention.}
+The distinct \path{whole-backing-diag-20261030T174744Z-3360071-6ca2ca7d} holds context and page offsets fixed across four disjoint input/output backings. 2,142 batches and 792 output checks pass. C512/panel64 slow/fast input cycle increases are 6.02\%,9.13\%,8.94\% across processes; all 28 matched output/round pairs per process retain the direction. Output effects are at most 0.40\%. Input identities change rank across processes; no pool-index or alignment-only policy follows. Earlier large C192 shifts did not recur. Exact physical-page/cache/TLB mechanism and historical C192 cause remain unresolved.
+
+\itemhead{Latest full-five matched frame.}
+\path{lean-overlap-v2-run-20261031T064427Z-3832376-1f435846}. Useful peak is $100(2COS)/(32c)$, using hardware user cycles per public call. Each range covers six aligned medians: three processes $\times$ two backings, seven batches each. Figure 2 in the main report plots every median. The selected control can differ by shape; selections are descriptive and have not been adopted into a new policy.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule $C/S/O$ & Selected useful peak & Control (binary prefix, variant)\\\midrule
+256/400/256 &90.133--90.370\% & bounded prefetch (\code{f06d0752},1)\\
+192/1600/64 &83.279--83.911\% & compact (\code{d572662f},3)\\
+512/400/256 &84.623--85.141\% & compact (\code{d572662f},3)\\
+80/400/80 &82.705--83.522\% & layout (\code{ed46d3e6},3)\\
+384/100/256 &80.356--80.644\% & streaming family (\code{bd709f01},0)\\\bottomrule
+\end{tabular}
+\end{center}
+Primary 90\% and all-five 80\% occur in this frame; 95\% remains unmet. The retained exact baseline is \code{bd709f01\ldots}, variant 1, with separate earlier confirmation 90.026--90.123\%. Later below 90\% cells remain in their own studies. No cross-run stable 90\% claim, new 35-shape performance campaign, revised dispatch or 100-image policy replay follows.
+
+\itemhead{Profiling and rejected hypotheses.}
+The exact winner's precise-load profile has 44,807 samples in 18 passes, with no sample loss/throttling. At the $>30$-cycle threshold, original-input copy loads contribute 46.46--54.02\% of sampled kernel reads and 59.86--66.75\% of their latency weights; at $>128$,96.58--100\% of samples belong to copying. Threshold-selected sample densities are not exact miss rates or exclusive CPU-time fractions. Bounded source prefetch reduces pending-load events 31.82--34.86\% but adds instructions/RFO and has mixed whole-call timing. The corrective spatial-copy unroll also has no consistent gain.
+
+\itemhead{Lean-backed overlap trial.}
+Lean4.19.0 checks 23 panel/scratch/lifetime theorems (ten dependency roots, standard axioms only), including source/buffer bounds, coverage, readiness, preservation and ordered deterministic FMA. This proves a model; correspondence to C++ is manual, and compiler/ISA behavior and speed are separate. The two-buffer candidate \code{f2129c12\ldots}, variant 1, reaches 89.061--89.728\%. It is1.087\% slower to0.099\% faster than its same-library copy control, and0.171--0.572\% slower than the exact frozen baseline. Reject the schedule; retain the baseline. Scratch is 163,904 versus98,368 bytes; all 409,600 valid copy bytes and the fence remain charged.
+
+Both optimized and separate ASan/UBSan guard builds pass 24,432 calls/3,053 shapes; 280 numerical checks on 35 captures precede 3,465 accepted timing batches/1,215 output checks. Five recomputed CSVs match byte for byte; no short attempt/descheduling flag in this successful run. The earlier guard-assertion failure is preserved and supplied no timing. No additional native experiment was run for report preparation.
+
+\newpage
+\section*{S11. Exact original C++ source}
+The listings below are contiguous byte-preserving excerpts, not pseudocode. Line numbers refer to the original source. The original complete 5-by16 tile is followed by its vector wrappers. The following listings record the retained optimized building blocks, bounded-prefetch helper and rejected overlap schedule. The source package contains every excerpt plus \path{snippet_manifest.json}, which supplies full source/excerpt SHA256 values. Original measured library identity and later experiment identities remain distinct.
+\input{generated/latest/exact_listings.tex}
+
+\section*{S12. Source identity and reproduction notes}
+The main report and retained kernel-entry listing show actual bias initialization and the first ordered reduction step for all six channels. S14 supplies the complete measured compute-kernel source, including every $k+1,k+2,k+3$ update and all output stores. The streaming dispatch is a contiguous primary-branch excerpt, not a standalone function. The full copy helpers (no prefetch and bounded prefetch) and full rejected overlap driver are included. The bounded-prefetch helper uses Ahead=16 for variant 1 in the latest selected primary control; the retained streaming baseline uses the separate no-prefetch helper. The empty compiler constraint in the copy helper is original C++ source and was not generated/inspected as machine assembly here.
+
+All included diagnostic source hashes match their manifests in\par
+\path{diagnostics/stall_store_v1/manifest.json},\par
+\path{diagnostics/copy_prefetch_v1/manifest.json}, and\par
+\path{diagnostics/lean_overlap_v2/manifest.json}.\par ECE receipts independently verify the corresponding prepared source packages. Source hashes identify source, while binary hashes identify the measured compiled library; they are not interchangeable.
+
+Figures are vector PDFs with 240 dpi PNG companions. \path{latest_results.csv} provides all 30 selected process/backing medians and binary identities; \path{original_shape_key.csv} maps every original/full-matrix graph index to its captured $C,S,O$. \path{figure_data.json} gives all input-file SHA256 values, exact study identities, plot data and aggregation scope. \path{tools/build_report_evidence.py} performs the arithmetic/source-identity checks and recreates these assets without executing target code or reading assembly.
+
+Scientific limitations remain as stated: no universal tile winner, no unmeasured sustained frequency, no proven hardware overlap, no exact miss attribution, no implemented activation/Concat fusion and no new-policy end-to-end replay. The four-page report is the individual hand-in candidate; this expanded supplement stays separate. Presentation reconciliation, rehearsal and actual submission are separate outstanding tasks.
+
+\newpage
+\section*{S13. Matched OpenCV comparison and public-source review}
+\itemhead{Same completed run, retained algorithms.}
+Step 75 independently recalculates 30 aligned process/backing pairs from the already verified Step 73 study; it adds no native timing. For each shape, process and aligned backing,
+\[
+\mathrm{elapsed\ speedup}=t_{\rm OpenCV}/t_{\rm candidate},\qquad
+\mathrm{cycle\ ratio}=c_{\rm OpenCV}/c_{\rm candidate}.
+\]
+Primary uses the exact frozen streaming winner \code{bd709f01\ldots}, variant 1, not favorable bounded-prefetch cells. Other shapes use their retained compact/layout/streaming-family controls. The same process and backing are paired; ranges are descriptive, not confidence intervals.
+
+\includegraphics[width=\linewidth]{generated/latest/opencv_comparison.pdf}
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule $C/S/O$ & Elapsed speedup range & Paired algorithm\\\midrule
+256/400/256 &1.228--1.254$\times$ & frozen streaming primary\\
+192/1600/64 &1.522--1.550$\times$ & compact\\
+512/400/256 &1.140--1.198$\times$ & compact\\
+80/400/80 &1.706--1.738$\times$ & layout\\
+384/100/256 &1.275--1.288$\times$ & streaming family\\\bottomrule
+\end{tabular}
+\end{center}
+OpenCV 4.12.0 includes \code{setInput+forward}; candidate public calls include every recurring copy, cleanup and fence. Ratios of seven-batch medians are shown for three processes (colors) and two aligned backings (circle/square). The 30 plotted elapsed and 30 cycle ratios are independently recomputed from the verified condition-median CSV; raw paired values are supplied in\path{opencv_comparison.csv}. These boundaries establish isolated public-call comparisons against this build, not pure microkernel attribution, every-shape superiority or measured integrated detector speedup.
+
+\itemhead{Version-pinned source observations.}
+Twelve C/C++/Python/configuration files were reviewed; revisions and SHA256 values are recorded in\path{results/analysis/public_cpu_code_review/source_manifest.json}. Primary sources include
+\href{https://github.com/opencv/opencv/blob/49486f61fb25722cbcf586b7f4320921d46fb38e/modules/dnn/src/layers/cpu_kernels/conv_block.simd.hpp}{OpenCV 4.12.0's 4-by24 kernel},
+\href{https://github.com/microsoft/onnxruntime/blob/4edd78a847b9d7755f32d6c99aa60cab2addd39b/onnxruntime/core/mlas/lib/sgemm.cpp}{MLAS sixteen-column packing},
+\href{https://github.com/google/XNNPACK/blob/1043ad9b2a1af853f255fe15bb0404f07a77ef02/src/f32-gemm/avx-broadcast.c.in}{XNNPACK's AVX template}, and
+\href{https://github.com/ultralytics/ultralytics/blob/58876de5529055aed27e0edd3cb2eb38e32118da/ultralytics/nn/modules/block.py}{Ultralytics C2f/DFL}. These are source observations, not new target performance measurements.
+
+MLAS motivates an unmeasured input-layout hypothesis, [spatial block][$C$][16], with 16 KiB per C256 block while preserving M6/U4/fullC and charging all copies. Smaller address span does not prove residency or speed. C2f suggests packing directly from Concat source segments where the actual graph still materializes that temporary. OpenCV already supports activation fusion and eligible channel-Concat elimination: the earlier logical traffic calculations cannot be counted as available baseline savings without an ECE graph/fusion audit. Batch normalization is already folded. Consumer-aware stores, SiLU and DFL fusion remain separate integration hypotheses. This review changes no kernel, policy, official estimate or target result.
+
+\newpage
+\section*{S14. Complete optimized convolution compute kernel}
+This is the complete, byte-exact \path{diagnostics/stall_store_v1/fixed_tiles.h}, source SHA256\par
+{\small\code{7ab1a6bd48a84bf27420a9228c2b31df72c0e54b2ff06573d4e54a92b0a9e135}}\par
+The identical file is used by the later bounded-copy-prefetch control. This source implements the convolution arithmetic: bias/partial initialization, input loads, weight broadcasts, ordered vector FMA reductions and final output stores.
+
+The earlier 90\% primary instantiates $M=6$, $Packed=true$, $U=4$, $C=256$, $XS=80$, $YS=400$, $PF=false$, $First=true$, $Stream=true$, with $kb=0$, $ke=C$. The current 91\% baseline uses the byte-identical template with $XS=16$; its caller and compact layout are in S16. The $M=5$ branch and $U>4$ blocks are discarded in both. $PF$ controls weight hints. No target compilation or assembly generation was performed to produce this complete source listing.
+\lstinputlisting[firstnumber=1]{generated/latest/retained_kernel_complete.cpp}
+\newpage
+\section*{S15. Where every number in the peak calculation comes from}
+\itemhead{Two operations in one instruction.}
+For one FP32 lane, FMA evaluates $a\leftarrow a+wx$: one floating-point multiplication and one floating-point addition. The useful-work count is therefore $1+1=2$ FLOP/lane, even though FMA is one instruction and rounds only once. Loads, broadcasts, stores, integer address arithmetic and branches add no useful floating-point operations. Bias initializes the accumulator; it is excluded from the useful count. Thus $C$ updates for each of $OS$ outputs give $F=2COS$, or $2MNC$ FLOP for a tile.
+
+\itemhead{Vector width, issue rate and arithmetic peak.}
+The vector width is 256 bits and each FP32 value is 32 bits. The archived Broadwell register-register FMA record supplies $t=0.50$ cycles/instruction and latency $L=5$ cycles; these are empirical hardware inputs. The derived quantities are
+\[
+\begin{aligned}
+\text{lanes/FMA}&=256/32=8,\\
+\text{FLOP/vector FMA}&=8(1+1)=16,\\
+\text{independent FMAs/cycle}&=1/t=1/0.50=2,\\
+P_{\rm peak}&=16\ \text{FLOP/FMA}\times2\ \text{FMAs/cycle}=32\ \text{FLOP/core-cycle},\\
+A_{\min}&=\lceil L/t\rceil=\lceil5/0.50\rceil=10\ \text{independent accumulator chains}.
+\end{aligned}
+\]
+The five-cycle latency describes one dependent chain; 0.50 cycles/instruction describes throughput with independent operations. Taking $1/5$ would describe a single dependent chain, not the core's two-unit arithmetic peak.
+
+\itemhead{Every instruction-table value.}
+Latency entries below are copied empirical inputs. For the port model, one micro-operation that can use any of $p$ equivalent ports at one per port per cycle has an isolated throughput bound $t=1/p$. Instructions in the actual loop compete for those ports.
+\begin{center}\small
+\begin{tabular}{@{}p{.24\linewidth}p{.30\linewidth}p{.39\linewidth}@{}}
+\toprule Instruction & Latency input, cycles & Reciprocal throughput and derived rate\\\midrule
+Vector FMA & $5$, accumulator dependence & Ports 0/1: $1/2=0.50$ cycles; $1/0.50=2$ FMAs/cycle\\
+Vector load & Memory-to-result $\leq6$ & Ports 2/3: $1/2=0.50$ cycles; $2$ loads/cycle\\
+Memory broadcast & Memory-to-result $\leq7$ & Ports 2/3: $1/2=0.50$ cycles; $2$ broadcasts/cycle\\
+Vector store & Data-to-memory $\leq5$ & One store-data port: $1/1=1$ cycle; $1$ store/cycle\\
+ADD / CMP & $1$ input-to-result / flags & Ports 0/1/5/6: $1/4=0.25$ cycles; $4$ instructions/cycle\\
+Simple LEA & $1$ address-to-result & Ports 1/5: $1/2=0.50$ cycles; $2$ instructions/cycle\\
+JNZ & No latency entry supplied & Ports 0/6: $1/2=0.50$ cycles in the port model\\\bottomrule
+\end{tabular}
+\end{center}
+The memory upper bounds do not predict L1/L2/DRAM miss latency. The archived JNZ generic-loop throughput is 2.12 cycles/instruction, or $1/2.12\simeq0.472$ instructions/cycle in that harness. It is neither branch latency nor the timing of this kernel's potentially macro-fused CMP/JNZ pair. The table reports its port model separately; the project has not measured exact fused-pair latency.
+
+\itemhead{From cycles to seconds.}
+The hardware record names the CPU at 2.40 GHz. This nominal input is not a timing-matched frequency measurement. By the SI prefix definitions, $1$ GHz $=10^9$ cycles/s and $1$ GFLOP $=10^9$ FLOP. Hence
+\[
+32\,\frac{\text{FLOP}}{\text{cycle}}\times2.4\times10^9\,\frac{\text{cycles}}{\text{s}}
+=76.8\times10^9\,\frac{\text{FLOP}}{\text{s}}
+\times\frac{1\ \text{GFLOP}}{10^9\ \text{FLOP}}=76.8\ \text{GFLOP/s}.
+\]
+This is per core; no socket/core/thread multiplier is used. Measured useful FLOP/core-cycle remains $F/(U/n)$ and peak fraction remains $[F/(U/n)]/32$, without assuming a clock frequency.
+
+\itemhead{Preserved sources.}
+\path{evidence/broadwell_instructions.json} supplies FMA/load/broadcast/store/ADD/LEA records; \path{evidence/loop_control_characterization.json} supplies the CMP/JNZ instruction records. Both derive from the same archived uops.info XML, SHA256\par
+{\small\code{e5e702caaf04c4fc1f75192a9bbe4d8554b3e174f7933a14d124cc33ca677ab3}}\par
+\path{evidence/hardware.json} supplies the nominal CPU identity. The source package includes these three evidence files. No new latency, frequency or native-kernel measurement is claimed.
+\newpage
+\section*{S16. Current 91\% baseline: implementation and measured results}
+\itemhead{What is current, and what remains historical.}
+The original 35-shape study and the later full alignment matrix remain separate studies. S10--S13 retain the earlier 90\% research stage. The retained primary research baseline is now \code{nt\_block\_major}, variant 1, library SHA256\par
+{\small\code{533ab30d7c4b445e807a8ff0a6a9ed283512cc332b19fc326b574accc8c621c1}}\par
+It was promoted after the original block-major study, then remeasured unchanged in the latest scratch-phase experiment. This is a research reference for C256/S400/O256; the original full-35 production policy and 100-image replay remain unchanged.
+
+\itemhead{The layout change.}
+The arithmetic remains six channels by 16 positions, four ordered reduction steps per unrolled body, full C256 reduction, packed six-channel weights and streaming output with an in-call fence. Within each outer 64-position panel, compact storage uses
+\[
+X_p[\lfloor s/16\rfloor C16+k16+(s\bmod16)]=X[kS+p_0+s].
+\]
+One C256-by16 block occupies $256(16)(4)=16{,}384$ bytes $=16$ KiB; all four blocks occupy 64 KiB. Input stride is now 16 rather than 80. The same 98,368-byte workspace allocation is retained, and all $256(400)(4)=409{,}600$ valid copy bytes stay timed. Smaller address span motivates the layout but does not prove a unique cache mechanism.
+
+The exact current caller is \path{diagnostics/block_major_input_v1/candidate.cpp}, lines 197--211; source SHA256\par
+{\small\code{993a3f9209fa7476f4b08459bd569e6567f20f0dee2ccc4a08950f5161f307f6}}\par
+\lstinputlisting[firstnumber=197]{generated/current91/current_driver.cpp}
+The aligned streaming branch executes its fence inside the public call; unaligned output uses the cached fallback. Final four-channel cleanup is included. The shared full compute template remains in S14. The ECE-produced summary records 87 instructions, 48 vector FMAs and 16 YMM in the main U4 bodies, without vector stack accesses; these are static counts, not measured stall times.
+
+\itemhead{Six primary medians in each separate experiment.}
+Each entry is a seven-batch median for one process and one of two aligned input backings. The columns are not paired across experiments and are not pooled.
+\begin{center}\small
+\input{generated/current91/primary_table.tex}
+\end{center}
+The original block-major run is \code{block-major-input-v1-run-20261031T071830Z-3842696-c58af10f}. The latest remeasurement is \code{scratch-halfline-phase-v1-run-20261031T213535Z-4132496-d10734cd}. Both use the exact retained library and variant above. The latter run's newly shifted candidate is rejected; its control remeasurement supplies the current baseline result.
+
+\newpage
+\section*{S16. Further calculations and the 12-by-8 decision}
+\itemhead{From measured cycles to peak fraction.}
+For the primary shape, $F=2COS=2(256)(400)(256)=52{,}428{,}800$ useful FLOP. The latest baseline spans $c=1{,}800{,}072.5$ to $1{,}803{,}315.33$ user cycles/call:
+\[
+100\frac{F}{32c}=90.855\text{--}91.019\%,\qquad
+100\frac{52{,}428{,}800}{32(1{,}800{,}072.5)}=91.01856\%.
+\]
+The original run gave 91.190--91.373\%. Its six matched comparisons against the exact earlier 90\% baseline reduce cycles by 1.345--1.458\%, using $100(1-c_{\rm new}/c_{\rm old})$. These are within-run comparisons. Later profiling, pipeline and scratch-shift trials have not displaced the retained baseline; the latest shift takes 0.355--0.498\% more cycles than it in all six pairs.
+
+\itemhead{Latest complete five-shape frame and OpenCV comparison.}
+\begin{center}\small
+\input{generated/current91/five_shape_table.tex}
+\end{center}
+Each peak range uses six medians from the latest run. The OpenCV ratio is $t_{\rm OpenCV}/t_{\rm candidate}$ for the same process/backing, with OpenCV \code{setInput+forward} and all recurring candidate copies/cleanup/fences timed. The primary is 1.258--1.294$\times$ faster in elapsed public calls. These are isolated operators, not measured integrated YOLOv8 speedups.
+
+All five descriptive selections exceed 80\%. The fixed-control goal fails because the predeclared S100 control is 78.721--81.027\%; the displayed S100 choice uses the unchanged earlier 90\% reference's S100 path. It does not establish that primary block-major packing helps S100, a new dispatcher, or a universal 80\% lower bound.
+
+\itemhead{How much remains to reach 95\%.}
+The arithmetic floor is $F/32=1{,}638{,}400$ cycles. At 95\%, the complete call may take only
+\[
+c_{95}=\frac{52{,}428{,}800}{32(0.95)}=1{,}724{,}631.58\ \text{cycles},\qquad
+100(1-c_{95}/c)=4.191\text{--}4.363\%.
+\]
+That required cycle reduction is calculated from the latest baseline. The separate hot-cache microdiagnostic reached 97--98\% while excluding recurring preparation and simplifying cleanup/output; it does not establish whole-operator 95\%.
+
+\itemhead{Why 12 by 8 was promising, and why it did not become this baseline.}
+Both original orientations have $12$ vector accumulators, $12+1+1=14$ YMM and $12(8)(2)=192$ FLOP/$k$. Direct12 has 12 channels by eight positions: one input load plus 12 broadcasts initially suggests $192/[(1+12)/2]=29.5385$ FLOP/cycle, or 92.3077\% of peak. The preserved ECE review adds two scalar stack reloads: $192/[(1+12+2)/2]=25.6$, or 80\%. Packed12 reverses the orientation to 12 positions by eight channels. Its weight load, 12 broadcasts and scalar memory read give $192/[(1+12+1)/2]=27.4286$, or 85.7143\%, before recurring input/output conversions.
+
+These are conditional load-port bounds for those reviewed loops, not achieved body rates or limits on every possible redesign. In the original primary case, direct12 measured 14.3073 FLOP/cycle (44.71\%) versus the original direct6's 13.4767 (42.11\%): it did sometimes beat the untuned six-channel kernel. Those old calls are not a matched comparison with today's 91\% baseline. Packed12 also remains in the original validated policy on eight of 35 shapes. The evidence favors the current six-channel implementation; it does not prove an improved 12-by-8 schedule cannot do better.
+
+\itemhead{Validation, provenance and limits.}
+Each study passes 24,432 guard calls/3,053 shapes in each optimized/sanitizer build and 280 numerical checks before 3,465 batches/1,215 output checks. Five summary CSVs per run were independently verified. Neither run flags short or descheduled batches; the latest minimum CPU/elapsed ratio is 0.983802 against a 0.98 threshold. Every slow record remains. \path{generated/current91/manifest.json} retains run/source hashes, both condition-median tables, 60 checked points, 30 OpenCV ratios and the original tile review. Target execution and assembly work remain ECE-only. Sustained frequency and precise physical causes remain unresolved.
+\end{document}
+
+
+

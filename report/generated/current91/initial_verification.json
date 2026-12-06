@@ -1,0 +1,271 @@
+{
+  "passed": true,
+  "summary_export_sha256": "6b09d729fff6dcd4f7f4572ec7a841d297ebd41ce851e4032608a704bb2f1c94",
+  "full_native_collection_preserved_on_ECE": "/scratch/nmsharma/project2_1x1/results/block-major-input-v1-collection-20261031T072705Z-10c49cb0.tar.gz",
+  "full_native_collection_sha256": "4520a9367f337ea366a4910c64e76a91efbc50bf33b36ee4827f3552dabd684c",
+  "returned_files_verified": 124,
+  "retained_files_on_ECE": {
+    "results/block-major-input-v1-run-20261031T071830Z-3842696-c58af10f.tar.gz": "0c1831f31adc9c44286efaf277d0f67effdc3b774daa5face6710382180dcade",
+    "results/block-major-input-v1-run-20261031T071830Z-3842696-c58af10f.tar.gz.sha256": "fd2fdd711f70169b09342de78596ae6511af248743b048720e795fcd9e62da06",
+    "results/raw/block-major-input-v1-run-20261031T071830Z-3842696-c58af10f/build/candidate.disassembly.txt": "d8e9901227f4623e72b373a8b776f821cf90fa06852cf660b78aaa7a9150d0db",
+    "results/raw/block-major-input-v1-run-20261031T071830Z-3842696-c58af10f/build/candidate.intel.s": "e62d8bc14cc6f9b3a6a3255b1fec87e2c827eb3dceb6a2d3ca48f5f6b9b3c8c0"
+  },
+  "native_archive_pair_checks_on_ECE": [
+    {
+      "run": "block-major-input-v1-run-20261031T071830Z-3842696-c58af10f",
+      "native_archive": "results/block-major-input-v1-run-20261031T071830Z-3842696-c58af10f.tar.gz",
+      "sha256": "0c1831f31adc9c44286efaf277d0f67effdc3b774daa5face6710382180dcade",
+      "raw_nested_pairs_verified_on_ECE": 123
+    }
+  ],
+  "exact_prepared_source_files": 40,
+  "runs": [
+    {
+      "run": "block-major-input-v1-run-20261031T071830Z-3842696-c58af10f",
+      "complete": true,
+      "launch_exit": 0,
+      "summary": {
+        "passed": true,
+        "accepted_rows": 3465,
+        "short_attempts_retained": 0,
+        "output_checks": 1215,
+        "numerical_checks": 280,
+        "processes": 3,
+        "candidate_sha256": "533ab30d7c4b445e807a8ff0a6a9ed283512cc332b19fc326b574accc8c621c1",
+        "original_sha256": "c580207a3ca581b5cf202fa23e94864662aeb9f28dece14fd04d008ee1b68662",
+        "descheduling_flags_retained": 0,
+        "minimum_thread_cpu_over_elapsed": 0.9961204089659781,
+        "observer_windows": 4021,
+        "final_controller_checks_verified": true,
+        "goal_policy": "Allsix aligned medians decide primary90/95 and allfive>80. Require pairedgain over new samecontextcontrol and exact frozenbd709f01variant1 before advancing; no adoption.",
+        "assembly_manual_review_required": true,
+        "limits": "Observed three-process medians only; no universal tile, policy adoption, physical-cache cause or population confidence claim. Failure to reach a performance target is still a valid completed experiment."
+      },
+      "all_five_CSVs_byte_identical": true,
+      "best_cases": [
+        {
+          "case_id": "s640-i001-n074",
+          "C": 256,
+          "S": 400,
+          "O": 256,
+          "order_variant_id": 10,
+          "variant": "nt_block_major",
+          "minimum_of_six_aligned_process_medians": "0.9118963678953305",
+          "maximum_of_six_aligned_process_medians": "0.9137258003006247",
+          "all_six_at_least_80pct": "True",
+          "all_six_above_80pct": "True",
+          "all_six_at_least_90pct": "True",
+          "all_six_at_least_95pct": "False",
+          "primary_predeclared_peak_case": "True",
+          "cycle_reduction_vs_original": [
+            0.2640990950501938,
+            0.2822159202325709
+          ],
+          "cycle_reduction_vs_frozen_unroll": [
+            0.014052129345875408,
+            0.01620552816863441
+          ],
+          "cycle_reduction_vs_frozen_layout": [
+            0.028797122579463097,
+            0.031040786503250928
+          ],
+          "cycle_reduction_vs_frozen_tile": [
+            0.013451892347057237,
+            0.014577664798361423
+          ],
+          "cycle_reduction_vs_frozen_compact": [
+            0.03935408653059769,
+            0.04233582640098721
+          ],
+          "cycle_reduction_vs_frozen_tail": [
+            0.02701793537019792,
+            0.02963073698351859
+          ],
+          "matched_control_variant": "frozen_layout_best",
+          "matched_control_peak_range": [
+            0.8850463362650557,
+            0.887388801257319
+          ]
+        },
+        {
+          "case_id": "s320-i001-n121",
+          "C": 192,
+          "S": 1600,
+          "O": 64,
+          "order_variant_id": 10,
+          "variant": "nt_block_major",
+          "minimum_of_six_aligned_process_medians": "0.7794096213435001",
+          "maximum_of_six_aligned_process_medians": "0.81253627519224",
+          "all_six_at_least_80pct": "False",
+          "all_six_above_80pct": "False",
+          "all_six_at_least_90pct": "False",
+          "all_six_at_least_95pct": "False",
+          "primary_predeclared_peak_case": "False",
+          "cycle_reduction_vs_original": [
+            0.3912584875118631,
+            0.4158614360332753
+          ],
+          "cycle_reduction_vs_frozen_unroll": [
+            -0.044056683965220333,
+            -0.005417045554582556
+          ],
+          "cycle_reduction_vs_frozen_layout": [
+            -0.042566689333404906,
+            -0.00419732021841801
+          ],
+          "cycle_reduction_vs_frozen_tile": [
+            -0.041849417255070964,
+            -0.003175764290504146
+          ],
+          "cycle_reduction_vs_frozen_compact": [
+            -0.07226039138202833,
+            -0.030642061626734884
+          ],
+          "cycle_reduction_vs_frozen_tail": [
+            -0.03380755339324382,
+            0.004693174102738729
+          ],
+          "matched_control_variant": "frozen_layout_best",
+          "matched_control_peak_range": [
+            0.8123706299200083,
+            0.8160805115469177
+          ]
+        },
+        {
+          "case_id": "s640-i001-n096",
+          "C": 512,
+          "S": 400,
+          "O": 256,
+          "order_variant_id": 10,
+          "variant": "nt_copy_control",
+          "minimum_of_six_aligned_process_medians": "0.8439383784751883",
+          "maximum_of_six_aligned_process_medians": "0.8478431076264998",
+          "all_six_at_least_80pct": "True",
+          "all_six_above_80pct": "True",
+          "all_six_at_least_90pct": "False",
+          "all_six_at_least_95pct": "False",
+          "primary_predeclared_peak_case": "False",
+          "cycle_reduction_vs_original": [
+            0.2828209128635294,
+            0.3398735115773057
+          ],
+          "cycle_reduction_vs_frozen_unroll": [
+            -0.004664399860208723,
+            -0.0025480357973273193
+          ],
+          "cycle_reduction_vs_frozen_layout": [
+            -0.004568094840162962,
+            -0.000963417450138504
+          ],
+          "cycle_reduction_vs_frozen_tile": [
+            -0.00229998578772328,
+            -8.710132578970686e-05
+          ],
+          "cycle_reduction_vs_frozen_compact": [
+            -0.008580944887712105,
+            -0.005627864860618503
+          ],
+          "cycle_reduction_vs_frozen_tail": [
+            -0.0013152478343756435,
+            0.0007940386399963861
+          ],
+          "matched_control_variant": "frozen_layout_best",
+          "matched_control_peak_range": [
+            0.8461415737158925,
+            0.8499095700159954
+          ]
+        },
+        {
+          "case_id": "s320-i001-n199",
+          "C": 80,
+          "S": 400,
+          "O": 80,
+          "order_variant_id": 7,
+          "variant": "nt_block_major",
+          "minimum_of_six_aligned_process_medians": "0.8033193401478161",
+          "maximum_of_six_aligned_process_medians": "0.8062557699688817",
+          "all_six_at_least_80pct": "True",
+          "all_six_above_80pct": "True",
+          "all_six_at_least_90pct": "False",
+          "all_six_at_least_95pct": "False",
+          "primary_predeclared_peak_case": "False",
+          "cycle_reduction_vs_original": [
+            0.05198306725568025,
+            0.06155349287107981
+          ],
+          "cycle_reduction_vs_frozen_unroll": [
+            0.0005896661559859906,
+            0.004470072059914676
+          ],
+          "cycle_reduction_vs_frozen_layout": [
+            -0.037139053851762416,
+            -0.02358122375283722
+          ],
+          "cycle_reduction_vs_frozen_tile": [
+            0.004755707970717782,
+            0.0238693860900846
+          ],
+          "cycle_reduction_vs_frozen_compact": [
+            -0.017205005367016968,
+            -0.013709474314099745
+          ],
+          "cycle_reduction_vs_frozen_tail": [
+            0.00027709289485677857,
+            0.0043698341009125174
+          ],
+          "matched_control_variant": "frozen_layout_best",
+          "matched_control_peak_range": [
+            0.8252682676825339,
+            0.8333624196124584
+          ]
+        },
+        {
+          "case_id": "s320-i001-n086",
+          "C": 384,
+          "S": 100,
+          "O": 256,
+          "order_variant_id": 1,
+          "variant": "nt_block_major",
+          "minimum_of_six_aligned_process_medians": "0.8059410712917184",
+          "maximum_of_six_aligned_process_medians": "0.8092987552953644",
+          "all_six_at_least_80pct": "True",
+          "all_six_above_80pct": "True",
+          "all_six_at_least_90pct": "False",
+          "all_six_at_least_95pct": "False",
+          "primary_predeclared_peak_case": "False",
+          "cycle_reduction_vs_original": [
+            0.7370190234169085,
+            0.7449796739200009
+          ],
+          "cycle_reduction_vs_frozen_unroll": [
+            0.003091757012551044,
+            0.04584722916900974
+          ],
+          "cycle_reduction_vs_frozen_layout": [
+            0.06321788889009372,
+            0.06906722862616999
+          ],
+          "cycle_reduction_vs_frozen_tile": [
+            0.0007578724699198736,
+            0.005075049047655544
+          ],
+          "cycle_reduction_vs_frozen_compact": [
+            0.04518060785227629,
+            0.04868250008858177
+          ],
+          "cycle_reduction_vs_frozen_tail": [
+            -0.001206568576369138,
+            0.00293569955104922
+          ],
+          "matched_control_variant": "frozen_layout_best",
+          "matched_control_peak_range": [
+            0.7526633621331439,
+            0.7551889027963052
+          ]
+        }
+      ]
+    }
+  ],
+  "raw_assembly_inspected_on_Mac": false,
+  "target_library_loaded_on_Mac": false
+}

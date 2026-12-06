@@ -1,0 +1,12 @@
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Shape C/S/O & My version & \multicolumn{3}{c}{OpenCV 4.12.0} & \multicolumn{3}{c}{My implementation}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+ & & M cycles & FLOP/cycle & Peak \% & M cycles & FLOP/cycle & Peak \%\\\midrule
+256/400/256 & Main $6\times16$ & 2.279 & 23.00 & 71.88 & 1.802 & 29.10 & 90.93\\
+192/1600/64 & Packed16 $5\times16$ & 2.252 & 17.46 & 54.57 & 1.467 & 26.80 & 83.76\\
+512/400/256 & Packed16 $5\times16$ & 4.454 & 23.54 & 73.57 & 3.821 & 27.44 & 85.76\\
+80/400/80 & Direct $5\times16$ & 0.330 & 15.54 & 48.56 & 0.192 & 26.61 & 83.16\\
+384/100/256 & Padded64 $5\times16$ & 0.974 & 20.19 & 63.11 & 0.751 & 26.19 & 81.84\\
+\bottomrule
+\end{tabular}

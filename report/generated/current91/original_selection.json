@@ -1,0 +1,394 @@
+{
+  "decisions": [
+    {
+      "case_id": "s320-i001-n006",
+      "fastest_observed": "direct_5x16_panel256",
+      "tie_set": [
+        "direct_5x16_panel256",
+        "direct_4x24"
+      ],
+      "rule": "gap <= max(2%, both independent-process relative ranges)",
+      "optimality": "only within declared alternatives"
+    },
+    {
+      "case_id": "s320-i001-n018",
+      "fastest_observed": "direct_5x16_panel256",
+      "tie_set": [
+        "direct_5x16_panel256",
+        "direct_5x16_panel64"
+      ],
+      "rule": "gap <= max(2%, both independent-process relative ranges)",
+      "optimality": "only within declared alternatives"
+    },
+    {
+      "case_id": "s320-i001-n024",
+      "fastest_observed": "direct_5x16_panel64",
+      "tie_set": [
+        "direct_5x16_panel64"
+      ],
+      "rule": "gap <= max(2%, both independent-process relative ranges)",
+      "optimality": "only within declared alternatives"
+    },
+    {
+      "case_id": "s320-i001-n043",
+      "fastest_observed": "direct_5x16_panel64",
+      "tie_set": [
+        "direct_5x16_panel64"
+      ],
+      "rule": "gap <= max(2%, both independent-process relative ranges)",
+      "optimality": "only within declared alternatives"
+    },
+    {
+      "case_id": "s320-i001-n049",
+      "fastest_observed": "direct_6x16",
+      "tie_set": [
+        "direct_6x16"
+      ],
+      "rule": "gap <= max(2%, both independent-process relative ranges)",
+      "optimality": "only within declared alternatives"
+    },
+    {
+      "case_id": "s320-i001-n068",
+      "fastest_observed": "direct_5x16_panel64",
+      "tie_set": [
+        "direct_5x16_panel64"
+      ],
+      "rule": "gap <= max(2%, both independent-process relative ranges)",
+      "optimality": "only within declared alternatives"
+    },
+    {
+      "case_id": "s320-i001-n074",
+      "fastest_observed": "packed_12x8",
+      "tie_set": [
+        "packed_12x8"
+      ],
+      "rule": "gap <= max(2%, both independent-process relative ranges)",
+      "optimality": "only within declared alternatives"
+    },
+    {
+      "case_id": "s320-i001-n086",
+      "fastest_observed": "packed_12x8",
+      "tie_set": [
+        "packed_12x8"
+      ],
+      "rule": "gap <= max(2%, both independent-process relative ranges)",
+      "optimality": "only within declared alternatives"
+    },
+    {
+      "case_id": "s320-i001-n089",
+      "fastest_observed": "packed_12x8",
+      "tie_set": [
+        "packed_12x8"
+      ],
+      "rule": "gap <= max(2%, both independent-process relative ranges)",
+      "optimality": "only within declared alternatives"
+    },
+    {
+      "case_id": "s320-i001-n096",
+      "fastest_observed": "packed_12x8",
+      "tie_set": [
+        "packed_12x8"
+      ],
+      "rule": "gap <= max(2%, both independent-process relative ranges)",
+      "optimality": "only within declared alternatives"
+    },
+    {
+      "case_id": "s320-i001-n103",
+      "fastest_observed": "direct_5x16_panel64",
+      "tie_set": [
+        "direct_5x16_panel64"
+      ],
+      "rule": "gap <= max(2%, both independent-process relative ranges)",
+      "optimality": "only within declared alternatives"
+    },
+    {
+      "case_id": "s320-i001-n114",
+      "fastest_observed": "direct_5x16_panel64",
+      "tie_set": [
+        "direct_5x16_panel64",
+        "direct_5x16_panel256"
+      ],
+      "rule": "gap <= max(2%, both independent-process relative ranges)",
+      "optimality": "only within declared alternatives"
+    },
+    {
+      "case_id": "s320-i001-n121",
+      "fastest_observed": "direct_5x16_panel64",
+      "tie_set": [
+        "direct_5x16_panel64",
+        "direct_5x16_panel256",
+        "direct_8x8",
+        "direct_9x8",
+        "direct_7x8",
+        "direct_4x16",
+        "direct_10x8",
+        "direct_12x8",
+        "direct_6x16",
+        "direct_5x16",
+        "direct_6x8",
+        "direct_4x8",
+        "direct_4x24",
+        "packed_12x8",
+        "direct_5x8",
+        "pressure_3x32"
+      ],
+      "rule": "gap <= max(2%, both independent-process relative ranges)",
+      "optimality": "only within declared alternatives"
+    },
+    {
+      "case_id": "s320-i001-n132",
+      "fastest_observed": "direct_5x16_panel64",
+      "tie_set": [
+        "direct_5x16_panel64",
+        "direct_5x16_panel256"
+      ],
+      "rule": "gap <= max(2%, both independent-process relative ranges)",
+      "optimality": "only within declared alternatives"
+    },
+    {
+      "case_id": "s320-i001-n184",
+      "fastest_observed": "direct_5x16_panel64",
+      "tie_set": [
+        "direct_5x16_panel64"
+      ],
+      "rule": "gap <= max(2%, both independent-process relative ranges)",
+      "optimality": "only within declared alternatives"
+    },
+    {
+      "case_id": "s320-i001-n192",
+      "fastest_observed": "direct_4x16",
+      "tie_set": [
+        "direct_4x16"
+      ],
+      "rule": "gap <= max(2%, both independent-process relative ranges)",
+      "optimality": "only within declared alternatives"
+    },
+    {
+      "case_id": "s320-i001-n199",
+      "fastest_observed": "direct_5x16_panel64",
+      "tie_set": [
+        "direct_5x16_panel64",
+        "direct_5x16"
+      ],
+      "rule": "gap <= max(2%, both independent-process relative ranges)",
+      "optimality": "only within declared alternatives"
+    },
+    {
+      "case_id": "s320-i001-n207",
+      "fastest_observed": "packed_12x8",
+      "tie_set": [
+        "packed_12x8"
+      ],
+      "rule": "gap <= max(2%, both independent-process relative ranges)",
+      "optimality": "only within declared alternatives"
+    },
+    {
+      "case_id": "s320-i001-n214",
+      "fastest_observed": "packed_12x8",
+      "tie_set": [
+        "packed_12x8"
+      ],
+      "rule": "gap <= max(2%, both independent-process relative ranges)",
+      "optimality": "only within declared alternatives"
+    },
+    {
+      "case_id": "s320-i001-n229",
+      "fastest_observed": "direct_1x40",
+      "tie_set": [
+        "direct_1x40",
+        "direct_1x56",
+        "direct_1x48",
+        "direct_1x16",
+        "direct_1x32",
+        "direct_1x24",
+        "direct_2x8",
+        "direct_2x32",
+        "pressure_3x32",
+        "direct_3x16",
+        "direct_9x8",
+        "direct_6x8",
+        "nofma_4x24",
+        "direct_2x40",
+        "nofma_5x16"
+      ],
+      "rule": "gap <= max(2%, both independent-process relative ranges)",
+      "optimality": "only within declared alternatives"
+    },
+    {
+      "case_id": "s640-i001-n006",
+      "fastest_observed": "direct_4x24",
+      "tie_set": [
+        "direct_4x24"
+      ],
+      "rule": "gap <= max(2%, both independent-process relative ranges)",
+      "optimality": "only within declared alternatives"
+    },
+    {
+      "case_id": "s640-i001-n018",
+      "fastest_observed": "direct_5x16_panel256",
+      "tie_set": [
+        "direct_5x16_panel256",
+        "direct_5x16_panel64"
+      ],
+      "rule": "gap <= max(2%, both independent-process relative ranges)",
+      "optimality": "only within declared alternatives"
+    },
+    {
+      "case_id": "s640-i001-n024",
+      "fastest_observed": "direct_5x16_panel256",
+      "tie_set": [
+        "direct_5x16_panel256",
+        "direct_5x16_panel64"
+      ],
+      "rule": "gap <= max(2%, both independent-process relative ranges)",
+      "optimality": "only within declared alternatives"
+    },
+    {
+      "case_id": "s640-i001-n043",
+      "fastest_observed": "direct_5x16_panel64",
+      "tie_set": [
+        "direct_5x16_panel64"
+      ],
+      "rule": "gap <= max(2%, both independent-process relative ranges)",
+      "optimality": "only within declared alternatives"
+    },
+    {
+      "case_id": "s640-i001-n049",
+      "fastest_observed": "direct_5x16_panel64",
+      "tie_set": [
+        "direct_5x16_panel64"
+      ],
+      "rule": "gap <= max(2%, both independent-process relative ranges)",
+      "optimality": "only within declared alternatives"
+    },
+    {
+      "case_id": "s640-i001-n068",
+      "fastest_observed": "direct_5x16_panel64",
+      "tie_set": [
+        "direct_5x16_panel64",
+        "packed_12x8",
+        "direct_14x8",
+        "direct_8x8",
+        "direct_9x8",
+        "direct_5x16_panel256",
+        "direct_6x16"
+      ],
+      "rule": "gap <= max(2%, both independent-process relative ranges)",
+      "optimality": "only within declared alternatives"
+    },
+    {
+      "case_id": "s640-i001-n074",
+      "fastest_observed": "direct_5x16_panel64",
+      "tie_set": [
+        "direct_5x16_panel64"
+      ],
+      "rule": "gap <= max(2%, both independent-process relative ranges)",
+      "optimality": "only within declared alternatives"
+    },
+    {
+      "case_id": "s640-i001-n086",
+      "fastest_observed": "direct_5x16_panel64",
+      "tie_set": [
+        "direct_5x16_panel64",
+        "packed_12x8",
+        "direct_8x8",
+        "direct_11x8",
+        "direct_5x16_panel256",
+        "direct_12x8",
+        "direct_14x8",
+        "direct_9x8",
+        "direct_10x8"
+      ],
+      "rule": "gap <= max(2%, both independent-process relative ranges)",
+      "optimality": "only within declared alternatives"
+    },
+    {
+      "case_id": "s640-i001-n096",
+      "fastest_observed": "direct_5x16_panel64",
+      "tie_set": [
+        "direct_5x16_panel64",
+        "packed_12x8"
+      ],
+      "rule": "gap <= max(2%, both independent-process relative ranges)",
+      "optimality": "only within declared alternatives"
+    },
+    {
+      "case_id": "s640-i001-n103",
+      "fastest_observed": "direct_5x16_panel64",
+      "tie_set": [
+        "direct_5x16_panel64"
+      ],
+      "rule": "gap <= max(2%, both independent-process relative ranges)",
+      "optimality": "only within declared alternatives"
+    },
+    {
+      "case_id": "s640-i001-n114",
+      "fastest_observed": "direct_5x16_panel64",
+      "tie_set": [
+        "direct_5x16_panel64",
+        "direct_5x16_panel256"
+      ],
+      "rule": "gap <= max(2%, both independent-process relative ranges)",
+      "optimality": "only within declared alternatives"
+    },
+    {
+      "case_id": "s640-i001-n121",
+      "fastest_observed": "packed_12x8",
+      "tie_set": [
+        "packed_12x8",
+        "direct_5x16_panel64",
+        "direct_4x16",
+        "direct_4x24",
+        "direct_5x16_panel256",
+        "direct_8x8",
+        "direct_9x8"
+      ],
+      "rule": "gap <= max(2%, both independent-process relative ranges)",
+      "optimality": "only within declared alternatives"
+    },
+    {
+      "case_id": "s640-i001-n132",
+      "fastest_observed": "direct_5x16_panel64",
+      "tie_set": [
+        "direct_5x16_panel64",
+        "direct_5x16_panel256",
+        "direct_8x8",
+        "direct_9x8",
+        "direct_4x16"
+      ],
+      "rule": "gap <= max(2%, both independent-process relative ranges)",
+      "optimality": "only within declared alternatives"
+    },
+    {
+      "case_id": "s640-i001-n184",
+      "fastest_observed": "direct_5x16_panel64",
+      "tie_set": [
+        "direct_5x16_panel64",
+        "direct_5x16_panel256"
+      ],
+      "rule": "gap <= max(2%, both independent-process relative ranges)",
+      "optimality": "only within declared alternatives"
+    },
+    {
+      "case_id": "s640-i001-n229",
+      "fastest_observed": "direct_1x48",
+      "tie_set": [
+        "direct_1x48",
+        "direct_1x32",
+        "direct_1x40",
+        "direct_1x56",
+        "direct_1x24"
+      ],
+      "rule": "gap <= max(2%, both independent-process relative ranges)",
+      "optimality": "only within declared alternatives"
+    }
+  ],
+  "target_source_identity": [
+    "c580207a3ca581b5cf202fa23e94864662aeb9f28dece14fd04d008ee1b68662",
+    "{\"configs/variants.json\": \"c949a39da5ac4e56e0fc2716acf2ebbd7be00d75554792e866fb30fabd34d63c\", \"data/cases/cases.json\": \"559ff3c94961a01e8177f3b46078cf028e424e24aaabde4631f607ba44456392\", \"include/p2.h\": \"120c324649f1fb00ed0f5cc874695bb1ae0fe099c1c8449b056daa929777673c\", \"src/dispatch_generated.inc\": \"1c1d5b0bfd444b02fffb56bfaaba3d7f37072c1b1351871c3a5f53d8c44c5a31\", \"src/guard_pages.cpp\": \"ccc7d3b783c003ac036323d7dc27c81a9fe33e94aeb293be94a37331220f665f\", \"src/p2.cpp\": \"acd2e799e613acf29cc26761dc8a97e0dc4654f99b232fc9c2355152125a5a38\", \"src/perf_counter.cpp\": \"a273ce49baa01bf6bf312299f9a6f83367190e36d5a015a742bdbbc9ecd1b890\", \"src/tiles_generated.h\": \"8e1fd3d8173dc3ad8031c9ab153725e6d920506fdd84ba2440e98417d4cb26f8\", \"src/variant_count_generated.h\": \"406274983d27393320d6c30951b85782e6bf844c8f1c2d37bc75c8d114e0b915\", \"src/variant_meta_generated.h\": \"e881eb3c5efdcabc024247021b870b7f8f18b998c9c6fc44d49498133b9938c3\", \"src/vec8.h\": \"cd0ea7527ed7ce94e350c8ae051be6ea04036b113fe63015ed2be2f365e6208b\", \"tools/analyze.py\": \"292e4761d876bb7ab075b9ca6cb8f0fa8f437ea987d8bfe7e588e48fbe8e58ba\", \"tools/analyze_graph.py\": \"b07c40a786b6a394c4d34f3a613173160f6543ae9c6d7371bbc8dd0116461226\", \"tools/audit_report_evidence.py\": \"9edfc3906913e31ea25cebf6dcf5672edd5c195e8d1d01bd65a6008afeb42d84\", \"tools/benchmark.py\": \"e1d0c7c54cccd144a01b2992c9238c8792ae14b6d8ef7c868138ada49e8e7845\", \"tools/build.sh\": \"3660a2873af4907549a8d3f87cbb090caaa44a206d21a616e5029a6f7fcc1ead\", \"tools/build_opencv_reference.sh\": \"4b416e44a881ad9b442cd0d03ebf1a67f08b1cb672bbdcb4a4b24404780e0ded\", \"tools/check_prerequisites.sh\": \"e7ce845018efe9db202eae9acee8837847da579a836ceead80a4e2b051643bee\", \"tools/common.py\": \"32f867816bd1b5f69ba3caa5582b9193260fd96b4f4d5c74e1b897c6c3dde870\", \"tools/diagnostic_tiles.py\": \"73173b2cafba4db8085c5e21a9b530cc7da2fa2eeae819e7f9d860a1ae2d4269\", \"tools/extract_instruction_data.py\": \"75aaa70ffe859ad86308cbe3b3e7c62435c9c1f7a7c720f3e376570d6d20c85a\", \"tools/generate_tiles.py\": \"b15514f543de54abe70469b8a39765e469506215936fae62b77b6620580f08e3\", \"tools/import_model_inputs.py\": \"3602dca37b1334ec79b9e19d57df6087b4a03c84894f75709536688a2842ef57\", \"tools/import_reference.py\": \"219ead4a6806e943d4d0bb5f5c35f5acd217ddc531c051d4329be33ccd39ed97\", \"tools/inspect_assembly.py\": \"e032a04ce03b32beb4977884971009d88330ce7d08892a09831d87bbdfb445d8\", \"tools/map_report_statements.py\": \"e635c7702694120cd7d3501ec32d21b9127b07507e7ce6fcf8aa5253c01f0e0d\", \"tools/probe_baseline.py\": \"35e117eb147053caa54b444faf24c954efad0438951d7255667f5ecd018c16f2\", \"tools/prove_layout.py\": \"5ca9be1015caa79a5e03876a01a2dc5298bba41e60acf13c1378d56e2320e53e\", \"tools/run_ece_study.sh\": \"9b8ff0daf9e94452db92365f29dea31a808c1866b899613d7b537f427a267112\", \"tools/run_experiments.sh\": \"36fadd3c5595d39900a2b86c8ed557252ffd1b52567a817e8580ec91869e0c30\", \"tools/run_suite.py\": \"70d844b2e68eeb3f50a5a29093810bf51e32edbb88e78932785d7e034dc6414d\", \"tools/run_target.sh\": \"522ef77cd9cb7d7f1ec6020459832726f8595fd10e75a2a08978230db150d6a3\", \"tools/trace_baseline.sh\": \"47fc850c701ac09ab00bc8f7a132ccfa41164307f683fba52bce2e79a960b65d\", \"tools/trace_baseline_gdb.py\": \"9ae0bf3f6cc4be3782b60fbd69969cbf886493d4352889b20e96e4517063b64f\", \"tools/validate.py\": \"44f3949a433f01636e00c50d5531843c8b1f129aa9098da36b69c7ca7eb801a6\", \"tools/validate_100.py\": \"498eaece269b0df0d5fc6286de6f04ff5bf8696819c6795afaaf70e8ff3e7047\", \"tools/verify_assets.py\": \"919078dfc025d95ba77802d000229ff6944641d8b465a6964770cd1c4366d065\", \"tools/write_study_docs.py\": \"dc1bbc43ffb7f5e714aec4f5d09a26ab6e689f906f231d01284e18712f510d61\"}",
+    "{\"/scratch/nmsharma/project2_1x1/.venv-target/lib/python3.11/site-packages/cv2/python-3.11/cv2.cpython-311-x86_64-linux-gnu.so\": \"6bb90e01d661bba1acfdf15c063729577b5c8cc29617f7cfafdcf85fe109f3ec\", \"/scratch/nmsharma/project2_1x1/build/opencv-reference/install/lib64/libopencv_core.so.4.12.0\": \"5083e2c612e6b306687ddc488e5808b5747dd5633c73feb02e89c1e0c99161cf\", \"/scratch/nmsharma/project2_1x1/build/opencv-reference/install/lib64/libopencv_dnn.so.4.12.0\": \"4d6318c6b53dd3a7499c546e2e7c4ac2466126e4fa8ed85e2f4ecb469f362fc1\", \"/scratch/nmsharma/project2_1x1/build/opencv-reference/install/lib64/libopencv_imgproc.so.4.12.0\": \"71b07a42df9efe8c560c0c05a8a09fc4007978e7c1bcf67cbfc254f75ed81697\"}",
+    "[4]"
+  ],
+  "global_winner": null,
+  "note": "Select per-shape or justify a fixed policy using this evidence. No unmeasured optimum."
+}

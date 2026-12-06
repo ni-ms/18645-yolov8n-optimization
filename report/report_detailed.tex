@@ -1,0 +1,363 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=0.65in,headheight=13pt,headsep=12pt,footskip=20pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,array,graphicx,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem,listings,xcolor}
+\lstset{language=C++,basicstyle=\ttfamily\fontsize{7.1}{8.1}\selectfont,
+ numbers=left,numberstyle=\tiny\color{gray},numbersep=5pt,
+ breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false,
+ frame=single,rulecolor=\color{gray!45},xleftmargin=12pt,aboveskip=4pt,belowskip=4pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.07}
+\setlist{nosep,leftmargin=*}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 18-645: How to Write Fast Code I}\fancyhead[R]{\small Project 2: detailed report}
+\fancyfoot[L]{\small Nikhil Sharma}\fancyfoot[R]{\small \thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\qa}[2]{\par\noindent\textbf{#1\quad #2}\enspace}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}{1.5ex plus .3ex}{.6ex plus .2ex}{\normalfont\large\bfseries}}
+\makeatother
+\hypersetup{pdftitle={YOLOv8n Pointwise Convolution: Detailed Kernel Design and Performance},pdfauthor={Nikhil Sharma}}
+
+\newcommand{\detail}[1]{\par\noindent\textbf{#1}\enspace}
+\begin{document}
+{\Large\bfseries YOLOv8n FP32 Pointwise Convolution\par}
+{\normalsize Detailed kernel design and performance analysis\par}
+{\small Nikhil Sharma \hfill 31 October 2026\par}
+{\small Expanded companion to the four-page report; the original report is retained separately.\par}
+\section*{1. Kernel Description}
+\qa{1(a)}{Computation and independent outputs.}
+The kernel computes a batch-one $1\times1$ convolution with optional bias. For $C$ input channels, $O$ output channels, and $S=HW$ spatial positions,
+\[
+Y[oS+s]=b[o]+\sum_{k=0}^{C-1}W[oC+k]X[kS+s].
+\]
+Each of the $OS$ outputs is a dot product over the input channels. I compute several outputs together by adding an outer product at each $k$:
+\[
+A_{M\times N}\leftarrow A_{M\times N}
++w^{(k)}_{M\times1}x^{(k)}_{1\times N}.
+\]
+An $M\times N$ tile computes $MN$ outputs and performs $2MNC$ useful FLOP. The implementation supports dense FP32 NCHW data, one group, unit stride/dilation, zero padding, optional bias, and no activation.
+
+\qa{1(b)}{Dependent instructions.}
+The kernel initializes the tile from bias, loads input vectors, broadcasts each weight, and updates the accumulators with FMA. Each accumulator depends on its previous value across $k$, while different outputs form independent chains. After $C$ updates, it stores the results. SIMD lanes hold separate outputs, so no horizontal reduction is needed.
+
+\qa{1(c)}{Functional units.}
+FMA instructions use ports 0/1, while vector loads and scalar memory broadcasts use load ports 2/3. Stores need store-data and address units. Integer address updates, a compare, and a conditional branch control the loop.
+
+\qa{1(d)}{SIMD.}
+A 256-bit YMM register holds $256/32=8$ FP32 values. I use \code{\_mm256\_loadu\_ps}, \code{\_mm256\_set1\_ps}, \code{\_mm256\_fmadd\_ps}, and \code{\_mm256\_storeu\_ps} for unaligned loads, broadcasts, FMA updates, and stores.
+
+\qa{1(e)}{Specialized hardware.}
+The implementation uses Broadwell's AVX2/FMA instructions. This execution path has no dedicated matrix accelerator.
+
+
+\detail{What the equation means in this kernel.}
+A pointwise filter combines channels at one spatial position. It does not scan a spatial neighborhood. For fixed output channel $o$, the coefficient $W[oC+k]$ is reused at every position $s$. For fixed $s$, the same input value contributes to several output channels. These two directions of reuse lead to the rectangular output tile rather than a separate scalar dot product for every output.
+
+For the primary case, $C=256$, $O=256$, and $S=20(20)=400$. There are $OS=256(400)=102{,}400$ independent outputs, each with 256 ordered multiply-add updates. Counting one multiplication and one addition per update gives
+\[
+F=OS\,C(1+1)=256(400)(256)(2)=52{,}428{,}800\ \text{useful FLOP}.
+\]
+Bias initialization is part of execution but is excluded from this useful-work count. Loads, stores, address calculations and fences also consume cycles without increasing the numerator.
+
+\detail{Why spatial SIMD is a natural starting point.}
+In contiguous NCHW, positions $X[kS+s],\ldots,X[kS+s+7]$ are eight adjacent FP32 values. Broadcasting one weight lets an eight-lane FMA update eight different positions of the same output channel. Each lane retains its own ascending-$k$ reduction. No cross-lane sum or change to the public tensor layout is needed for correctness.
+
+\detail{Public interface and buffer assumptions.}
+The API in \path{include/p2.h} creates a context, copies the weights and optional bias, and accepts a current input/output pair for each call. Context creation checks dimension products; calls on one context are serialized. Input and output buffers are contiguous, nonoverlapping and valid for the declared extents. Ownership preparation is separate from recurring input conversion: changing the input requires fresh input processing on every call. The public output remains NCHW.
+
+\newpage
+\section*{2. Performance Peak}
+\qa{2(a)}{Machine.}
+I used ECE006, an Intel Xeon E5-2640 v4 (x86-64 Broadwell), with 16 architectural YMM registers, 32 KiB L1D, 256 KiB private L2, and 25 MiB L3/socket. GCC 8.5.0 compiled both the candidate and source OpenCV 4.12.0 at \code{-O3}, without fast-math and with explicit FMA.
+
+\qa{2(b)}{Instruction timing.}
+\begin{center}\small
+\begin{tabular}{@{}p{.40\linewidth}p{.23\linewidth}p{.29\linewidth}@{}}
+\toprule Instruction & Latency, cycles & Reciprocal throughput\\\midrule
+Eight-lane vector FMA & 5 & 0.5 cycles/instruction\\
+Vector load / memory broadcast & $\leq6$ / $\leq7$ & 0.5 / 0.5 cycles\\
+Vector store & $\leq5$ to memory & 1 cycle\\
+ADD / simple LEA / CMP & 1 / 1 / 1 & 0.25 / 0.5 / 0.25 cycles\\
+JNZ (reads compare flags) & Not supplied & 0.50-cycle port model\\\bottomrule
+\end{tabular}
+\end{center}
+{\footnotesize Latencies are archived empirical inputs; memory entries are dependence-test upper bounds. Reciprocal throughput t cycles/instruction gives 1/t independent instructions/cycle. CMP/JNZ can macro-fuse. JNZ's 2.12 cycles is generic-harness throughput, not branch latency; exact fused-loop latency is unmeasured. Supplement S15 identifies each source and calculation.}
+
+\qa{2(c)}{Calculating the arithmetic peak.}
+An FMA evaluates $a\leftarrow a+wx$: one multiplication and one addition count as $1+1=2$ FLOP per lane, despite being one instruction with one final rounding. A vector has $256/32=8$ FP32 lanes. The table's 0.5 cycles/FMA gives $1/0.5=2$ independent vector FMAs/cycle, so
+\[
+P_{\rm peak}=\underbrace{8}_{\text{lanes/FMA}}\times
+\underbrace{2}_{\text{FLOP/lane}}\times
+\underbrace{2}_{\text{FMAs/cycle}}=\boxed{32\ \text{FLOP/core-cycle}}.
+\]
+GHz means $10^9$ cycles/s; GFLOP/s means $10^9$ FLOP/s. At the CPU's nominal 2.4 GHz,
+\[
+32\,\frac{\text{FLOP}}{\text{cycle}}\times2.4\times10^9\,\frac{\text{cycles}}{\text{s}}
+=76.8\times10^9\,\frac{\text{FLOP}}{\text{s}}=\boxed{76.8\ \text{GFLOP/s}}.
+\]
+This is a single-core nominal-frequency peak; sustained frequency was not measured.
+
+\qa{2(d)}{Keeping the FMA units busy.}
+The archived five-cycle FMA latency requires $5\ \text{cycles}\times2\ \text{FMAs/cycle}=10$ independent accumulator chains. Issue two in each of cycles 0--4, then revisit the first in cycle 5. This hides recurrence latency in an ideal schedule; loads and instruction delivery must also keep up.
+
+
+\detail{Latency and throughput answer different questions.}
+Five-cycle FMA latency is the delay along one accumulator's dependency chain. Reciprocal throughput of 0.5 cycles/instruction is the rate possible with independent instructions. A single chain cannot use both FMA units continuously, but ten independent chains can fill the five-cycle gap:
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule Issue cycle &0&1&2&3&4&5\\\midrule
+First FMA slot &$a_0$&$a_2$&$a_4$&$a_6$&$a_8$&$a_0$, next $k$\\
+Second FMA slot &$a_1$&$a_3$&$a_5$&$a_7$&$a_9$&$a_1$, next $k$\\\bottomrule
+\end{tabular}
+\end{center}
+This schedule assumes operands are ready. It explains the chain count; it is not evidence that a real loop has no stalls.
+
+\detail{Where the instruction-table rates come from.}
+For one micro-operation that can use either of two equivalent ports, the isolated port bound is $1/2=0.5$ cycles/instruction. FMA uses ports 0/1, while loads and memory broadcasts share ports 2/3. Two loads and two broadcasts cannot both claim the full two-port capacity at once. One store-data port gives a one-store/cycle bound. ADD/CMP have a four-port model ($1/4=0.25$), while simple LEA has two eligible ports ($1/2=0.5$). Other instructions compete for the same resources.
+
+The memory latency entries are upper bounds for particular dependence tests, not predictions for arbitrary cache or DRAM accesses. Likewise, $1/2.12\simeq0.472$ instructions/cycle describes the archived generic JNZ harness, not the branch latency of the convolution loop. The project has not measured the exact fused-pair latency or the sustained frequency during these timings. Its measured peak fractions therefore use hardware core cycles directly, with no assumed GHz conversion.
+
+\newpage
+\section*{3. Kernel Design and Assembly}
+\qa{3(a)}{Deriving 16 positions and five channels.}
+Let $V$ be the number of spatial vectors per output channel. Then $N=8V$ and the accumulator count is $A=MV$. Keeping the tile in registers gives
+\[
+R=MV+V+1\leq16,\qquad
+T_k\geq\max\left(MV/2,\ 5,\ (M+V)/2\right).
+\]
+The timing terms account for FMA issue, accumulator latency, and load ports. Reaching the FMA peak requires $MV\geq10$ and $M+V\leq MV$. At $V=1$, $M+1>M$, so loads limit this schedule. The smallest eligible $V$ is two:
+\[
+N=8(2)=16,\quad 2M\geq10\Rightarrow M\geq5,\quad
+2M+3\leq16\Rightarrow M\leq6.
+\]
+These constraints give the $5\times16$ and $6\times16$ tiles. They explain why I focused on 16 positions, though other schedules and widths could still perform better.
+
+\qa{3(b)}{Worked output and register calculations.}
+\begin{center}\small
+\begin{tabular}{@{}p{.48\linewidth}ll@{}}
+\toprule Quantity & $5\times16$ & $6\times16$\\\midrule
+Scalar outputs $MN$ & $5(16)=80$ & $6(16)=96$\\
+Spatial vectors/channel $N/8$ & $16/8=2$ & $16/8=2$\\
+Accumulator YMM $MV$ & $5(2)=10$ & $6(2)=12$\\
+Total YMM $MV+V+1$ & $10+2+1=13$ & $12+2+1=15$\\
+Register headroom $16-R$ & $16-13=3$ & $16-15=1$\\
+FLOP per $k$: $16MV$ & $16(10)=160$ & $16(12)=192$\\
+Operand-load bytes/$k$ & $2(32)+5(4)=84$ & $2(32)+6(4)=88$\\
+FMA / recurrence / load cycles & $5/5/3.5$ & $6/5/4$\\
+Resulting modeled FLOP/cycle & $160/5=32$ & $192/6=32$\\\bottomrule
+\end{tabular}
+\end{center}
+The byte counts describe explicit loads rather than DRAM traffic. Both tiles have the same ideal cost per output per $k$: $5/80=6/96=1/16$ cycle. Six channels offer more reuse and spread fixed overhead across more outputs, with the same arithmetic peak.
+
+\qa{3(c)}{What the ECE assembly review showed.}
+In the original ECE review, $5\times16$ uses \code{ymm0/1} for inputs, \code{ymm2} for the broadcast, and \code{ymm3--12} for accumulators: $2+1+10=13$ YMM. Its $2$ loads $+5$ broadcasts $+10$ FMAs $+2$ adds $+$ CMP $+$ JNZ give 21 instructions. The $6\times16$ loop extends accumulators through \code{ymm14} and has $2+6+12+2+1+1=24$ instructions. Neither has vector stack accesses or calls. Fused compare/branch and four-wide delivery imply $(21-1)/4=5$ and $(24-1)/4=5.75$ cycles/$k$, versus FMA bounds of five and six.
+
+\qa{3(d)}{Reuse.}
+Each input vector serves five or six channels; each weight serves 16 positions through two FMAs. Operand registers are reused each step, while accumulators stay live for all $C$ steps. Supplement S16 connects this arithmetic to the retained 91\% implementation.
+
+
+\detail{What the register expression includes.}
+The $MV$ vector accumulators are live for the entire reduction. The $V$ input registers are reused across output channels, while one broadcast register holds the current scalar weight in all lanes. The bound $MV+V+1$ belongs to this resident-input schedule. Reloading inputs or changing SIMD orientation changes both the register count and the load work.
+
+The operand bytes in the table are $V(32)+M(4)$ per reduction step: two 32-byte vectors plus five or six four-byte scalar broadcasts. Thus the useful-work ratios are $160/84=1.90476$ and $192/88=2.18182$ FLOP per explicitly requested operand byte. These are instruction-level reuse ratios, not measured DRAM arithmetic intensities.
+
+\detail{The current unrolled loop is a separate emitted schedule.}
+The 13/15-register and 21/24-instruction counts above describe the original one-step loops. The retained 91\% implementation uses ordered four-step unrolling. Its ECE-produced summary records 48 vector FMAs, 87 instructions and 16 YMM in the main U4 bodies, without vector stack accesses. The FMA issue floor for those four steps is $48/2=24$ cycles. An unrolled body can need additional temporaries, so its actual allocation need not equal the original 15-register source model. Static instruction counts and an arithmetic floor do not partition the measured full-call cost.
+
+\newpage
+\section*{3. Alternative tiles: what the 12-by-8 experiment established}
+\textbf{Why 12-by-8 did not become the primary kernel.}
+Direct12$\times$8 means 12 channels by eight positions; packed12$\times$8 means 12 positions by eight channels. Both need $12+1+1=14$ YMM and do $12(8)(2)=192$ FLOP/$k$. Direct12 initially looked promising: 13 reads give $192/(13/2)=29.54$ FLOP/cycle, or $29.54/32=92.31\%$ of peak. The ECE review found two extra scalar stack reloads:
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule Kernel & Native reads/$k$ & Load-port bound & FLOP/cycle bound\\\midrule
+Direct12$\times$8 & $1+12+2=15$ & $15/2=7.5$ cycles & $192/7.5=25.6$ (80\%)\\
+Packed12$\times$8 & $1+12+1=14$ & $14/2=7$ cycles & $192/7=27.43$ (85.71\%)\\\bottomrule
+\end{tabular}
+\end{center}
+These are conditional bounds for the reviewed loops, before public-call overhead. Packed12 also pays input/output conversions, but remains useful: the original validated policy uses it on 8 of 35 shapes. This does not rule out a redesigned 12-by-8 kernel. A direct12$\times$12 tile needs $\lceil144/8\rceil=18>16$ accumulator registers before operands.
+
+
+\detail{The limiting resource was different from the register budget.}
+Both 12-by-8 orientations hold 96 scalar outputs in twelve vector accumulators, so they already exceed the ten-chain latency requirement. Twelve FMAs need at least $12/2=6$ issue cycles. Direct12 initially needs one input-vector load and twelve weight broadcasts, which require $13/2=6.5$ load-port cycles. The source-only schedule is therefore already load-limited before the two scalar stack reloads are counted:
+\[
+T_k\geq\max(6,5,6.5)=6.5,\qquad P\leq192/6.5=29.5385.
+\]
+The reviewed binary raises that load term to 7.5 cycles. These extra reads are scalar stack accesses, not spilled vector accumulators. Avoiding vector spills alone does not establish that a tile reaches the FMA peak.
+
+\detail{Equal FLOP counts can require different numbers of reads.}
+Six-by16 also performs 192 FLOP per reduction step, but it uses two input-vector loads and six broadcasts: $(2+6)/2=4$ load-port cycles, below its six-cycle FMA bound. Direct12 uses one vector load and twelve broadcasts. Although its source operands total $32+12(4)=80$ bytes, fewer than the six-by16 schedule's 88 bytes, it issues more load requests. A four-byte broadcast still consumes a load-port slot. Counting bytes alone therefore misses the resource that tightens the 12-by-8 bound.
+
+\detail{Packed12 changes the SIMD axis.}
+The packed kernel computes eight output channels in the eight lanes of a vector and keeps twelve spatial positions. Its activation transform makes input channels contiguous within a position:
+\[
+X_p[sC+k]=X[kS+s],\qquad O_p=8\lceil O/8\rceil,
+\qquad Y_p[sO_p+o]\longrightarrow Y[oS+s].
+\]
+Weights pack once, but input packing and valid-output unpacking recur at the public NCHW boundary. Reading and writing each FP32 value costs $2(4)=8$ logical bytes, so the two conversions move $8CS+8OS$ logical bytes per call. Prepared-only computation omits those conversions and cannot establish the public-call winner.
+
+This output-channel packing differs from the current six-channel kernel's packed weights. The current kernel still puts spatial positions in SIMD lanes and writes final NCHW output; its input scratch layout is a local performance choice.
+
+\detail{The measurements explain why the idea stayed useful.}
+In the original primary case, direct12 reached 14.3073 useful FLOP/cycle (44.71\% of peak), versus the original direct6's 13.4767 (42.11\%). It could beat that earlier six-channel implementation. Across the original corpus, packed12 beat packed4 on all 35 shapes; the locked policy kept packed12 on eight shapes. These observations explain the early promise without treating old calls as a matched test against the later 91\% baseline.
+
+For direct12-by12, even ideal lane packing needs $\lceil12(12)/8\rceil=18$ accumulator registers before input or weight operands. A design of that size must change the schedule, split the tile or save partial sums. The current evidence does not test every such redesign and does not prove that all future 12-by-8 implementations are limited to the bounds above.
+
+\newpage
+\section*{3. Current implementation: the arithmetic itself}
+\qa{3(e)}{Actual six-channel convolution kernel.}
+The current baseline calls \code{fixed\_tile} with $M=6$, packed weights, $U=4$, $C=256$, input stride $XS=16$, output stride $YS=400$, bias, and streaming stores. This exact excerpt from \path{diagnostics/block_major_input_v1/fixed_tiles.h}, lines 184--220, shows bias initialization and the first unrolled FMA step:
+\lstinputlisting[firstnumber=184,basicstyle=\ttfamily\fontsize{7.6}{8.5}\selectfont]{generated/current91/current_kernel_entry.cpp}
+Each of the twelve accumulators holds eight outputs. Each $k$ step uses two input loads, six broadcasts, and twelve vector FMAs. The next blocks handle $k+1,k+2,k+3$ in order; stores follow the full reduction. The complete template in supplement S14 is byte-identical in the earlier 90\% and current 91\% baselines. S16 gives the current caller and source identities.
+
+
+\detail{Reading the excerpt.}
+The twelve named accumulators cover six output channels and two spatial vectors per channel: $6(2)(8)=96$ outputs. In the current caller, $First=true$, so initialization broadcasts the six bias values. For each input channel, the two input loads supply positions 0--7 and 8--15. Every weight broadcast is reused by two FMAs, and both loaded vectors are reused across all six output channels.
+
+The displayed block performs the first step of the ordered four-step body. The following blocks update each accumulator for $k+1$, then $k+2$, then $k+3$. Unrolling reduces loop-control frequency and changes scheduling opportunities while retaining the ascending accumulation order. It does not introduce a tree reduction or reassociate the FP32 sum.
+
+\detail{How one tile contributes to a complete call.}
+At $C=256$, one six-channel tile performs $192(256)=49{,}152$ useful FLOP. The primary has $252/6=42$ complete channel groups and $400/16=25$ spatial tiles, or $42(25)=1{,}050$ main tile calls. The final four channels add $2(4)(400)(256)=819{,}200$ FLOP:
+\[
+1{,}050(49{,}152)+819{,}200=52{,}428{,}800.
+\]
+All cleanup, stores and the streaming fence are included in public-call timing. Streaming stores have an output-alignment guard and a cached fallback. A later consumer's cache behavior is outside this isolated operator boundary, so these measurements do not establish a whole-network benefit from the store policy.
+
+\newpage
+\section*{4. Layout and Memory Hierarchy}
+\qa{4}{Direct and packed storage.}
+NCHW already provides contiguous spatial values, so no neighborhood expansion is needed. The 91\% baseline copies each panel into $X_p[\lfloor s/16\rfloor C16+k16+(s\bmod16)]$, making each C256-by16 block contiguous: $256(16)(4)/1024=16$ KiB. A full panel occupies $256(64)(4)/1024=64$ KiB. Packed weights remain $W_p[(gC+k)6+m]=W[(6g+m)C+k]$. All $256(400)(4)=409{,}600$ input-copy bytes, cleanup, final NCHW stores and the per-call fence remain timed.
+
+
+\detail{Why packing is optional for correctness.}
+For a direct full tile, $kS+s+\ell\leq CS-1$ and $(o+m)S+s+\ell\leq OS-1$ when $k<C$, $m<M$, $\ell<N$, $o\leq O-M$, and $s\leq S-N$. A contiguous spatial vector therefore reads valid NCHW data and stores directly to its public output positions. The original direct implementation needs no im2col expansion. The later scratch copy is chosen for speed, with its cost retained in the benchmark.
+
+\detail{The current caller makes the layout concrete.}
+The following exact source is \path{diagnostics/block_major_input_v1/candidate.cpp}, lines 197--211. The retained variant takes the compact branch, so $XS=16$ and each 16-position block has its own $C\times16$ region.
+\lstinputlisting[firstnumber=197]{generated/current91/current_driver.cpp}
+For example, at $p_0=64$, $s=20$ and $k=3$, the compact element index is $1(256)(16)+3(16)+4=4{,}148$, and it holds original input index $3(400)+64+20=1{,}284$. This is a change in placement, not in the value or reduction order.
+
+Six full 64-position panels and one 16-position panel cover $6(64)+16=400$ positions. A six-channel coefficient group occupies $6(256)(4)=6{,}144$ bytes, or 6 KiB. Together with one 16 KiB input block, that is 22 KiB of operands before other live data. The context retains the original scratch allocation: $4[256(96)+16]=98{,}368$ bytes. Capacity and contiguous addressing motivate reuse, but neither alone proves cache residency or a particular speedup.
+
+\textbf{Capacity and address effects.}
+At $C=512$, panels of 64/256 positions occupy 128/512 KiB, compared with 256 KiB L2. This motivates blocking. In a controlled test, changing the input backing changed C512/panel64 user cycles by about 6--9\%. The test did not isolate a cache, TLB, or physical-page cause.
+
+
+\detail{The useful block is smaller than the complete tensor footprint.}
+For the primary shape, the public tensors alone occupy
+\[
+B_{\rm public}=4(CS+OC+OS+O).
+\]
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule Public tensor & Bytes at C256/S400/O256 & KiB\\\midrule
+Input &$4(256)(400)=409{,}600$ &400\\
+Weights &$4(256)(256)=262{,}144$ &256\\
+Output &$4(256)(400)=409{,}600$ &400\\
+Bias &$4(256)=1{,}024$ &1\\\midrule
+Total &1,082,368 &1,057\\\bottomrule
+\end{tabular}
+\end{center}
+The KiB column divides bytes by 1,024. This logical footprint excludes owned context copies and scratch. All weights plus one input/output panel and bias total $256+64+64+1=385$ KiB, more than private L2. The loop need not keep all of those bytes resident at once. Its smaller input/coefficient reuse window is the useful design quantity; capacity arithmetic alone cannot establish misses or attribute the measured gain.
+
+\newpage
+\section*{5. Measured Results and Interpretation}
+\qa{5(a)}{What the timings include.}
+I timed \code{setInput+forward} for source OpenCV 4.12.0. Candidate calls include recurring copies, cleanup, output traffic, and fences; immutable setup is excluded. For batch cycles $U$, calls $n$, and useful work $F=2COS$, I report
+\[
+c=U/n,\qquad P=F/c,\qquad\eta=P/32.
+\]
+\includegraphics[width=\linewidth]{generated/latest/original_cycles.pdf}
+{\footnotesize\textbf{Figure 1.} Original study: median of 21 user-cycle/call batches on a log scale. Each dot is a distinct shape. Conversion at nominal 2.4 GHz is only an estimate, since effective frequency was not measured.}
+
+\qa{5(b--c)}{Original comparison and current result.}
+Original maxima were 71.91\% for OpenCV, 65.90\% for $5\times16$, 59.23\% for $6\times16$, 72.25\% for panel64, and 49.61\% for packed12 public. They occur on different shapes; supplement S5 retains their calculations.
+
+
+\detail{Reading cycles, elapsed time and peak fraction.}
+For a batch containing $n$ calls, the hardware counter gives user-core cycles $U$. Dividing by $n$ gives cycles per public call; dividing useful FLOP by that value gives useful FLOP/core-cycle. Peak fraction is dimensionless. Elapsed public-call ratios are computed separately, so neither the candidate nor OpenCV is assigned an invented sustained frequency.
+
+Immutable weight/context setup is excluded from repeated calls. The candidate still pays every input copy, output conversion where needed, cleanup and fence. OpenCV is the recorded source build at its \code{setInput+forward} boundary. A prepared microkernel or a different fused operator would answer a different comparison.
+
+\textbf{Full alignment study.}
+The separate 35-shape study covered 47 operations, input offsets 0/16 modulo 64, output offset 0, seven batches, and three processes. It produced 69,090 accepted batches and 19,320 passing output checks; one short attempt was retained and retried. The $5\times16/6\times16$/tie counts were \textbf{1/13/21} at input 0 and \textbf{0/19/16} at input 16. I counted a separation when the gap was $>\max(2\%,r_a,r_b)$, a descriptive rule rather than a significance test. No tested raw variant belonged to every shape's tie set.
+
+
+\detail{Protocol and interpretation.}
+The current five-shape experiments use three independent processes, two aligned input backings and a separate input+16 reference, seven rotated/reversed rounds and original bracketing anchors. Calibration targets 75 ms and accepted batches last at least 50 ms. The plotted dots are seven-batch medians. Their min--max spans describe the observed processes/backings; they are not confidence intervals or a significance test. Original Figure 1 instead uses its recorded 21-batch aggregation.
+
+\textbf{Validation.}
+Both 91\% studies passed 24,432 guard calls/3,053 shapes in each optimized/sanitizer build and 280 numerical checks before 3,465 timing batches/1,215 output checks. Each run's five summary CSVs were independently verified. Lean proves stated models; native correctness and speed require separate evidence.
+
+
+The optimized guard build tests protected buffer boundaries and valid extents. The separate sanitizer build checks its instrumented execution. Numerical checks cover the declared references and tested cases. These checks support correctness within their recorded coverage; they do not by themselves establish stable timing or a faster algorithm.
+
+\newpage
+\section*{5. Current 91\% result and remaining cycle budget}
+\includegraphics[width=\linewidth]{generated/current91/current_results.pdf}
+{\footnotesize\textbf{Figure 2.} (a) Latest five-shape selections in \code{scratch-halfline-phase-v1}; (b) the same retained primary in its original \code{block-major-input-v1} run and latest remeasurement. Colors distinguish processes; circles/squares mark aligned backings. Each dot is a seven-batch median; spans are min--max, not confidence intervals. Runs remain separate; full identities and all points are in S16.}
+
+\textbf{Retained primary: about 91\% of peak.}
+For $C=256,S=400,O=256$, $F=2(256)(400)(256)=52{,}428{,}800$ FLOP. The block-major baseline, \code{533ab30d\ldots} variant1, originally reached \textbf{91.190--91.373\%}; the latest run gives \textbf{90.855--91.019\%}. For example, $100F/[32(1{,}800{,}072.5)]=91.019\%$. The layout change reduced cycles by 1.345--1.458\% against the exact earlier 90\% baseline in the original matched experiment. I retained it as the research baseline.
+
+
+\detail{One retained binary, two separate experiments.}
+Original block-major run:\par
+{\small\code{block-major-input-v1-run-20261031T071830Z-3842696-c58af10f}}\par
+Latest baseline remeasurement:\par
+{\small\code{scratch-halfline-phase-v1-run-20261031T213535Z-4132496-d10734cd}}\par
+Both identify the retained library beginning \code{533ab30d}, variant 1. Their intervals are kept separate. A modest shift in these observations is not a measured regression caused by a source change, because the retained binary is unchanged.
+
+\detail{Latest per-shape choices and matched OpenCV ratios.}
+\begin{center}\small
+\input{generated/current91/five_shape_table.tex}
+\end{center}
+\textbf{Matched OpenCV comparison.}
+In the latest run, the retained primary is 1.258--1.294$\times$ faster than OpenCV in elapsed public calls. Each ratio uses the same process/backing and measured boundary; S16 gives all five shapes. These isolated-call results do not measure integrated YOLOv8 speedups.
+
+
+Each elapsed ratio is $t_{\rm OpenCV}/t_{\rm candidate}$ from the same process and input backing. The algorithms selected on the other four shapes are named separately; the primary block-major change is not credited for their results.
+
+\textbf{What remains below target.}
+The latest 32-byte scratch shift was 0.355--0.498\% slower than the retained baseline, so I rejected it. Reaching 95\% requires $F/(32\cdot0.95)=1{,}724{,}631.58$ cycles/call, another 4.191--4.363\% cycle cut from the latest baseline. All five descriptive choices exceed 80\%; the predeclared fixed controls do not, because S100 spans 78.721--81.027\%. No revised production policy or 100-image replay has been adopted.
+
+
+The arithmetic-only floor is $52{,}428{,}800/32=1{,}638{,}400$ cycles/call. The 95\% budget leaves $1{,}724{,}631.58-1{,}638{,}400=86{,}231.58$ cycles for every other cost combined. The required further reduction is $100(1-c_{95}/c_{\rm current})$, not a subtraction of percentage points from peak utilization. It remains a performance target, not a demonstrated outcome.
+
+\newpage
+\section*{5. Reliability, fusion opportunities and evidence}
+\textbf{Limits.}
+In the full matrix, 305/3,010 public cells have a process range $>10\%$; 127 have tight batches but shifted process medians. All 33 separated focused tile comparisons keep their direction in each process. Input-copy sample shares do not measure CPU-time shares or miss rates. Exact hardware causes, sustained frequency, fusion gains and general dispatch benefits still need evidence.
+
+
+\detail{What the observed variation permits us to say.}
+Some timing cells have tight batches within a process but a shifted median in another process. Repeating batches therefore does not remove every placement/context effect. The 33 separated focused comparisons retain their direction, while exact speeds in unstable cells remain unresolved. Quiet gates and pinning do not reserve the entire physical core or eliminate all interference. Slow records remain part of the evidence.
+
+The latest current-study minimum thread-CPU/elapsed ratio is 0.983802 against the predeclared 0.98 descheduling flag threshold. No short or flagged timing batches were removed from that run. Passing this check does not identify a physical cause for small cycle changes. Sample-location shares and overlapping hardware events likewise do not partition total CPU time into independent costs.
+
+\detail{A fast arithmetic loop is different from a fast complete operator.}
+The separate hot-cache study reached 97.602--98.519\% for one coefficient group and 97.015--97.778\% while cycling 42 groups. That microdiagnostic excludes recurring input preparation, omits the complete operator's four-channel cleanup and repeatedly uses one spatial tile/output pattern. It helps establish inner-loop headroom under favorable conditions, but it does not replace the approximately 91\% public-call result or establish whole-operator 95\%.
+
+\detail{Proof, native correctness and speed.}
+Lean proofs check stated layout/lifetime/ordered-reduction models. Manual correspondence connects those models to the implementation; it is not a mechanical proof of the C++ compiler or ISA. Guard, sanitizer and numerical runs then test the executable, and timing measures performance. A rejected performance trial can still be correct. The fixed-control all-five target and descriptive per-shape selections also remain separate; no new production dispatcher or 100-image replay has been adopted.
+
+\detail{Memory traffic is a useful next hypothesis, with an explicit boundary.}
+The shown kernel implements bias and FMA with identity activation. SiLU/Concat fusion is possible future work, subject to the conditions in supplement S8/S13.
+
+
+For a hypothetical separately materialized activation on $T$ FP32 outputs, eliminating one intermediate write/read pair saves $2(4)T=8T$ logical bytes. At $T=102{,}400$, this is 819,200 bytes, or 0.78125 MiB. A compatible packed producer/consumer could avoid an unpack and a subsequent repack, saving $16OS$ logical bytes. Such arithmetic describes potential traffic, not measured savings or speedups.
+
+The public contract currently returns NCHW with identity activation. Any SiLU epilogue needs its own register, accuracy and full-call checks; a Concat/layout handoff needs compatible strides, ownership and graph consumers. OpenCV already supports some activation/Concat fusion, so available savings must be established from the actual ECE graph rather than counted again from a diagram. These opportunities and the older worked traffic examples remain in companion sections S7/S8/S13.
+
+\detail{Where the numbers and exact sources can be checked.}
+The current full compute template is byte-identical across the historical/current baselines; its SHA256 begins \code{7ab1a6bd}. The current caller's source hash begins \code{993a3f92}. Complete hashes, both condition-median tables, 60 checked selected points, 30 latest OpenCV pairs and the original tile review are packaged under \path{generated/current91/}. Instruction timing inputs are the archived Broadwell records, not new measurements in this report. No target kernel execution, assembly generation or assembly inspection was performed on the Mac while preparing this document.
+
+{\scriptsize\raggedright\textbf{Evidence.} Supplement S3/S15/S16; \path{report/findings.md}; \path{generated/current91/manifest.json} and per-point CSVs in the source package. Original study records remain separate. Assembly statements use preserved ECE inspection summaries.\par}
+
+
+\end{document}

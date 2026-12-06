@@ -1,0 +1,189 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=0.65in,footskip=20pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,array,graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage{listings,xcolor}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.08}
+\pagestyle{plain}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\qa}[2]{\par\noindent\textbf{#1\quad #2}\enspace}
+\newcommand{\topic}[1]{\par\noindent\textbf{#1}\enspace}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}{1.4ex plus .3ex}{.6ex plus .2ex}{\normalfont\large\bfseries}}
+\makeatother
+\lstset{language=C++,basicstyle=\ttfamily\fontsize{7.6}{8.6}\selectfont,
+ numbers=left,numberstyle=\tiny\color{gray},numbersep=5pt,
+ breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false,
+ frame=single,rulecolor=\color{gray!40},xleftmargin=12pt,aboveskip=5pt,belowskip=5pt}
+\hypersetup{pdftitle={YOLOv8n FP32 Pointwise Convolution},pdfauthor={Nikhil Sharma}}
+\begin{document}
+{\Large\bfseries YOLOv8n FP32 Pointwise Convolution\par}
+{\small Nikhil Sharma\par}
+
+\section*{1. Kernel Description}
+\qa{1(a)}{What are the independent operations?}
+The independent operations are the dot products for different output channels and spatial positions. For batch-one $1\times1$ Conv+bias, $C$ input channels, $O$ output channels and $S=HW$ positions,
+\[
+Y[oS+s]=b[o]+\sum_{k=0}^{C-1}W[oC+k]X[kS+s].
+\]
+In YOLOv8n, these pointwise convolutions mix channels at each spatial location. An $M\times N$ tile spans $M$ output channels and $N$ spatial positions, computing $MN$ independent outputs with $2MNC$ useful FLOP. My operator uses 32-bit floating point (FP32), NCHW storage (batch, channel, height, width), one group, unit stride/dilation, zero padding and no activation. My main version is the Block16 $6\times16$ implementation described in Sections~3--4, optimized for $C=O=256,S=400$.
+
+\qa{1(b)}{What are the dependent instructions that make up the independent operation?}
+The dependent instructions that make up each dot product are its FMA updates in ascending $k$ order. Each FMA consumes the previous accumulator value and its loaded input/weight operands. Bias initializes the chain, and the final store consumes its result. Input loads and weight broadcasts provide operands. Different outputs have independent chains, with no horizontal SIMD reduction.
+
+\qa{1(c)}{What functional units are used to compute those instructions?}
+The functional units used are the FMA units on ports 0/1, load units on ports 2/3, store-data/address units, integer/address units and the branch unit. Vector loads and memory broadcasts share the load units. Pointer updates, comparisons and loop control use the integer/address and branch units.
+
+\qa{1(d)}{Do you have the appropriate SIMD instructions on your machine?}
+Yes, the machine supports the required AVX2 and FMA instructions, with eight FP32 lanes per 256-bit YMM register. I use \code{\_mm256\_loadu\_ps}, \code{\_mm256\_set1\_ps}, \code{\_mm256\_fmadd\_ps} and \code{\_mm256\_storeu\_ps}. The optimized path also has guarded streaming stores.
+
+\qa{1(e)}{Are there specialized units beyond SIMD that can be used for this kernel?}
+No, this Broadwell CPU has no dedicated matrix accelerator beyond its SIMD execution units. The implementation uses AVX2/FMA.
+
+\section*{2. Performance Peak}
+\qa{2(a)}{Describe the machine of your choice (model and architecture).}
+The machine I use is ECE006, an Intel Xeon E5-2640 v4 with x86-64 Broadwell architecture. It has 16 YMM registers, 32 KiB L1D, 256 KiB private L2 and 25 MiB L3/socket. GCC 8.5.0 builds both our kernel and source OpenCV 4.12.0 at \code{-O3}, without fast-math. Results are for one core.
+
+\qa{2(b)}{What are the latency and throughput of the identified instructions?}
+The FP32 FMA latency is 5 cycles, and its throughput is 2 instructions/cycle (0.5 cycles/instruction). The other instruction timings and roles are:
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule Instruction & Latency (cycles) & Instructions/cycle & Role\\\midrule
+Eight-lane FP32 FMA & 5 & 2 & Accumulate products\\
+Vector load / memory broadcast & $\leq6$ / $\leq7$ & 2 shared & Read inputs/weights\\
+Vector store & $\leq5$ to memory & 1 & Write outputs\\
+ADD / simple LEA / CMP & 1 / 1 / 1 & 4 / 2 / 4 & Addresses/loop tests\\
+JNZ & Not supplied & 2 (port model) & Loop branch\\\bottomrule
+\end{tabular}
+\end{center}
+{\small Rates are isolated instruction/port-model limits. Loads and broadcasts share two load ports. Memory latencies are dependence-test upper bounds. CMP/JNZ can macro-fuse. Fused-loop latency is unmeasured. Inputs use archived Broadwell measurements and port models.}
+% The archived generic-harness JNZ throughput of 2.12 cycles is not branch latency.
+
+\qa{2(c)}{What is the theoretical peak achievable for the kernel?}
+The theoretical peak is \textbf{32 useful FP32 FLOP/core-cycle}, or \textbf{76.8 GFLOP/s at nominal 2.4 GHz}. Sustained frequency was not measured. Measured peak percentages use hardware core cycles directly.
+
+\qa{2(d)}{Explain how you computed the theoretical peak.}
+I compute the peak from $256/32=8$ lanes, two FLOP per FMA lane (one multiply plus one add), and two independent vector FMAs/cycle at 0.5 cycles/FMA:
+\[
+P_{\rm peak}=8\times2\times2=32\ \text{FLOP/cycle},\qquad
+32(2.4\times10^9)=76.8\times10^9\ \text{FLOP/s}.
+\]
+Five-cycle FMA latency requires $5(2)=10$ independent accumulator chains to keep both FMA units busy. Loads and instruction delivery must also keep up.
+
+\section*{3. Kernel Design and Implementation}
+\qa{3(a)}{What is the size (how many outputs) of the kernel?}
+The size of my primary microkernel is \textbf{six output channels by 16 spatial positions: 96 outputs}. $5\times16$ computes 80. With $V=N/8$ spatial vectors/channel, peak needs $MV\geq10$ chains and $M+V\leq MV$: $M$ broadcasts plus $V$ loads must fit the $MV/2$-cycle FMA budget at two reads/cycle. The smallest eligible $V=2$ gives $N=16$, with $M=5$ or 6 under the register bound. Tiling and cleanup cover all $OS$ outputs.
+
+Six channels increase input reuse. Five-channel variants can reduce remainder work for other output-channel counts. In an earlier comparison of my variants reading NCHW input directly, $C256/S400/O256$ with the input shifted 16 bytes from an aligned base took 1.627 ms with $6\times16$ versus 1.743 ms with $5\times16$. Aligned-input results were indistinguishable under the separation rule in Section~5. These timings belong to the earlier direct variants, separately from the current Block16 implementation.
+
+\qa{3(b)}{How many registers do you need, and how many are available?}
+My compiled $6\times16$ U4 kernel uses \textbf{all 16 available YMM registers}. One reduction step has 15 vector values: twelve accumulators, two input vectors and one broadcast weight. The general count is $R=MV+V+1$.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule Tile & Outputs & Accumulators & Input YMM & Weight YMM & Model YMM\\\midrule
+$5\times16$ & 80 & 10 & 2 & 1 & 13\\
+$6\times16$ & 96 & 12 & 2 & 1 & 15\\\bottomrule
+\end{tabular}
+\end{center}
+The table counts vector values for one reduction step. The compiled loop unrolls four consecutive steps ($U=4$), using all 16 physical YMM registers across its 48 FMAs and 87 instructions, without vector stack accesses in that body.
+
+\qa{3(c)}{How did you allocate registers to inputs, outputs and temporary variables?}
+For the $6\times16$ C++ kernel, I allocate twelve vector accumulators (\code{a0\_0} through \code{a5\_1}) to outputs. The input vectors \code{x0/x1} hold spatial positions 0--7 and 8--15. Each output channel has one accumulator for each group. The temporary \code{q} holds its broadcast weight. The compiler assigns these values to physical YMM registers.
+
+\qa{3(d)}{How are you reusing registers?}
+I reuse each input vector across all six output channels and each broadcast weight for two FMAs. I overwrite the input/broadcast registers for the next $k$, while retaining accumulators for all $C$ ordered updates. Six-by16 performs 192 FLOP/$k$ with a six-cycle ideal FMA bound, matching 32 FLOP/cycle.
+
+\qa{3(e)}{How would you implement your kernel?}
+I implement the kernel with AVX2/FMA intrinsics: initialize twelve accumulators from bias, apply ordered U4 reductions and store twelve output vectors. The first reduction step is shown below. The caller uses packed weights and $C=256$. Its input/output channel strides are $XS=16$ and $YS=400$ floats. The next steps update $k+1,k+2,k+3$ before advancing the loop.
+\lstinputlisting[firstline=17,lastline=36,firstnumber=200]{generated/current91/current_kernel_entry.cpp}
+{\footnotesize\textbf{Listing 1.} First $6\times16$ reduction step.}
+% Exact source: diagnostics/block_major_input_v1/fixed_tiles.h, lines 200--219.
+
+The surrounding loops pack one 64-position input panel, visit its 16-position blocks, and run 42 six-channel tiles plus four-channel cleanup per block. The last panel has 16 positions. For $C=O=256,S=400$, this gives $42(25)=1{,}050$ main tile calls. Main tiles use streaming stores when output is 64-byte aligned, with ordinary cached stores otherwise. Every input copy, cleanup and store-completion fence remains timed. \code{First=true} initializes accumulators from bias, and \code{PF=false} disables explicit software prefetch.
+
+\topic{Why not 12-by-8?}
+My earlier direct $12$-channel$\times8$-position variant fits 14 YMM, but its compiled loop's 15 reads/$k$ (including two scalar stack reloads) limit it to $192/(15/2)=25.6$ FLOP/cycle (80\%) at two reads/cycle. An earlier packed variant with $12$ positions$\times8$ channels has 14 reads, giving $192/7=27.43$ (85.71\%) before layout conversions. That variant was useful on some earlier workloads. These bounds apply to the inspected loops. A $12\times12$ tile needs at least 18 accumulator registers before operands.
+
+\section*{4. Memory Hierarchy Design}
+\qa{4}{Is an intermediate layout required, and could a single layout serve multiple kernels?}
+\textbf{No intermediate layout is required for correctness}: NCHW provides contiguous spatial vectors without im2col. My measured operator accepts and returns NCHW. Internally, it packs 64-position input panels as $[\text{block16}][C][16]$ scratch. SIMD lanes span spatial positions. For panel start $p_0$, local position $s$, input channel $k$ and six-channel weight group $g$ with offset $m=0,\ldots,5$:
+\[
+\begin{aligned}
+X_p[\lfloor s/16\rfloor C16+k16+(s\bmod16)]&=X[kS+p_0+s],\\
+W_p[(gC+k)6+m]&=W[(6g+m)C+k].
+\end{aligned}
+\]
+A $C256\times16$ input block is 16 KiB, its coefficient group 6 KiB, and a full panel 64 KiB. Each call copies 409,600 input bytes and stores NCHW output. Immutable weight setup is excluded. At $C512$, 64/256-position panels occupy 128/512 KiB versus 256 KiB L2.
+
+\textbf{Yes, NCHW can serve multiple kernels at their public boundaries.} My implementation uses NCHW input/output and internal spatial-block16 scratch. A preceding $3\times3$ convolution and activation could optionally write that scratch layout directly, allowing a new $1\times1$ entry point to skip input packing. This combined path is unimplemented and unmeasured. The earlier packed $12$-position$\times8$-channel variant instead places output channels in SIMD lanes and converts layouts on every call.
+
+\section*{5. Performance Baseline}
+\qa{5(a)}{Provide performance numbers for different input data types and sizes, if applicable.}
+The only supported and measured data type is \textbf{FP32}. Inputs are layer tensors captured from YOLOv8n inference on a subset of \textbf{COCO 2017 validation (val2017)} images, preprocessed to $320\times320$ and $640\times640$. Timings replay representative captured layers and measure complete Conv+bias calls. All non-OpenCV variants in the table and plots are implementations I developed. \textbf{Block16 $6\times16$ is my main version}. The other rows use earlier $5\times16$ variants selected for their workloads. OpenCV is the external comparison. On the primary $C256/S400/O256$ workload, median call times are \textbf{684 $\mu$s for OpenCV and 539 $\mu$s for my main version}.
+
+\begin{center}
+\includegraphics[width=\linewidth]{generated/succinct/opencv_latency.pdf}
+\end{center}
+{\footnotesize\textbf{Figure 1. Complete-call latency with 64-byte-aligned input/output.} Bars show the median of process/input-allocation medians. Whiskers show their observed min--max range. Markers distinguish input allocations.}
+
+\begin{center}\small
+\input{generated/succinct/performance_metrics_table.tex}
+\end{center}
+{\footnotesize\textbf{Table 1. Complete Conv+bias call metrics for my main and earlier versions.} Each column is the median of process/input-allocation medians. M cycles means million counted user-core cycles/call.}
+
+The table's \textbf{Main} row is Block16, my retained primary choice at about 91\% of peak. It packs a 64-position panel into 16-position blocks and unrolls four reduction steps. The earlier variants process one reduction step per loop iteration: \textbf{Packed16} packs a 16-position input panel, \textbf{Direct} reads NCHW without an input copy, and \textbf{Padded64} packs a 64-position panel with an 80-float channel stride. Tile dimensions denote output channels $\times$ spatial positions. The preferred version depends on layer dimensions. The $C384/S100/O256$ results do not clearly separate Padded64 from Block16. These workload-specific choices have not been combined into an automatic dispatch policy. The study does not establish a single best version across COCO-derived layers.
+
+\topic{Measurement boundary and repetition.}
+The OpenCV 4.12.0 timing covers \code{setInput+forward}. My complete calls include input copies, remainder handling, output stores and fences. Both exclude one-time setup. Measurements use three processes, two separately allocated aligned input buffers and seven batches per condition, with implementation order rotated/reversed. Calibration targets 75 ms per batch, with a 50 ms minimum. No batches fail that duration or the scheduling-interference check. Separate measurements shift input by 16 bytes and repeat reference calls before/after timing to check drift. Elapsed speedup is matched OpenCV time divided by my call time.
+
+\qa{5(b)}{How close to the theoretical peak is the existing baseline?}
+The existing OpenCV baseline achieves \textbf{71.657--71.939\% of the 32 FLOP/core-cycle peak} on $C256/S400/O256$. Across the plotted workloads its observed range is 48.127--73.772\%.
+
+\qa{5(c)}{How close to the theoretical peak is your implementation?}
+My main Block16 implementation achieves \textbf{90.855--91.019\% of theoretical peak} on $C256/S400/O256$ in the experiment plotted here. My earlier variants selected for the other workloads reach 80.358--85.920\%. Block16 originally reached 91.190--91.373\% in a separate experiment. These ranges span process/input-allocation medians within each experiment, and the experiments are reported separately.
+
+\begin{center}
+\includegraphics[width=\linewidth]{generated/succinct/opencv_peak_speedup.pdf}
+\end{center}
+{\footnotesize\textbf{Figure 2.} (a) Peak utilization against 32 FLOP/core-cycle and the 95\% target. (b) Matched OpenCV/my-version elapsed speedup. Points show process/input-allocation medians with min--max whiskers. Labels give median matched speedups.}
+
+\topic{Peak calculation.}
+For counted user-core cycles $T_{\rm core}$ over $n$ calls, cycles/call are $c=T_{\rm core}/n$, useful throughput is $P=2COS/c$ and peak fraction is $\eta=P/32$. Useful FLOP counts convolution multiply-adds only. The primary workload has $F=2(256)(400)(256)=52{,}428{,}800$ FLOP and uses 1,800,072.5--1,803,315.3 cycles/call. For example,
+\[
+100\frac{52{,}428{,}800}{32(1{,}800{,}072.5)}=91.019\%,\qquad
+c_{95}=\frac{52{,}428{,}800}{32(0.95)}=1{,}724{,}631.58.
+\]
+Thus 95\% still needs a \textbf{4.191--4.363\% cycle reduction}. A separate experiment repeatedly runs the reduction with cache-resident inputs and one weight group, reaching 97.6--98.5\% while excluding preparation and complete-call cleanup. That measures compute-loop throughput. The complete primary call is 1.258--1.294$\times$ faster than OpenCV in elapsed time. The plotted selections exceed 80\%, but another retained executable chosen before measurement for $C384/S100/O256$ spans 78.721--81.027\%. This is a different executable from the table's Padded64 row, with the same shape-specific algorithm. Selecting the displayed results afterward does not establish an automatic policy that exceeds 80\% on every workload. End-to-end detector speedup was not measured.
+
+\topic{Validation.}
+The reported implementations passed protected-buffer-boundary checks in optimized and sanitizer builds, numerical comparisons and timing-output checks. Timing summaries were independently recomputed. In the original development suite, errors $e=y-y_{\rm ref}$ satisfied $|e|\leq10^{-4}+10^{-4}|y_{\rm ref}|$, with maximum absolute error $1.9641\times10^{-5}$. Lean mechanically checks mathematical models of layout addressing and reduction order. Native checks cover executed cases, and Lean proofs cover these models. Timing establishes performance.
+
+\topic{Fusion.}
+In separate primary-workload experiments, I fused the SiLU activation $z/(1+\exp(-z))$ into six-channel (M6) and five-channel (M5) convolution tiles. Compared with my main convolution followed by the same separate SiLU pass, these used 0.539--1.519\% and 2.392--4.753\% more cycles, respectively. Neither was adopted. M6 differences are below the 2\% separation threshold. Channel-concatenation fusion and sharing packed buffers between operators remain optional, unimplemented extensions.
+
+\topic{Alignment study and limits.}
+The earlier full alignment study varied input/output addresses for my tile variants. It is complete, and rankings depend on workload and alignment. No single variant is among the choices indistinguishable from the fastest on every workload under the following rule. A timing gap $>\max(2\%,r_a,r_b)$ defines descriptive separation, where each $r$ is the process-median range divided by its median. This rule describes observed variation rather than a statistical confidence test. Some conditions vary by more than 10\% across processes despite tight batches within a process. Focused comparisons separated by the rule retain their direction across processes. This does not establish repeatability of every condition.
+
+A separate experiment changed the input-buffer allocation for the earlier $C512/S400/O256$ variant with 64-position panels while retaining its logical alignment. Cycles changed by about 6--9\%, but the experiment did not identify the responsible memory-system mechanism. Actual sustained CPU frequency and the exact latency of the combined compare/branch remain unmeasured.
+
+% Fusion source: ../archives/experiments/55_conv_silu_fusion/analysis/verification.json
+% Workload coverage: ../archives/project_support/results/processed/workloads.csv.
+% COCO provenance: ../archives/project_support/evidence/inputs_asset.json, metadata.workload.selection;
+% representative timing layers: ../archives/project_support/data/cases/selection.json.
+% Caller: generated/current91/current_driver.cpp; retained source code/optimized/candidate.cpp.
+% Historical tile example: ../archives/project_support/results/analysis/alignment-rerun-full-20261029T174515Z-1883027-offline/controlled_comparisons.csv,
+% case s640-i001-n074, comparison 5x16_vs_6x16, input offsets 0/16.
+% Original-suite tolerance/error: findings.md, original native study correctness evidence;
+% ../archives/project_support/results/processed/numerical_errors.csv.
+% Evidence retained in the source rather than printed as workflow details:
+% Latest Conv-only run: scratch-halfline-phase-v1-run-20261031T213535Z-4132496-d10734cd.
+% Original primary run: block-major-input-v1-run-20261031T071830Z-3842696-c58af10f.
+% Point data, identities and hashes: generated/succinct/manifest.json and generated/current91/manifest.json.
+% Metric table: generated/succinct/performance_metrics_table.json; generated by ../code/tools/build_report_table_metrics.py.
+% Fusion: ../status.md, Step107 (1 November 2026).
+% Archived derivations are retained separately for project provenance only.
+% Assembly statements use ECE-produced summaries.
+\end{document}

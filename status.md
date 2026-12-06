@@ -1813,6 +1813,91 @@ The team's measured clock (3.33 → 2.59 GHz) supports the Step 150 baseline fin
 
 **Next action:** decide how `final_1x1.tex` relates to the team submission (drop it, add a scoped paragraph, or submit it individually), and agree on one code zip with the team.
 
+### 152. Kernel decision, code-merge plan and technical-fix list for the team submission
+
+**5 December 2026, America/Los_Angeles — analyzed and calculated (text only).** Nothing was executed or compiled. No assembly was inspected on the Mac; the report's listings were not checked against generated code. The team's raw logs are still not available.
+
+**Result:** [fix list](report/project4_final/TECHNICAL_FIXES_2026-12-05.md).
+- **Kernel recommendation:** use the team's row kernel as the final 1×1 design. The 6×16 tile is the validated milestone design: 91% of peak on a complete call. The 6-wide row kernel uses the same register plan with the axes swapped.
+- **Code recommendation:** one zip, identical for all three members. It is Junhao's integrated tree, and it already holds every member's final kernels. My OpenMP study goes in under `studies/` only if the report gets the scoped paragraph.
+
+**Must-fix items (10):**
+- cycle ratios worded as time speedups: §V-D, Table V, slide 11 and script. In time the speedups are 7.4× and 11.5×;
+- slide 10 credits the prefetch fix with 346 → 190; the fix alone was 313 → 190;
+- "within 10⁻⁵ of OpenCV" is not what the report says (corrected in FINDINGS §7.3);
+- the SiLU relative-error claim has no input range;
+- the L2 weight range should read 0.1–0.7 MB;
+- the repeatability sentence;
+- the AVX-512 peak;
+- three script wordings.
+
+**Items needing Junhao's data (7):**
+- 1.70 vs 1.74 FMA µops per cycle;
+- the 19.4 label on slide 5;
+- the end node of the OpenCV graph (DFL and decode);
+- the 63rd layer's kernel;
+- 27.2 vs 27.0 at 320×320;
+- the abstract's series;
+- the joint-work credit, which only the user can confirm.
+
+**Scoped-paragraph numbers:** recomputed from `p4-20261206T015235Z`. At 10 threads the planner is 7.2–7.6× faster than sequential, and at 20 threads 7.4–8.0×. Going from 10 to 20 threads gives 0.98–1.04× (C80: 0.83×). That run is not yet otherwise recorded here. Its correctness checks passed: guard 24,432 calls, 1,440 bitwise comparisons and 600 under ASan+UBSan. It ran from an unpacked folder, not a git checkout.
+
+**Report requirement:** team report (Sections 1–3), the code zip and the video.
+
+**Next action:**
+1. The user confirms the authorship line.
+2. Send the 3A/3B items to Junhao.
+3. Agree on the zip.
+4. Clean-unzip test of the final zip on ece006.
+5. Upload identical files.
+
+No submission has occurred.
+
+### 153. Reviewed a second set of feedback on the kernel decision, zip and retests
+
+**5 December 2026, America/Los_Angeles — analyzed; the run log was checked.** Nothing was executed.
+
+**Result:** the feedback agrees on the main decisions: the team design, one zip, the team's baseline, and no `code/openmp` fixes. Six corrections: [§7 of the fix list](report/project4_final/TECHNICAL_FIXES_2026-12-05.md).
+- "< 10⁻⁵ vs OpenCV" is unsupported.
+- The pool share is 0.06%, not 0.05%.
+- The second-socket cause is overstated.
+- The `code/openmp` "bugs" are performance or API limitations, not correctness bugs. In run `p4-20261206T015235Z`, C192@20 auto beats panel64 (60.1 vs 82.3 µs). auto64 beats auto on C256@20 (66.6 vs 71.4 µs).
+- The detection demo needs real box decoding.
+- Skip the unified rerun.
+
+**Report requirement:** team report, video and zip.
+
+**Next action:** unchanged from Step 152.
+
+### 154. Mapped every handout item to a full-marks action
+
+**5 December 2026, America/Los_Angeles — planning only.** Nothing was executed.
+
+**Result:** [§8 of the fix list](report/project4_final/TECHNICAL_FIXES_2026-12-05.md). The weakest rubric item is the performance plot: it covers only two input sizes. Recommended:
+- an input-size sweep with ours, same-algorithm OpenCV and default OpenCV on one plot;
+- a direct correctness check of the final version against OpenCV;
+- a default-OpenCV time.
+
+The video bonus items are listed there too.
+
+**Report requirement:** all three deliverables.
+
+**Next action:** the user and the team decide on the sweep; Junhao runs it on ece006. The Step 152 actions are unchanged.
+
+### 155. Removed duplicate files, widened the Git allowlist for reproduction, split the README
+
+**5 December 2026, America/Los_Angeles — repository organization only.** Nothing was built, executed or compiled, and no assembly was generated or inspected. Scientific and submission states are unchanged.
+
+**Result:**
+- **Duplicates:** four stray copies moved (not deleted) to [archives/working_materials/36_duplicate_file_cleanup/](archives/working_materials/36_duplicate_file_cleanup/README.md), with SHA-256 checks before and after the move: `.gitignore (1)`, `status (1).md`, `resources/submission/report copy.pdf`, and the teammate download ZIP (its three PDFs match the extracted folder byte for byte). Generated copies with a defined role (`resources/` hand-in exports, `project4_final/figures/`) stay.
+- **Git scope:** `.gitignore` now also allows `ece_results/` run data, the Project 4 PDF and review notes, the milestone LaTeX sources with their `report/generated/` inputs, the milestone PDFs and slides, the remaining `code/configs/` files and `code/reference/requirements-target.txt`. Course handouts, teammates' files, archives, QA renders, `code/tools/` and `code/experiments/` stay local. The hand-in zip gains only the three small `code/` files.
+- **Guides:** `README.md` now holds only the description, contents table and reproduce commands. Milestone details moved to [docs/MILESTONE.md](docs/MILESTONE.md); workspace, Git scope and rules moved to [docs/WORKSPACE.md](docs/WORKSPACE.md).
+- **Branches:** the local `experiment-explorer` branch (standalone HTML experiment explorer) is pushed as its own branch.
+
+**Report requirement:** none directly; supports the code zip and reproducibility.
+
+**Next action:** unchanged from Step 154.
+
 ## What remains — in the order needed to finish the report
 
 ### Required document and submission work

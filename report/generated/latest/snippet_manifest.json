@@ -1,0 +1,66 @@
+[
+  {
+    "id": "direct5_complete",
+    "source": "src/tiles_generated.h",
+    "first_line": 59,
+    "last_line": 99,
+    "source_sha256": "8e1fd3d8173dc3ad8031c9ab153725e6d920506fdd84ba2440e98417d4cb26f8",
+    "excerpt_sha256": "a52d5ed84bc4fd3e3ed1c58d7204a3692515f9ed7425e71f511783ebe2d3dee4"
+  },
+  {
+    "id": "vector_helpers",
+    "source": "src/vec8.h",
+    "first_line": 1,
+    "last_line": 8,
+    "source_sha256": "cd0ea7527ed7ce94e350c8ae051be6ea04036b113fe63015ed2be2f365e6208b",
+    "excerpt_sha256": "cd0ea7527ed7ce94e350c8ae051be6ea04036b113fe63015ed2be2f365e6208b"
+  },
+  {
+    "id": "retained_kernel_entry",
+    "source": "diagnostics/stall_store_v1/fixed_tiles.h",
+    "first_line": 184,
+    "last_line": 220,
+    "source_sha256": "7ab1a6bd48a84bf27420a9228c2b31df72c0e54b2ff06573d4e54a92b0a9e135",
+    "excerpt_sha256": "482b0c50a693dea492774e44436975e76d6e90321beaf05de238bd0e6b04baa2"
+  },
+  {
+    "id": "retained_kernel_complete",
+    "source": "diagnostics/stall_store_v1/fixed_tiles.h",
+    "first_line": 1,
+    "last_line": 389,
+    "source_sha256": "7ab1a6bd48a84bf27420a9228c2b31df72c0e54b2ff06573d4e54a92b0a9e135",
+    "excerpt_sha256": "7ab1a6bd48a84bf27420a9228c2b31df72c0e54b2ff06573d4e54a92b0a9e135"
+  },
+  {
+    "id": "retained_copy",
+    "source": "diagnostics/stall_store_v1/pack_tiles.h",
+    "first_line": 1,
+    "last_line": 24,
+    "source_sha256": "dd973ea720a339a31a5a430ba053f06c85716a3869518c0a8f1c69b8c2e9dd90",
+    "excerpt_sha256": "dd973ea720a339a31a5a430ba053f06c85716a3869518c0a8f1c69b8c2e9dd90"
+  },
+  {
+    "id": "retained_stream_dispatch",
+    "source": "diagnostics/stall_store_v1/candidate.cpp",
+    "first_line": 196,
+    "last_line": 203,
+    "source_sha256": "f72da54df3920b75708c8e837b97083d7bc2a9eab56a54f718adc57719d5d39c",
+    "excerpt_sha256": "889557c4f9f564743eb90544b8df1654664b83c3d084bea4ff2b55948a3493c4"
+  },
+  {
+    "id": "bounded_prefetch_copy",
+    "source": "diagnostics/copy_prefetch_v1/pack_tiles.h",
+    "first_line": 1,
+    "last_line": 31,
+    "source_sha256": "bfc507b0c36c14de318db3c3c3cda4ac6627e33870811f990100aaf970763dfd",
+    "excerpt_sha256": "bfc507b0c36c14de318db3c3c3cda4ac6627e33870811f990100aaf970763dfd"
+  },
+  {
+    "id": "rejected_overlap_schedule",
+    "source": "diagnostics/lean_overlap_v2/candidate.cpp",
+    "first_line": 198,
+    "last_line": 224,
+    "source_sha256": "c334c41328ee3430cb8e2cdae878370a790ba21f0f9a52a362a5fa57f9d0e0c8",
+    "excerpt_sha256": "b12a54dcf7cf2ed8f8c09a9cd23afec61ce39c51e097b17f0ac90c7cba6d647e"
+  }
+]

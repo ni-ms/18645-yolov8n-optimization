@@ -1,0 +1,166 @@
+{
+  "passed": true,
+  "scope": "six primary paired medians within one verified full-five study",
+  "run": "scratch-halfline-phase-v1-run-20261031T213535Z-4132496-d10734cd",
+  "candidate": "balanced_phase32",
+  "comparisons": {
+    "balanced_phase0_control": {
+      "pairs": [
+        {
+          "repeat": 1,
+          "input_slot": 0,
+          "candidate_cycles": 1807304.6666666667,
+          "control_cycles": 1802688.8618421052,
+          "cycle_reduction": -0.0025605110911068873
+        },
+        {
+          "repeat": 1,
+          "input_slot": 1,
+          "candidate_cycles": 1809459.3154362417,
+          "control_cycles": 1801581.0718954247,
+          "cycle_reduction": -0.004372960875154153
+        },
+        {
+          "repeat": 2,
+          "input_slot": 0,
+          "candidate_cycles": 1810515.2751677851,
+          "control_cycles": 1802792.3486842106,
+          "cycle_reduction": -0.00428386912625367
+        },
+        {
+          "repeat": 2,
+          "input_slot": 1,
+          "candidate_cycles": 1811217.3464052288,
+          "control_cycles": 1804509.474025974,
+          "cycle_reduction": -0.0037172829934160045
+        },
+        {
+          "repeat": 3,
+          "input_slot": 0,
+          "candidate_cycles": 1807831.3790849673,
+          "control_cycles": 1799292.1753246754,
+          "cycle_reduction": -0.004745868335003012
+        },
+        {
+          "repeat": 3,
+          "input_slot": 1,
+          "candidate_cycles": 1808194.5333333334,
+          "control_cycles": 1798982.9733333334,
+          "cycle_reduction": -0.005120426450135884
+        }
+      ],
+      "cycle_reduction_range": [
+        -0.005120426450135884,
+        -0.0025605110911068873
+      ],
+      "all_six_improve": false
+    },
+    "frozen_working_baseline": {
+      "pairs": [
+        {
+          "repeat": 1,
+          "input_slot": 0,
+          "candidate_cycles": 1807304.6666666667,
+          "control_cycles": 1800072.5,
+          "cycle_reduction": -0.004017708545998477
+        },
+        {
+          "repeat": 1,
+          "input_slot": 1,
+          "candidate_cycles": 1809459.3154362417,
+          "control_cycles": 1802048.155844156,
+          "cycle_reduction": -0.004112631267955136
+        },
+        {
+          "repeat": 2,
+          "input_slot": 0,
+          "candidate_cycles": 1810515.2751677851,
+          "control_cycles": 1803315.331168831,
+          "cycle_reduction": -0.003992615087616169
+        },
+        {
+          "repeat": 2,
+          "input_slot": 1,
+          "candidate_cycles": 1811217.3464052288,
+          "control_cycles": 1802240.538961039,
+          "cycle_reduction": -0.004980915283020471
+        },
+        {
+          "repeat": 3,
+          "input_slot": 0,
+          "candidate_cycles": 1807831.3790849673,
+          "control_cycles": 1801433.5882352942,
+          "cycle_reduction": -0.0035514997008245786
+        },
+        {
+          "repeat": 3,
+          "input_slot": 1,
+          "candidate_cycles": 1808194.5333333334,
+          "control_cycles": 1800353.1920529802,
+          "cycle_reduction": -0.004355446095225091
+        }
+      ],
+      "cycle_reduction_range": [
+        -0.004980915283020471,
+        -0.0035514997008245786
+      ],
+      "all_six_improve": false
+    },
+    "frozen_90_reference": {
+      "pairs": [
+        {
+          "repeat": 1,
+          "input_slot": 0,
+          "candidate_cycles": 1807304.6666666667,
+          "control_cycles": 1818840.2960526317,
+          "cycle_reduction": 0.006342299217254155
+        },
+        {
+          "repeat": 1,
+          "input_slot": 1,
+          "candidate_cycles": 1809459.3154362417,
+          "control_cycles": 1819811.3666666667,
+          "cycle_reduction": 0.005688529822399535
+        },
+        {
+          "repeat": 2,
+          "input_slot": 0,
+          "candidate_cycles": 1810515.2751677851,
+          "control_cycles": 1822122.980263158,
+          "cycle_reduction": 0.0063704290111616935
+        },
+        {
+          "repeat": 2,
+          "input_slot": 1,
+          "candidate_cycles": 1811217.3464052288,
+          "control_cycles": 1820772.7894736843,
+          "cycle_reduction": 0.005248015086614655
+        },
+        {
+          "repeat": 3,
+          "input_slot": 0,
+          "candidate_cycles": 1807831.3790849673,
+          "control_cycles": 1819891.834437086,
+          "cycle_reduction": 0.006627017674294411
+        },
+        {
+          "repeat": 3,
+          "input_slot": 1,
+          "candidate_cycles": 1808194.5333333334,
+          "control_cycles": 1819889.4246575343,
+          "cycle_reduction": 0.006426154889273894
+        }
+      ],
+      "cycle_reduction_range": [
+        0.005248015086614655,
+        0.006627017674294411
+      ],
+      "all_six_improve": true
+    }
+  },
+  "no_performance_pooling": true,
+  "candidate_peak_range": [
+    0.9045849760945455,
+    0.9065433350658089
+  ]
+}

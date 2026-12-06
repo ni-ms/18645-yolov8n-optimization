@@ -1,0 +1,374 @@
+{
+  "state": "descriptive_synthesis_of_one_independently_verified_run",
+  "run": "block-major-input-v1-run-20261031T071830Z-3842696-c58af10f",
+  "verification": "archives/experiments/38_block_major_input_packing/block-major-input-v1-summary-export-20261031T072707Z/verification.json",
+  "policy_adopted_or_replayed": false,
+  "no_cross_run_pooling": true,
+  "cases": [
+    {
+      "case_id": "s640-i001-n074",
+      "C": 256,
+      "S": 400,
+      "O": 256,
+      "selected_descriptive_variant": "nt_block_major",
+      "exact_identity": {
+        "family": "block_major_input_v1",
+        "library": "results/raw/block-major-input-v1-run-20261031T071830Z-3842696-c58af10f/build/libpanel5_candidate.so",
+        "sha256": "533ab30d7c4b445e807a8ff0a6a9ed283512cc332b19fc326b574accc8c621c1",
+        "variant_id": 1
+      },
+      "six_peak_fractions": [
+        0.9128682194954256,
+        0.9118963678953305,
+        0.912755960795803,
+        0.9137258003006247,
+        0.9133181711363226,
+        0.9133989583226405
+      ],
+      "six_user_cycle_medians": [
+        1794782.6038961038,
+        1796695.3896103897,
+        1795003.341935484,
+        1793098.1038961038,
+        1793898.393548387,
+        1793739.729032258
+      ],
+      "peak_fraction_range": [
+        0.9118963678953305,
+        0.9137258003006247
+      ],
+      "all_six_above80": true,
+      "all_six_at_least90": true,
+      "all_six_at_least95": false,
+      "calculated_additional_cycle_reduction_from_worst_median": {
+        "0.8": 0,
+        "0.9": 0,
+        "0.95": 0.04010908642596789
+      },
+      "cycle_reduction_vs_exact_matched_controls": {
+        "frozen_prefetch_previous": [
+          0.014052129345875408,
+          0.01620552816863441
+        ],
+        "frozen_layout_best": [
+          0.028797122579463097,
+          0.031040786503250928
+        ],
+        "frozen_store_previous": [
+          0.013451892347057237,
+          0.014577664798361423
+        ],
+        "frozen_compact_best": [
+          0.03935408653059769,
+          0.04233582640098721
+        ],
+        "frozen_tail_best": [
+          0.02701793537019792,
+          0.02963073698351859
+        ]
+      },
+      "ranked_variants_by_minimum": [
+        "nt_block_major",
+        "nt_copy_control",
+        "frozen_store_previous",
+        "frozen_prefetch_previous",
+        "frozen_tail_best",
+        "frozen_layout_best",
+        "frozen_compact_best"
+      ]
+    },
+    {
+      "case_id": "s320-i001-n121",
+      "C": 192,
+      "S": 1600,
+      "O": 64,
+      "selected_descriptive_variant": "frozen_compact_best",
+      "exact_identity": {
+        "family": "compact",
+        "library": "results/raw/compact-block-v1-run-20261031T002003Z-3589972-4e019317/build/libpanel5_candidate.so",
+        "sha256": "d572662f6322601dba1265f4c996bf2734c075571f810ecc4c7477ffb531172c",
+        "variant_id": 3
+      },
+      "six_peak_fractions": [
+        0.8374340618106382,
+        0.8385430560515497,
+        0.8367527023642662,
+        0.8366390941493558,
+        0.8357300656286999,
+        0.8345862135875635
+      ],
+      "six_user_cycle_medians": [
+        1467339.4074074074,
+        1465398.8142076503,
+        1468534.247368421,
+        1468733.6613756614,
+        1470331.2116402118,
+        1472346.3915343916
+      ],
+      "peak_fraction_range": [
+        0.8345862135875635,
+        0.8385430560515497
+      ],
+      "all_six_above80": true,
+      "all_six_at_least90": false,
+      "all_six_at_least95": false,
+      "calculated_additional_cycle_reduction_from_worst_median": {
+        "0.8": 0,
+        "0.9": 0.07268198490270728,
+        "0.95": 0.1214881962236174
+      },
+      "cycle_reduction_vs_exact_matched_controls": {
+        "frozen_store_previous": [
+          0.026253242587106262,
+          0.02948828525237923
+        ],
+        "frozen_layout_best": [
+          0.02549878400879868,
+          0.029138922856616678
+        ],
+        "frozen_prefetch_previous": [
+          0.024158860921783876,
+          0.02758132203654995
+        ],
+        "frozen_tail_best": [
+          0.0338185630924992,
+          0.03586147385265526
+        ],
+        "frozen_compact_best": [
+          0.0,
+          0.0
+        ]
+      },
+      "ranked_variants_by_minimum": [
+        "frozen_compact_best",
+        "frozen_prefetch_previous",
+        "frozen_layout_best",
+        "frozen_store_previous",
+        "frozen_tail_best",
+        "nt_block_major",
+        "nt_copy_control"
+      ]
+    },
+    {
+      "case_id": "s640-i001-n096",
+      "C": 512,
+      "S": 400,
+      "O": 256,
+      "selected_descriptive_variant": "frozen_compact_best",
+      "exact_identity": {
+        "family": "compact",
+        "library": "results/raw/compact-block-v1-run-20261031T002003Z-3589972-4e019317/build/libpanel5_candidate.so",
+        "sha256": "d572662f6322601dba1265f4c996bf2734c075571f810ecc4c7477ffb531172c",
+        "variant_id": 3
+      },
+      "six_peak_fractions": [
+        0.853708547626857,
+        0.8539378291523656,
+        0.8494167687129013,
+        0.8500845578485918,
+        0.8493648291579833,
+        0.8490982347680955
+      ],
+      "six_user_cycle_medians": [
+        3838312.277777778,
+        3837281.6944444445,
+        3857705.8055555555,
+        3854675.361111111,
+        3857941.7083333335,
+        3859153.0
+      ],
+      "peak_fraction_range": [
+        0.8490982347680955,
+        0.8539378291523656
+      ],
+      "all_six_above80": true,
+      "all_six_at_least90": false,
+      "all_six_at_least95": false,
+      "calculated_additional_cycle_reduction_from_worst_median": {
+        "0.8": 0,
+        "0.9": 0.0565575169243383,
+        "0.95": 0.10621238445463621
+      },
+      "cycle_reduction_vs_exact_matched_controls": {
+        "frozen_tail_best": [
+          0.005142825376165283,
+          0.008089477932244682
+        ],
+        "frozen_prefetch_previous": [
+          0.0015585278844298944,
+          0.004623906947354595
+        ],
+        "frozen_layout_best": [
+          0.0019109579012015487,
+          0.005740260355120541
+        ],
+        "frozen_store_previous": [
+          0.004164438579268959,
+          0.00678403860160548
+        ],
+        "frozen_compact_best": [
+          0.0,
+          0.0
+        ]
+      },
+      "ranked_variants_by_minimum": [
+        "frozen_compact_best",
+        "frozen_prefetch_previous",
+        "frozen_layout_best",
+        "frozen_store_previous",
+        "frozen_tail_best",
+        "nt_copy_control",
+        "nt_block_major"
+      ]
+    },
+    {
+      "case_id": "s320-i001-n199",
+      "C": 80,
+      "S": 400,
+      "O": 80,
+      "selected_descriptive_variant": "frozen_layout_best",
+      "exact_identity": {
+        "family": "layout",
+        "library": "results/raw/panel6-layout-v1-run-20261030T230633Z-3555306-79d80aac/build/libpanel5_candidate.so",
+        "sha256": "ed46d3e686201c4441b9a2f21467b510f71fbf5d30e065cae3cec68407521ec6",
+        "variant_id": 3
+      },
+      "six_peak_fractions": [
+        0.8333624196124584,
+        0.8289465246107325,
+        0.8322470743754371,
+        0.8302364935173843,
+        0.8274751602228311,
+        0.8252682676825339
+      ],
+      "six_user_cycle_medians": [
+        191993.29875518673,
+        193016.06949270327,
+        192250.60072463768,
+        192716.17334254144,
+        193359.27855153204,
+        193876.35059482156
+      ],
+      "peak_fraction_range": [
+        0.8252682676825339,
+        0.8333624196124584
+      ],
+      "all_six_above80": true,
+      "all_six_at_least90": false,
+      "all_six_at_least95": false,
+      "calculated_additional_cycle_reduction_from_worst_median": {
+        "0.8": 0,
+        "0.9": 0.08303525813051793,
+        "0.95": 0.1312965603341748
+      },
+      "cycle_reduction_vs_exact_matched_controls": {
+        "frozen_prefetch_previous": [
+          0.024785589302562028,
+          0.037642914269225614
+        ],
+        "frozen_tail_best": [
+          0.0273071224883068,
+          0.03607630684396834
+        ],
+        "frozen_compact_best": [
+          0.006229323318810542,
+          0.02241100926675965
+        ],
+        "frozen_store_previous": [
+          0.039297118520468244,
+          0.050513201880141856
+        ],
+        "frozen_layout_best": [
+          0.0,
+          0.0
+        ]
+      },
+      "ranked_variants_by_minimum": [
+        "frozen_layout_best",
+        "frozen_compact_best",
+        "nt_block_major",
+        "frozen_tail_best",
+        "frozen_prefetch_previous",
+        "nt_copy_control",
+        "frozen_store_previous"
+      ]
+    },
+    {
+      "case_id": "s320-i001-n086",
+      "C": 384,
+      "S": 100,
+      "O": 256,
+      "selected_descriptive_variant": "nt_block_major",
+      "exact_identity": {
+        "family": "block_major_input_v1",
+        "library": "results/raw/block-major-input-v1-run-20261031T071830Z-3842696-c58af10f/build/libpanel5_candidate.so",
+        "sha256": "533ab30d7c4b445e807a8ff0a6a9ed283512cc332b19fc326b574accc8c621c1",
+        "variant_id": 1
+      },
+      "six_peak_fractions": [
+        0.8059410712917184,
+        0.8067096968195556,
+        0.8085045293038681,
+        0.8092987552953644,
+        0.8080206883189864,
+        0.8089064626552551
+      ],
+      "six_user_cycle_medians": [
+        762338.6149253731,
+        761612.2657534246,
+        759921.5313351499,
+        759175.7629427793,
+        760376.570652174,
+        759543.9378531073
+      ],
+      "peak_fraction_range": [
+        0.8059410712917184,
+        0.8092987552953644
+      ],
+      "all_six_above80": true,
+      "all_six_at_least90": false,
+      "all_six_at_least95": false,
+      "calculated_additional_cycle_reduction_from_worst_median": {
+        "0.8": 0,
+        "0.9": 0.10450992078697952,
+        "0.95": 0.15164097758766482
+      },
+      "cycle_reduction_vs_exact_matched_controls": {
+        "frozen_tail_best": [
+          -0.001206568576369138,
+          0.00293569955104922
+        ],
+        "frozen_prefetch_previous": [
+          0.003091757012551044,
+          0.04584722916900974
+        ],
+        "frozen_layout_best": [
+          0.06321788889009372,
+          0.06906722862616999
+        ],
+        "frozen_store_previous": [
+          0.0007578724699198736,
+          0.005075049047655544
+        ],
+        "frozen_compact_best": [
+          0.04518060785227629,
+          0.04868250008858177
+        ]
+      },
+      "ranked_variants_by_minimum": [
+        "nt_block_major",
+        "frozen_tail_best",
+        "frozen_store_previous",
+        "nt_copy_control",
+        "frozen_prefetch_previous",
+        "frozen_compact_best",
+        "frozen_layout_best"
+      ]
+    }
+  ],
+  "measured_case_count": 5,
+  "primary90": true,
+  "primary95": false,
+  "all_measured_cases_above80": true,
+  "all_five_above80": true
+}

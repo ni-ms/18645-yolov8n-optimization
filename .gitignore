@@ -1,6 +1,8 @@
-# Code-only Git allowlist. New files stay ignored until explicitly allowed.
-# Keep local reports, exports, datasets, archives, experiments, build products,
-# caches, editor settings and credentials out of the repository.
+# Git allowlist. New files stay ignored until explicitly allowed.
+# Tracked: code, ECE run data, report sources/figures/PDFs and guides, i.e. what a
+# fresh clone needs to rebuild, rerun and re-plot. Kept local: archives, datasets,
+# course handouts, teammates' files, QA renders, build products, caches, editor
+# settings and credentials.
 *
 
 # Project guidance and the shared progress record.
@@ -10,8 +12,18 @@
 !/status.md
 !/PROJECT4_PLAN.md
 !/PROJECT4_STATUS.md
+!/docs/
+!/docs/*.md
 !/resources/
 !/resources/README.md
+# Milestone hand-in exports (report/*.pdf are links to these).
+!/resources/submission/
+!/resources/submission/report.pdf
+!/resources/submission/presentation.pptx
+!/resources/supporting/
+!/resources/supporting/report_detailed.pdf
+!/resources/supporting/calculations.pdf
+!/resources/supporting/technical_report_with_full_matrix.pdf
 
 # Current code guide and baseline/variant identities.
 !/code/
@@ -19,6 +31,8 @@
 !/code/configs/
 !/code/configs/research_baseline.json
 !/code/configs/variants.json
+!/code/configs/alignment_rerun.json
+!/code/configs/unstable_rerun.json
 
 # optimized is a symlink. Track it AND the exact source files in its target;
 # ignoring the entire backing workspace would leave a broken Git checkout.
@@ -38,6 +52,7 @@
 # Original public API, operator, generated tile inputs and validation helpers.
 !/code/reference/
 !/code/reference/README.md
+!/code/reference/requirements-target.txt
 !/code/reference/include/
 !/code/reference/include/p2.h
 !/code/reference/src/
@@ -67,10 +82,51 @@
 !/code/openmp/ZIP_README.md
 !/code/openmp/package_zip.sh
 
-# Project 4 final report source for the 1x1 part (built PDF stays local).
+# Project 4 final report for the 1x1 part: source, built PDF, figures and notes.
 !/report/
 !/report/project4_final/
 !/report/project4_final/final_1x1.tex
+!/report/project4_final/final_1x1.pdf
+!/report/project4_final/*.md
 !/report/project4_final/figures/
 !/report/project4_final/figures/runC_gflops_vs_threads.pdf
 !/report/project4_final/figures/runC_workloads_at_max.pdf
+
+# Milestone (Project 2/3) report: sources, build inputs and the generated
+# figures/tables/listings the LaTeX includes. QA page renders stay local.
+!/report/README.md
+!/report/*.tex
+!/report/*.py
+!/report/*.mjs
+!/report/*.json
+!/report/*.txt
+!/report/findings.md
+!/report/report.pdf
+!/report/report_detailed.pdf
+!/report/calculations.pdf
+!/report/generated/
+!/report/generated/current91/
+!/report/generated/latest/
+!/report/generated/succinct/
+!/report/generated/figures/
+!/report/generated/*/*.cpp
+!/report/generated/*/*.csv
+!/report/generated/*/*.json
+!/report/generated/*/*.pdf
+!/report/generated/*/*.png
+!/report/generated/*/*.tex
+
+# Project 4 ECE006 run data (CSV, logs, machine record, plots) and its analyses.
+# Allowed by extension so tool-state folders stay out.
+!/ece_results/
+!/ece_results/*/
+!/ece_results/*/plots/
+!/ece_results/**/*.csv
+!/ece_results/**/*.log
+!/ece_results/**/*.txt
+!/ece_results/**/*.pdf
+!/ece_results/**/*.png
+
+# Never track OS or Python caches, even inside allowed folders.
+.DS_Store
+__pycache__/
