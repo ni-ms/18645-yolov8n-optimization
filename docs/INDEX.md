@@ -9,6 +9,7 @@ Every guide, plan, review and findings record is in this folder. Folder READMEs 
 | [README.md](../README.md) | Project overview and reproduce commands |
 | [AGENTS.md](../AGENTS.md) | Shared conventions and rules (assembly on ECE only, preservation, status updates) |
 | [status.md](../status.md) | Numbered timeline of all work, the shared source of truth |
+| [PROJECT_EXPLAINED.md](PROJECT_EXPLAINED.md) | End-to-end explanation of the 1×1 work: kernel design, layouts, ordering, optimizations kept and rejected, OpenMP, measurement, glossary |
 
 ## Project 4 (final phase)
 

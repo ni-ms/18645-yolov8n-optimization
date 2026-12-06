@@ -2067,6 +2067,37 @@ These are our independent reimplementation, not the team's measurements. Evidenc
 - All relative links in the 23 live Markdown files resolve, except one historical Step 147 link that was already broken.
 - `verify_project_layout.py` stops on `.project/diagnostics/conv_silu_v1/README.md`, a path absent since the 1 November cleanup and unrelated to this move. Not fixed here.
 
+### 168. Wrote an end-to-end explanation of the 1×1 project
+
+**6 December 2026: written; nothing was built, run or measured, and no assembly was generated or inspected.** At the user's request, checked out `main` and fast-forwarded it to `origin/main` (`03f9851`, the merge of `dev/openmp-parallelism`). Then wrote [docs/PROJECT_EXPLAINED.md](docs/PROJECT_EXPLAINED.md) and linked it from [docs/INDEX.md](docs/INDEX.md).
+- It covers the problem and the five workloads, the ECE006 machine and the 32 FLOP/cycle peak, and the 6×16 tile derivation. It walks through the microkernel line by line.
+- It covers the weight and input layouts (packed `wp5`/`wp6`/`wp8`, the stride-80 panel, block-major), the loop order, KC chunking, the tails and the streaming stores.
+- It explains the canonical bias-first, ascending-k order and the compiler flags, the optimization journey from 68% to 91% with the rejected ideas, and the SiLU implementation and fusion result.
+- For OpenMP it covers the work items, the planner cost model, thread placement and NUMA, the benchmark method, the results and the limitations. A glossary closes the document.
+- Every number is copied from existing records (`docs/findings.md`, `status.md`, both reports, the run C CSV for the planner choices). No new measurement or claim was added; unmeasured mechanisms are labelled as such.
+
+- Addendum (same day): added §15, which gathers the next steps already recorded (Steps 152–153, `docs/PROJECT4_STATUS.md`), two robustness gaps in `ParallelConv::run` (an actual team smaller than planned skips items, and calls are not reentrant), and the untested future directions with their calculated upper bounds. **Written only.**
+
+**Report requirement:** none directly; a study aid for the report, video and presentation. **Next action:** unchanged from Step 152.
+
+### 169. Reviewed Project 4 grading coverage and OpenMP correctness
+
+**6 December 2026, America/Los_Angeles — reviewed and analyzed.** Compared the [handout](project4.pdf), supplied [team report](teammate_slides/18645project4slidesscriptsandfinalreportforyour/YOLOv8n_final_design_report.pdf), [standalone report source](report/project4_final/final_1x1.tex), its PDF, and the [standalone driver](code/openmp/pointwise_omp.cpp). Recomputed sequential and planner medians from the four retained non-overlapping [run directories](ece_results/). The reordered run gives C256 527.7, 73.1 and 71.4 µs at sequential, 10 and 20 threads. The standalone PDF still prints the superseded 10.2× endpoint. Static review identified missing work if the runtime grants fewer workers than planned and shared scratch on concurrent calls to one instance. The fixed-team ECE passes cover their recorded configuration.
+
+**Report requirements affected:** updated design, parallelization, baseline plots and reproducible implementation. The local [packager](code/openmp/package_zip.sh) archives this checkout, while the team paper describes a separate integrated driver. **Next action:** verify the exact final team ZIP against the paper on ECE, reconcile any standalone results used in the submission with the reordered run, and test reduced-team coverage if distributing this driver. Review only, with no new native measurement, export or submission.
+
+### 170. Fixed skipped work when OpenMP grants fewer threads than planned
+
+(Numbered 170 because a concurrent review recorded its own Step 169, which raised the same issue.)
+
+**6 December 2026: implemented; syntax-only x86 compile on the Mac. Not built, run or tested on ECE yet.** The user reported a bug at `code/openmp/pointwise_omp.cpp` lines 246–249 (`#pragma omp master` and the range loop). Each thread ran only its own range `p.start[t] .. p.start[t+1]`. If OpenMP granted fewer threads than `p.team` (nested region, `OMP_THREAD_LIMIT`, dynamic adjustment), the missing threads' ranges were never computed, and part of `y` was left unwritten. `run()` returned the smaller team size but did not act on it. Recorded ECE results are unaffected: every bitwise check required `actual == plan.team` and passed, so the full team was granted in all recorded runs.
+- **Fix:** thread `t` of the `n` granted runs ranges `t, t+n, t+2n, … < p.team`. With the full team that is one range, as before, so plans, packing reuse and timing are unchanged. `last_block` stays valid across ranges, because the thread's scratch still holds the block it packed last. Per-output arithmetic, and therefore bitwise identity, is unchanged.
+- **Test added:** `check_all` runs each multi-thread plan inside an active `num_threads(2)` region with `omp_set_max_active_levels(1)`. OpenMP must then grant the inner region one thread. The test requires `actual == 1`, bitwise equality with sequential variant 1, and an intact trailing sentinel. It prints a separate `fallback comparisons` PASS line. Before the fix this case would compute only range 0.
+- `pointwise_omp.h` now documents the behaviour. Updated `code/openmp/README.md` and §15.2 of `docs/PROJECT_EXPLAINED.md`.
+- **Checked on the Mac:** `clang++ -target x86_64-apple-macos13 -std=c++17 -fsyntax-only -mavx2 -mfma -Xclang -fopenmp -Wall -Wextra` on both changed files, with no errors or warnings. No code generation, execution or assembly.
+
+**Report requirement:** code zip (robustness of the optional `studies/1x1_openmp/`); no report number changes. **Next action:** on ECE006, run `bash code/openmp/run_all_ece.sh` or at least `check_all` plus its ASan/UBSan build, and expect the existing PASS lines plus the new fallback PASS line. If the OpenMP study goes in the zip, repackage it after that run.
+
 ## What remains — in the order needed to finish the report
 
 ### Required document and submission work
