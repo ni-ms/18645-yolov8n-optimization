@@ -1,0 +1,1 @@
+../../../code/tools/refresh_resources.py
