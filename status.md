@@ -1794,6 +1794,25 @@ Both worktrees were removed with `git worktree remove` (no `--force`), and both 
 
 A rescan of the rendered text found none of the Step 148 incorrect values. Still not compiled, and the figures have not been regenerated (see the next action above). Team-level items remain open: the abstract, introduction and references of the merged report, the 10-page team limit, and the video.
 
+### 151. Reviewed the team's final report, slides and speaker script
+
+**5 December 2026, America/Los_Angeles — analyzed (text only); nothing was executed, and the team's raw data was not available.**
+
+**Result:** [review](report/project4_final/TEAM_REVIEW_2026-12-05.md). The team report meets every `project4.pdf` item: 8 pages; updated design with changes listed; parallelization with measured alternatives; the baseline plot at two input sizes; future directions; the README and code archive described. The 13-slide video script is about 9:00, every member presents, and its numbers match the report and are internally consistent.
+
+**Not accounted for:**
+- My Project 4 OpenMP study (`final_1x1.tex`) is absent. It contradicts the team's final design: the team runs 1×1 layers on the row kernel, not the 6×16 tile, and uses Junhao's pinned team instead of my planner. Adding my section would make the report 11 pages.
+- Two different code zips.
+- Two different OpenCV baseline definitions.
+- A conflicting second-socket explanation.
+- Wording: slide 11 gives a 9.5× cycle speedup that could be read as a time speedup (7.4× in time).
+
+The team's measured clock (3.33 → 2.59 GHz) supports the Step 150 baseline finding.
+
+**Report requirement:** team report and video.
+
+**Next action:** decide how `final_1x1.tex` relates to the team submission (drop it, add a scoped paragraph, or submit it individually), and agree on one code zip with the team.
+
 ## What remains — in the order needed to finish the report
 
 ### Required document and submission work
