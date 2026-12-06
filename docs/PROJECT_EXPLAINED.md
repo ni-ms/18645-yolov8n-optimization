@@ -877,14 +877,14 @@ No submission is recorded yet. In order:
    - Apply the ten must-fix wording corrections to the team report, slides and script. One example: cycle ratios are currently worded as time speedups.
 2. **One identical code zip for all three members.** Base it on Junhao's integrated tree at the commit that produced the reported numbers. Optionally add this OpenMP study under `studies/1x1_openmp/` (built with `code/openmp/package_zip.sh`), stored as a real folder, not a symlink. Write one top-level README with the machine, compiler, flags and the command behind every table and figure.
 3. **Clean-unzip test on ece006**, ideally by someone who did not build the zip: unzip into an empty folder, build, and expect the guard, bitwise and sanitizer checks to pass.
-4. **Report and figures.** Regenerate the run C figures on ECE with `--seq-label spread` and recompile. Make the 1×1 part of the team report say plainly that the final network uses the row kernel, and that the 6×16 tile and the OpenMP planner are the 1×1 study.
+4. **Report and figures.** The refreshed standalone report uses run C figures with `--seq-label spread`. Make the 1×1 part of the team report say plainly that the final network uses the row kernel, and that the 6×16 tile and the OpenMP planner are the 1×1 study.
 5. **Video:** the 2–3 minute 1×1 segment (problem → 6×16 at 91% → parallel split → ours vs OpenCV), recorded and merged.
 6. **Submit** the PDF and zip individually on Canvas; the team submits the video. Record "submitted" in `status.md` only after confirmation.
 
-### 15.2 Small robustness fixes to `ParallelConv` (not correctness bugs today)
+### 15.2 OpenMP team size and concurrent calls
 
-- **Smaller actual team: fixed in Step 170; tested only on ECE so far.** `run()` used to assume OpenMP really starts `p.team` threads. When fewer were granted (nested region, `OMP_THREAD_LIMIT`, dynamic adjustment), the ranges of the missing threads were skipped and part of `y` was never written. Now each granted thread `t` of `n` runs ranges `t, t+n, t+2n, …`, so every planned range is computed exactly once and the output stays bitwise identical. `check_all` adds a deterministic case: it calls `run()` inside an active parallel region with `max-active-levels = 1`, which forces a team of one.
-- **Reentrancy.** Per-thread scratch belongs to the object, so two concurrent `run()` calls on one object would overwrite each other's scratch. Document that calls must not overlap, or allocate scratch per call site.
+- **Smaller actual team: fixed in Step 170; native validation pending.** `run()` used to assume OpenMP really starts `p.team` threads. When fewer were granted (nested region, `OMP_THREAD_LIMIT`, dynamic adjustment), the ranges of the missing threads were skipped and part of `y` was never written. Now each granted thread `t` of `n` runs ranges `t, t+n, t+2n, …`, so every planned range is computed exactly once and the output stays bitwise identical. `check_all` adds a deterministic case: it calls `run()` inside an active parallel region with `max-active-levels = 1`, which forces a team of one.
+- **Reentrancy.** Per-thread scratch belongs to the object, so two concurrent `run()` calls on one object would overwrite each other's scratch. Each ParallelConv instance owns reusable scratch. Serialize calls on one instance, or give each concurrent caller its own instance.
 - **Provenance.** The latest run came from an unpacked folder, not a Git checkout. Record source hashes in every run.
 
 ### 15.3 If we had more time: sequential kernel (91% → 95%)

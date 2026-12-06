@@ -150,3 +150,7 @@
 # Never track OS or Python caches, even inside allowed folders.
 .DS_Store
 __pycache__/
+
+# Edited Project 4 video with the recording script in report/project4_final/.
+!/resources/project4/
+!/resources/project4/team_video.pptx

@@ -1,8 +1,10 @@
 # 18-645 Project 4: parallel 1×1 convolution (Nikhil Sharma, nmsharma)
 
-This archive holds the FP32 AVX2/FMA 1×1 convolution (Conv+bias) for five YOLOv8n
+This standalone study accompanies the separate integrated network implementation. This archive holds the FP32 AVX2/FMA 1×1 convolution (Conv+bias) for five YOLOv8n
 workloads, parallelized with OpenMP, plus its correctness checks, benchmark and the
 OpenCV 4.12 baseline script.
+
+Each ParallelConv instance owns reusable scratch. Serialize calls on one instance, or give each concurrent caller its own instance.
 
 ## Machine and compilers
 
@@ -22,7 +24,7 @@ the machine is shared, so timings vary between runs.
 | Path | Contents |
 |---|---|
 | `code/openmp/pointwise_omp.{h,cpp}` | `pointwise::ParallelConv`: OpenMP driver and cost-balanced work planner |
-| `code/openmp/check_all.cpp` | Bitwise comparison of every parallel plan with the sequential kernel |
+| `code/openmp/check_all.cpp` | Bitwise comparison of the requested split, block and thread settings with the sequential kernel |
 | `code/openmp/bench.cpp` | Complete-call timing for sequential, panels-only and planner configurations |
 | `code/openmp/bench_opencv.py` | OpenCV 4.12 DNN baseline at matched thread counts |
 | `code/openmp/run_all_ece.sh` | One script: build, guard test, bitwise check, sanitizer check, timing, OpenCV |
@@ -44,7 +46,7 @@ This builds into a temporary directory and writes `results/p4-<UTC time>/`, whic
 enabled). `THREADS` (default `1,2,4,7,10,20`), `REPEATS` (7) and `MIN_MS` (50) can be
 overridden as environment variables.
 
-Expected correctness lines in `run.log`:
+The recorded full-team builds printed these correctness totals:
 
 ```
 PASS: 24432 candidate-library calls across 3053 shapes; ...
@@ -52,21 +54,23 @@ PASS: 1440 bitwise comparisons with sequential variant 1 (threads 1 2 4 7 10 20;
 PASS: 600 bitwise comparisons with sequential variant 1 (threads 1 2 4 7 20; ...)
 ```
 
+The merged checker also emits a separate `fallback comparisons` line for each native and sanitizer build. This regression forces an inner team of one. Confirm both passes on ECE006 before distributing that build.
+
 Expected timing on a lightly loaded ECE006: C256/S400/O256 sequential median about
 530–540 µs, and the planner at 20 threads about 71 µs. Our three runs
 (`p4-20261129T005459Z`, `…T010629Z`, `…T012933Z`) gave 70.7–71.0 µs.
 
 `bench` first times the sequential kernel of every workload, before any OpenMP team
 exists, and then steps through the thread counts in ascending order, all workloads at each
-count. The three runs above used the earlier workload-by-workload order. In their `close`
+count. The three runs above used the earlier workload-by-workload order. In runs B and C, in the `close`
 stage, the sequential and 1-thread cells of C192, C512, C80 and C384 were 1.26–1.31× slower
 than the same code in the `spread` stage, so the report takes the sequential baseline from
-the `spread` stage.
+the `spread` stage. The separate reordered run `p4-20261206T015235Z` gave 527.7 µs sequential and 71.4 µs at 20 threads on C256.
 
 ## OpenCV baseline (optional)
 
 The baseline uses OpenCV 4.12.0 built from source with the same GCC 8.5 (milestone build),
-imported from a Python venv that has numpy and onnx. On ECE006 under the author's account:
+with fusion and Winograd disabled. It times Python setInput plus forward. The native driver writes into preallocated output. Use a Python environment with numpy and onnx. On ECE006 under the author's account:
 
 ```sh
 export PYTHONPATH=/scratch/nmsharma/project2_1x1/.venv-target/lib64/python3.11/site-packages/cv2/python-3.11

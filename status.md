@@ -2098,6 +2098,14 @@ These are our independent reimplementation, not the team's measurements. Evidenc
 
 **Report requirement:** code zip (robustness of the optional `studies/1x1_openmp/`); no report number changes. **Next action:** on ECE006, run `bash code/openmp/run_all_ece.sh` or at least `check_all` plus its ASan/UBSan build, and expect the existing PASS lines plus the new fallback PASS line. If the OpenMP study goes in the zip, repackage it after that run.
 
+### 171. Reconciled the standalone report and team video, and reviewed the smaller-team fix on main
+
+**6 December 2026, America/Los_Angeles.** Rebuilt the [four-page standalone report](report/project4_final/final_1x1.pdf) and both figures from the run C close-stage parallel and spread-stage sequential CSVs. The [report source](report/project4_final/final_1x1.tex) identifies the integrated row kernel, explicit split coverage, OpenCV timing boundary and separate reordered run. Revised the [video slides](resources/project4/team_video.pptx) and [speaker script](report/project4_final/video_script.md) with the team Table V elapsed-time denominator, final-versus-mid-project accuracy reference and direct OpenCV settings. Checked rendered report pages and revised slide layouts. The scorecard and standalone README now identify the integrated archive needed for the implementation hand-in.
+
+**Code review.** Inspected commit 913339f in main merge 4ef4318. Computed the range partition for all 32,896 planned/granted combinations from 1 through 256: each planned range has exactly one owner. Scratch is indexed by actual worker and the join precedes return. The added nested test checks an inner team of one; an intermediate reduced team would exercise concurrent range redistribution. ECE006 declined SSH authentication, so this review adds no native test or timing evidence.
+
+**Requirements affected:** final design, parallelization, performance plots, implementation README and video. **Next actions:** run the merged regression on ECE, verify the exact integrated ZIP from an empty directory, and time the team recording. The existing team paper remains the eight-page network submission candidate.
+
 ## What remains — in the order needed to finish the report
 
 ### Required document and submission work
